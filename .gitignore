@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.exe
+*.log
+*.jsonl
+session.json
+pending_uploads/
+.env
+*.env
+.streamlit/

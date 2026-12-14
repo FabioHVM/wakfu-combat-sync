@@ -1,0 +1,1456 @@
+[
+  {
+    "id": 5295,
+    "name": "!@#dh`~",
+    "level": "Nív. 233 - 238",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5295-dh",
+    "type": "dungeon_boss",
+    "family": "Perdidos",
+    "drops": [
+      "Ficha Infernal"
+    ]
+  },
+  {
+    "id": 4664,
+    "name": "Agonia Coração-Cristal",
+    "level": "Nív. 203 - 208",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4664-agonia-coracao-cristal",
+    "type": "dungeon_boss",
+    "family": "Torre Mineral",
+    "drops": [
+      "Ficha Exumada"
+    ]
+  },
+  {
+    "id": 4651,
+    "name": "Agonia, a Desenterrada",
+    "level": "Nív. 53 - 58",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4651-agonia-desenterrada",
+    "type": "dungeon_boss",
+    "family": "Torre Mineral",
+    "drops": [
+      "Ficha Exumada"
+    ]
+  },
+  {
+    "id": 5229,
+    "name": "Agonia, Necromante Lívida",
+    "level": "Nív. 218 - 223",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5229-agonia-necromante-livida",
+    "type": "dungeon_boss",
+    "family": "Torre Mineral",
+    "drops": [
+      "Ficha Exumada"
+    ]
+  },
+  {
+    "id": 5283,
+    "name": "Ar'Nan, Agouro do Vazio",
+    "level": "Nív. 233 - 238",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5283-ar-nan-agouro-do-vazio",
+    "type": "dungeon_boss",
+    "family": "Vaziantes",
+    "drops": [
+      "Ficha Infernal"
+    ]
+  },
+  {
+    "id": 4107,
+    "name": "Arvraknela",
+    "level": "Nív. 38 - 43",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4107-arvraknela",
+    "type": "dungeon_boss",
+    "family": "Arvraknes",
+    "drops": [
+      "Ficha Rudimentar"
+    ]
+  },
+  {
+    "id": 4871,
+    "name": "Atruz, Altostruz",
+    "level": "Nív. 83 - 88",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4871-atruz-altostruz",
+    "type": "dungeon_boss",
+    "family": "Truzes",
+    "drops": [
+      "Ficha rústica"
+    ]
+  },
+  {
+    "id": 2464,
+    "name": "Bilbilhão Perolado",
+    "level": "Nív. 98 - 103",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2464-bilbilhao-perolado",
+    "type": "dungeon_boss",
+    "family": "Criaturas da Bilbypraia",
+    "drops": [
+      "Ficha bruta"
+    ]
+  },
+  {
+    "id": 2469,
+    "name": "Bilby Queen",
+    "level": "Nív. 113 - 118",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2469-bilby-queen",
+    "type": "dungeon_boss",
+    "family": "Bilbyboys",
+    "drops": [
+      "Ficha sólido"
+    ]
+  },
+  {
+    "id": 4780,
+    "name": "Blopgang Amadeus Blopzart",
+    "level": "Nív. 158 - 163",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4780-blopgang-amadeus-blopzart",
+    "type": "dungeon_boss",
+    "family": "Blops Musicais",
+    "drops": [
+      "Ficha Preciosa"
+    ]
+  },
+  {
+    "id": 5478,
+    "name": "Bombyxolita Endopterigota",
+    "level": "Nív. 158 - 163",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5478-bombyxolita-endopterigota",
+    "type": "dungeon_boss",
+    "family": "Areióptero",
+    "drops": [
+      "Ficha Preciosa"
+    ]
+  },
+  {
+    "id": 4318,
+    "name": "Bruxugo de Bler, o Furioso",
+    "level": "Nív. 203 - 208",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4318-bruxugo-bler-o-furioso",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha eterna"
+    ]
+  },
+  {
+    "id": 5137,
+    "name": "Bububo Strigifrent",
+    "level": "Nív. 203 - 208",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5137-bububo-strigifrent",
+    "type": "dungeon_boss",
+    "family": "Reino Sadida",
+    "drops": [
+      "Ficha eterna"
+    ]
+  },
+  {
+    "id": 5188,
+    "name": "Buflamante",
+    "level": "Nív. 218 - 223",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5188-buflamante",
+    "type": "dungeon_boss",
+    "family": "Osamosa",
+    "drops": [
+      "Ficha Divina"
+    ]
+  },
+  {
+    "id": 5040,
+    "name": "Bulbruto",
+    "level": "Nív. 158 - 163",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5040-bulbruto",
+    "type": "dungeon_boss",
+    "family": "Pandaluzia",
+    "drops": [
+      "Ficha Preciosa"
+    ]
+  },
+  {
+    "id": 4874,
+    "name": "Carvalho Mole",
+    "level": "Nív. 143 - 148",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4874-carvalho-mole",
+    "type": "dungeon_boss",
+    "family": "Arvraknídeos Sombrios",
+    "drops": [
+      "Ficha Refinada"
+    ]
+  },
+  {
+    "id": 4754,
+    "name": "Cawanguejo Real",
+    "level": "Nív. 68 - 73",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4754-cawanguejo-real",
+    "type": "dungeon_boss",
+    "family": "Cawanguejos",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 4739,
+    "name": "Chaferloko, Rei Chafer",
+    "level": "Nív. 98 - 103",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4739-chaferloko-rei-chafer",
+    "type": "dungeon_boss",
+    "family": "Chaferes",
+    "drops": [
+      "Ficha bruta"
+    ]
+  },
+  {
+    "id": 4520,
+    "name": "Chapéu Mágikus",
+    "level": "Nív. 113 - 118",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4520-chapeu-magikus",
+    "type": "dungeon_boss",
+    "family": "Riktus",
+    "drops": [
+      "Ficha sólido"
+    ]
+  },
+  {
+    "id": 4720,
+    "name": "Charcoso Real",
+    "level": "Nív. 128 - 133",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4720-charcoso-real",
+    "type": "dungeon_boss",
+    "family": "Charcosos",
+    "drops": [
+      "Ficha durável"
+    ]
+  },
+  {
+    "id": 3780,
+    "name": "Contramestre Baxtock Sterman",
+    "level": "Nív. 20",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3780-contramestre-baxtock-sterman",
+    "type": "dungeon_boss",
+    "family": "Culto de Ogrest",
+    "drops": [
+      "Ficha Rudimentar"
+    ]
+  },
+  {
+    "id": 5241,
+    "name": "Corajurso",
+    "level": "Nív. 218 - 223",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5241-corajurso",
+    "type": "dungeon_boss",
+    "family": "Plantíguardas",
+    "drops": [
+      "Ficha Divina"
+    ]
+  },
+  {
+    "id": 5471,
+    "name": "Cozidim, Grão-Mestre Cozinheiro",
+    "level": "Nív. 143 - 148",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5471-cozidim-grao-mestre-cozinheiro",
+    "type": "dungeon_boss",
+    "family": "Legumutantes",
+    "drops": [
+      "Ficha Refinada"
+    ]
+  },
+  {
+    "id": 5289,
+    "name": "Crateros, Carrasco do Fim",
+    "level": "Nív. 233 - 238",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5289-crateros-carrasco-do-fim",
+    "type": "dungeon_boss",
+    "family": "Demhorríveis",
+    "drops": [
+      "Ficha Infernal"
+    ]
+  },
+  {
+    "id": 5182,
+    "name": "Crustacérebro",
+    "level": "Nív. 218 - 223",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5182-crustacerebro",
+    "type": "dungeon_boss",
+    "family": "Osamosa",
+    "drops": [
+      "Ficha Divina"
+    ]
+  },
+  {
+    "id": 4918,
+    "name": "Czar Csé Csé",
+    "level": "Nív. 83 - 88",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4918-czar-cse-cse",
+    "type": "dungeon_boss",
+    "family": "Bawoskitos",
+    "drops": [
+      "Ficha rústica"
+    ]
+  },
+  {
+    "id": 4260,
+    "name": "Dragão de Cinzas",
+    "level": "Nív. 203 - 208",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4260-dragao-cinzas",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha eterna"
+    ]
+  },
+  {
+    "id": 2443,
+    "name": "El Cabrónco",
+    "level": "Nív. 98 - 103",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2443-cabronco",
+    "type": "dungeon_boss",
+    "family": "",
+    "drops": [
+      "Ficha bruta"
+    ]
+  },
+  {
+    "id": 4923,
+    "name": "Estalagmãe",
+    "level": "Nív. 173 - 178",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4923-estalagmae",
+    "type": "dungeon_boss",
+    "family": "Estalagmoves",
+    "drops": [
+      "Ficha requintada"
+    ]
+  },
+  {
+    "id": 5059,
+    "name": "Fantasma Tanukui San",
+    "level": "Nív. 203 - 208",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5059-fantasma-tanukui-san",
+    "type": "dungeon_boss",
+    "family": "Pandaluzia",
+    "drops": [
+      "Ficha eterna"
+    ]
+  },
+  {
+    "id": 5052,
+    "name": "Flogro",
+    "level": "Nív. 203 - 208",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5052-flogro",
+    "type": "dungeon_boss",
+    "family": "Pandaluzia",
+    "drops": [
+      "Ficha eterna"
+    ]
+  },
+  {
+    "id": 1786,
+    "name": "Freira",
+    "level": "Nív. 98 - 103",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1786-freira",
+    "type": "dungeon_boss",
+    "family": "Abades",
+    "drops": [
+      "Ficha bruta"
+    ]
+  },
+  {
+    "id": 2363,
+    "name": "Fritney Spíers",
+    "level": "Nív. 113 - 118",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2363-fritney-spiers",
+    "type": "dungeon_boss",
+    "family": "Estalaktites",
+    "drops": [
+      "Ficha sólido"
+    ]
+  },
+  {
+    "id": 5626,
+    "name": "Fulgurossauro",
+    "level": "Nív. 248 - 253",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5626-fulgurossauro",
+    "type": "dungeon_boss",
+    "family": "Ferociraptores",
+    "drops": [
+      "Ficha Ancestral"
+    ]
+  },
+  {
+    "id": 5388,
+    "name": "Goel, o Golem",
+    "level": "Nív. 68 - 73",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5388-goel-o-golem",
+    "type": "dungeon_boss",
+    "family": "Martelos Amargos",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 3587,
+    "name": "Grande Orrok",
+    "level": "Nív. 85",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3587-grande-orrok",
+    "type": "dungeon_boss",
+    "family": "Picos de Kelba",
+    "drops": [
+      "Ficha rústica"
+    ]
+  },
+  {
+    "id": 2768,
+    "name": "Grande Papatudo Selvagem",
+    "level": "Nív. 65",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2768-grande-papatudo-selvagem",
+    "type": "dungeon_boss",
+    "family": "Papatudos selvagens",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 4060,
+    "name": "Grande Sacerdotisa Sidônia",
+    "level": "Nív. 141",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4060-grande-sacerdotisa-sidonia",
+    "type": "dungeon_boss",
+    "family": "Viticultistas",
+    "drops": [
+      "Ficha Preciosa"
+    ]
+  },
+  {
+    "id": 4731,
+    "name": "Grankokobana",
+    "level": "Nív. 68 - 73",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4731-grankokobana",
+    "type": "dungeon_boss",
+    "family": "Kokokos",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 2570,
+    "name": "Gwande Viziw Wabbit",
+    "level": "Nív. 143 - 148",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2570-gwande-viziw-wabbit",
+    "type": "dungeon_boss",
+    "family": "Ilha dos Wabbits",
+    "drops": [
+      "Ficha Refinada"
+    ]
+  },
+  {
+    "id": 2605,
+    "name": "Gwande Wabbit GM",
+    "level": "Nív. 158 - 163",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2605-gwande-wabbit-gm",
+    "type": "dungeon_boss",
+    "family": "Ilha dos Wabbits",
+    "drops": [
+      "Ficha Preciosa"
+    ]
+  },
+  {
+    "id": 5382,
+    "name": "Hark Saniss, o Último Gigante",
+    "level": "Nív. 53 - 58",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5382-hark-saniss-o-ultimo-gigante",
+    "type": "dungeon_boss",
+    "family": "Mortos-Queimados",
+    "drops": [
+      "Ficha Imperfeita"
+    ]
+  },
+  {
+    "id": 5632,
+    "name": "Imagori",
+    "level": "Nív. 248 - 253",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5632-imagori",
+    "type": "dungeon_boss",
+    "family": "Primaciços",
+    "drops": [
+      "Ficha Ancestral"
+    ]
+  },
+  {
+    "id": 1345,
+    "name": "Imperador Gelax",
+    "level": "Nív. 118 - 123",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1345-imperador-gelax",
+    "type": "dungeon_boss",
+    "family": "Gelatinas",
+    "drops": [
+      "Ficha sólido"
+    ]
+  },
+  {
+    "id": 5170,
+    "name": "Javatroz",
+    "level": "Nív. 218 - 223",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5170-javatroz",
+    "type": "dungeon_boss",
+    "family": "Osamosa",
+    "drops": [
+      "Ficha Divina"
+    ]
+  },
+  {
+    "id": 3866,
+    "name": "Josespinha",
+    "level": "Nív. 188 - 193",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3866-josespinha",
+    "type": "dungeon_boss",
+    "family": "Ilha de Moon",
+    "drops": [
+      "Ficha mística"
+    ]
+  },
+  {
+    "id": 5301,
+    "name": "K'abah'al, Guardião da Estrada dos Mortos",
+    "level": "Nív. 233 - 238",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5301-k-abah-guardiao-estrada-dos-mortos",
+    "type": "dungeon_boss",
+    "family": "Devastadores",
+    "drops": [
+      "Ficha Infernal"
+    ]
+  },
+  {
+    "id": 4217,
+    "name": "Kali",
+    "level": "Nív. 173 - 178",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4217-kali",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha requintada"
+    ]
+  },
+  {
+    "id": 3864,
+    "name": "Kanístero",
+    "level": "Nív. 188 - 193",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3864-kanistero",
+    "type": "dungeon_boss",
+    "family": "Ilha de Moon",
+    "drops": [
+      "Ficha mística"
+    ]
+  },
+  {
+    "id": 5922,
+    "name": "Khaang",
+    "level": "Nív. 68 - 73",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5922-khaang",
+    "type": "dungeon_boss",
+    "family": "Hominorrendo",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 3893,
+    "name": "Khan Karkass",
+    "level": "Nív. 35",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3893-khan-karkass",
+    "type": "dungeon_boss",
+    "family": "Culto de Ogrest",
+    "drops": [
+      "Ficha Rudimentar"
+    ]
+  },
+  {
+    "id": 3865,
+    "name": "Koko, o Nutt",
+    "level": "Nív. 188 - 193",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3865-koko-o-nutt",
+    "type": "dungeon_boss",
+    "family": "Ilha de Moon",
+    "drops": [
+      "Ficha mística"
+    ]
+  },
+  {
+    "id": 3696,
+    "name": "Korbot K-800",
+    "level": "Nív. 80",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3696-korbot-k-800",
+    "type": "dungeon_boss",
+    "family": "Corvocs",
+    "drops": [
+      "Ficha rústica"
+    ]
+  },
+  {
+    "id": 4240,
+    "name": "Kralachefe",
+    "level": "Nív. 68 - 73",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4240-kralachefe",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 2348,
+    "name": "Kya, Missiz Frizz",
+    "level": "Nív. 128 - 133",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2348-kya-missiz-frizz",
+    "type": "dungeon_boss",
+    "family": "Chaferes do Norte",
+    "drops": [
+      "Ficha durável"
+    ]
+  },
+  {
+    "id": 5445,
+    "name": "Leila",
+    "level": "Nív. 68 - 71",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5445-leila",
+    "type": "dungeon_boss",
+    "family": "Miss Feias",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 2556,
+    "name": "Lin Shi, o Impeladol Laposa",
+    "level": "Nív. 143 - 148",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2556-lin-shi-o-impeladol-laposa",
+    "type": "dungeon_boss",
+    "family": "Ilha dos Wabbits",
+    "drops": [
+      "Ficha Refinada"
+    ]
+  },
+  {
+    "id": 5114,
+    "name": "Lua Gigante",
+    "level": "Nív. 83 - 88",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5114-lua-gigante",
+    "type": "dungeon_boss",
+    "family": "Reino Sadida",
+    "drops": [
+      "Ficha rústica"
+    ]
+  },
+  {
+    "id": 4924,
+    "name": "Malandro",
+    "level": "Nív. 173 - 178",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4924-malandro",
+    "type": "dungeon_boss",
+    "family": "Encapuzados",
+    "drops": [
+      "Ficha requintada"
+    ]
+  },
+  {
+    "id": 5131,
+    "name": "Mamãe Gerbela",
+    "level": "Nív. 188 - 193",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5131-mamae-gerbela",
+    "type": "dungeon_boss",
+    "family": "Reino Sadida",
+    "drops": [
+      "Ficha mística"
+    ]
+  },
+  {
+    "id": 2708,
+    "name": "Merkator",
+    "level": "Nív. 113 - 118",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2708-merkator",
+    "type": "dungeon_boss",
+    "family": "Alkatrool",
+    "drops": [
+      "Ficha sólido"
+    ]
+  },
+  {
+    "id": 2100,
+    "name": "Mestre Shiudoku",
+    "level": "Nív. 120",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2100-mestre-shiudoku",
+    "type": "dungeon_boss",
+    "family": "Reino de Shiudoku",
+    "drops": [
+      "Ficha sólido"
+    ]
+  },
+  {
+    "id": 3048,
+    "name": "Meyduro o Empalador",
+    "level": "Nív. 143 - 148",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3048-meyduro-o-empalador",
+    "type": "dungeon_boss",
+    "family": "Shushus",
+    "drops": [
+      "Ficha Refinada"
+    ]
+  },
+  {
+    "id": 3216,
+    "name": "Morfor",
+    "level": "Nív. 38 - 43",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3216-morfor",
+    "type": "dungeon_boss",
+    "family": "Esqueletos",
+    "drops": [
+      "Ficha Rudimentar"
+    ]
+  },
+  {
+    "id": 4758,
+    "name": "Mugrr Real",
+    "level": "Nív. 53 - 58",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4758-mugrr-real",
+    "type": "dungeon_boss",
+    "family": "Mugrr",
+    "drops": [
+      "Ficha Imperfeita"
+    ]
+  },
+  {
+    "id": 3094,
+    "name": "Ned Sonesto, o Chaveiro",
+    "level": "Nív. 158 - 163",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3094-ned-sonesto-o-chaveiro",
+    "type": "dungeon_boss",
+    "family": "Enutresouros",
+    "drops": [
+      "Ficha Preciosa"
+    ]
+  },
+  {
+    "id": 5718,
+    "name": "Nox",
+    "level": "Nív. 248 - 253",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5718-nox",
+    "type": "dungeon_boss",
+    "family": "Capangas de Nox",
+    "drops": [
+      "Ficha Ancestral"
+    ]
+  },
+  {
+    "id": 2977,
+    "name": "Otelob, o Xamogu",
+    "level": "Nív. 145",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2977-otelob-o-xamogu",
+    "type": "dungeon_boss",
+    "family": "Espetárida",
+    "drops": [
+      "Ficha Refinada"
+    ]
+  },
+  {
+    "id": 4400,
+    "name": "Ovo Antigo",
+    "level": "Nív. 203 - 208",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4400-ovo-antigo",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha eterna"
+    ]
+  },
+  {
+    "id": 5046,
+    "name": "Pandora",
+    "level": "Nív. 188 - 193",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5046-pandora",
+    "type": "dungeon_boss",
+    "family": "Pandaluzia",
+    "drops": [
+      "Ficha mística"
+    ]
+  },
+  {
+    "id": 44,
+    "name": "Papatudo Real",
+    "level": "Nív. 23 - 28",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/44-papatudo-real",
+    "type": "dungeon_boss",
+    "family": "Papatudos",
+    "drops": [
+      "Ficha Grosseira"
+    ]
+  },
+  {
+    "id": 4254,
+    "name": "Patife",
+    "level": "Nív. 143 - 148",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4254-patife",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha Refinada"
+    ]
+  },
+  {
+    "id": 4727,
+    "name": "Peixezpada Preto",
+    "level": "Nív. 128 - 133",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4727-peixezpada-preto",
+    "type": "dungeon_boss",
+    "family": "Pesks",
+    "drops": [
+      "Ficha durável"
+    ]
+  },
+  {
+    "id": 2972,
+    "name": "Piktus",
+    "level": "Nív. 135",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2972-piktus",
+    "type": "dungeon_boss",
+    "family": "Espetárida",
+    "drops": [
+      "Ficha durável"
+    ]
+  },
+  {
+    "id": 1187,
+    "name": "Piu Real",
+    "level": "Nív. 38 - 43",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1187-piu-real",
+    "type": "dungeon_boss",
+    "family": "Pius",
+    "drops": [
+      "Ficha Rudimentar"
+    ]
+  },
+  {
+    "id": 1726,
+    "name": "Planta Carnívora",
+    "level": "Nív. 53 - 58",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1726-planta-carnivora",
+    "type": "dungeon_boss",
+    "family": "Plantas dos Campos",
+    "drops": [
+      "Ficha Imperfeita"
+    ]
+  },
+  {
+    "id": 5376,
+    "name": "Pohl, o Polvo",
+    "level": "Nív. 53 - 58",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5376-pohl-o-polvo",
+    "type": "dungeon_boss",
+    "family": "Tripulação do Polvo",
+    "drops": [
+      "Ficha Imperfeita"
+    ]
+  },
+  {
+    "id": 5650,
+    "name": "Prototatempo",
+    "level": "Nív. 248 - 253",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5650-prototatempo",
+    "type": "dungeon_boss",
+    "family": "Máquinas de Nox",
+    "drops": [
+      "Ficha Ancestral"
+    ]
+  },
+  {
+    "id": 2343,
+    "name": "Quibom",
+    "level": "Nív. 128 - 133",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2343-quibom",
+    "type": "dungeon_boss",
+    "family": "Smagadores Polares",
+    "drops": [
+      "Ficha durável"
+    ]
+  },
+  {
+    "id": 5394,
+    "name": "Raeliss",
+    "level": "Nív. 233 - 238",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5394-raeliss",
+    "type": "dungeon_boss",
+    "family": "Pescajosos Abissais",
+    "drops": [
+      "Ficha Infernal"
+    ]
+  },
+  {
+    "id": 4251,
+    "name": "Rainha Vermuda",
+    "level": "Nív. 98 - 103",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4251-rainha-vermuda",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha bruta"
+    ]
+  },
+  {
+    "id": 3399,
+    "name": "Rapiodo, o Infrequenciável",
+    "level": "Nív. 173 - 178",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3399-rapiodo-o-infrequenciavel",
+    "type": "dungeon_boss",
+    "family": "Hulors",
+    "drops": [
+      "Ficha requintada"
+    ]
+  },
+  {
+    "id": 2313,
+    "name": "Ratical",
+    "level": "Nív. 84",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2313-ratical",
+    "type": "dungeon_boss",
+    "family": "Ratos",
+    "drops": [
+      "Ficha rústica"
+    ]
+  },
+  {
+    "id": 3971,
+    "name": "Rei Dunylo",
+    "level": "Nív. 188 - 193",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3971-rei-dunylo",
+    "type": "dungeon_boss",
+    "family": "Ilha de Moon",
+    "drops": [
+      "Ficha mística"
+    ]
+  },
+  {
+    "id": 2018,
+    "name": "Remington Smif",
+    "level": "Nív. 173 - 178",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2018-remington-smif",
+    "type": "dungeon_boss",
+    "family": "Ladinos",
+    "drops": [
+      "Ficha requintada"
+    ]
+  },
+  {
+    "id": 4538,
+    "name": "Riktus Mascarado",
+    "level": "Nív. 173 - 178",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4538-riktus-mascarado",
+    "type": "dungeon_boss",
+    "family": "Riktus",
+    "drops": [
+      "Ficha requintada"
+    ]
+  },
+  {
+    "id": 4913,
+    "name": "Scarador",
+    "level": "Nív. 98 - 103",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4913-scarador",
+    "type": "dungeon_boss",
+    "family": "Scaras",
+    "drops": [
+      "Ficha bruta"
+    ]
+  },
+  {
+    "id": 5176,
+    "name": "Scorpisoteio",
+    "level": "Nív. 218 - 223",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5176-scorpisoteio",
+    "type": "dungeon_boss",
+    "family": "Osamosa",
+    "drops": [
+      "Ficha Divina"
+    ]
+  },
+  {
+    "id": 2157,
+    "name": "Shin Larva",
+    "level": "Nív. 23 - 28",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2157-shin-larva",
+    "type": "dungeon_boss",
+    "family": "Larvas",
+    "drops": [
+      "Ficha Grosseira"
+    ]
+  },
+  {
+    "id": 5400,
+    "name": "Sir Kun Flex",
+    "level": "Nív. 233 - 238",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5400-sir-kun-flex",
+    "type": "dungeon_boss",
+    "family": "Steamers",
+    "drops": [
+      "Ficha Infernal"
+    ]
+  },
+  {
+    "id": 4519,
+    "name": "Smagador Real",
+    "level": "Nív. 53 - 58",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4519-smagador-real",
+    "type": "dungeon_boss",
+    "family": "Smagadores",
+    "drops": [
+      "Ficha Imperfeita"
+    ]
+  },
+  {
+    "id": 4327,
+    "name": "Sor'Hon, Senhor da Chama",
+    "level": "Nív. 203 - 208",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4327-sor-hon-senhor-chama",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha eterna"
+    ]
+  },
+  {
+    "id": 2827,
+    "name": "Spectrex, o Atormentador",
+    "level": "Nív. 128 - 133",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2827-spectrex-o-atormentador",
+    "type": "dungeon_boss",
+    "family": "Shushus",
+    "drops": [
+      "Ficha durável"
+    ]
+  },
+  {
+    "id": 5247,
+    "name": "Sumorsa",
+    "level": "Nív. 218 - 223",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5247-sumorsa",
+    "type": "dungeon_boss",
+    "family": "Pingwins",
+    "drops": [
+      "Ficha Divina"
+    ]
+  },
+  {
+    "id": 2354,
+    "name": "Sylargh",
+    "level": "Nív. 130",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2354-sylargh",
+    "type": "dungeon_boss",
+    "family": "Mekas",
+    "drops": [
+      "Ficha durável"
+    ]
+  },
+  {
+    "id": 4244,
+    "name": "Tchubarão Real",
+    "level": "Nív. 68 - 73",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4244-tchubarao-real",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 2774,
+    "name": "Throll",
+    "level": "Nív. 70",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2774-throll",
+    "type": "dungeon_boss",
+    "family": "Bworks",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 5638,
+    "name": "Timö, o Possuído",
+    "level": "Nív. 248 - 253",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5638-timoe-o-possuido",
+    "type": "dungeon_boss",
+    "family": "Savanastrais",
+    "drops": [
+      "Ficha Ancestral"
+    ]
+  },
+  {
+    "id": 1259,
+    "name": "Tofu Real",
+    "level": "Nív. 23 - 28",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1259-tofu-real",
+    "type": "dungeon_boss",
+    "family": "Tofus",
+    "drops": [
+      "Ficha Grosseira"
+    ]
+  },
+  {
+    "id": 5589,
+    "name": "Toross Mordal",
+    "level": "Nív. 233 - 238",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5589-toross-mordal",
+    "type": "dungeon_boss",
+    "family": "Necromundo",
+    "drops": [
+      "Ficha Infernal"
+    ]
+  },
+  {
+    "id": 5235,
+    "name": "Tumultaruga",
+    "level": "Nív. 218 - 223",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5235-tumultaruga",
+    "type": "dungeon_boss",
+    "family": "Carapatas",
+    "drops": [
+      "Ficha Divina"
+    ]
+  },
+  {
+    "id": 4231,
+    "name": "Turbirillion",
+    "level": "Nív. 128 - 133",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4231-turbirillion",
+    "type": "dungeon_boss",
+    "family": "Monte Zinit",
+    "drops": [
+      "Ficha durável"
+    ]
+  },
+  {
+    "id": 4054,
+    "name": "Tutakamão",
+    "level": "Nív. 45",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4054-tutakamao",
+    "type": "dungeon_boss",
+    "family": "Culto de Ogrest",
+    "drops": [
+      "Ficha Imperfeita"
+    ]
+  },
+  {
+    "id": 5277,
+    "name": "Vaal'Enthia, Rainha Demônia",
+    "level": "Nív. 233 - 238",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5277-vaal-enthia-rainha-demonia",
+    "type": "dungeon_boss",
+    "family": "Fitomorfos",
+    "drops": [
+      "Ficha Infernal"
+    ]
+  },
+  {
+    "id": 4763,
+    "name": "Valili Real",
+    "level": "Nív. 83 - 88",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4763-valili-real",
+    "type": "dungeon_boss",
+    "family": "Criaturas de Cania",
+    "drops": [
+      "Ficha rústica"
+    ]
+  },
+  {
+    "id": 1836,
+    "name": "Vampyro",
+    "level": "Nív. 95",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1836-vampyro",
+    "type": "dungeon_boss",
+    "family": "Carniçais",
+    "drops": [
+      "Ficha bruta"
+    ]
+  },
+  {
+    "id": 3080,
+    "name": "Venenalma, o Come-Sombra",
+    "level": "Nív. 158 - 163",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3080-venenalma-o-come-sombra",
+    "type": "dungeon_boss",
+    "family": "Sramvilienses",
+    "drops": [
+      "Ficha Preciosa"
+    ]
+  },
+  {
+    "id": 3398,
+    "name": "Vertox, o Atemporal",
+    "level": "Nív. 173 - 178",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3398-vertox-o-atemporal",
+    "type": "dungeon_boss",
+    "family": "Xelots",
+    "drops": [
+      "Ficha requintada"
+    ]
+  },
+  {
+    "id": 3735,
+    "name": "Viktoria Franz Kenstein",
+    "level": "Nív. 98 - 103",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3735-viktoria-franz-kenstein",
+    "type": "dungeon_boss",
+    "family": "Zumbizarros",
+    "drops": [
+      "Ficha bruta"
+    ]
+  },
+  {
+    "id": 5107,
+    "name": "Viúva Negra",
+    "level": "Nív. 83 - 88",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5107-viuva-negra",
+    "type": "dungeon_boss",
+    "family": "Reino Sadida",
+    "drops": [
+      "Ficha rústica"
+    ]
+  },
+  {
+    "id": 5928,
+    "name": "Volubilis",
+    "level": "Nív. 68 - 73",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5928-volubilis",
+    "type": "dungeon_boss",
+    "family": "Vermes Verdes do Lodo",
+    "drops": [
+      "Ficha Frágil"
+    ]
+  },
+  {
+    "id": 2582,
+    "name": "Wei Wabbit",
+    "level": "Nív. 158 - 163",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2582-wei-wabbit",
+    "type": "dungeon_boss",
+    "family": "Ilha dos Wabbits",
+    "drops": [
+      "Ficha Preciosa"
+    ]
+  },
+  {
+    "id": 2368,
+    "name": "Yech'Ti'Wawa",
+    "level": "Nív. 113 - 118",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2368-yech-ti-wawa",
+    "type": "dungeon_boss",
+    "family": "Mimute",
+    "drops": [
+      "Ficha sólido"
+    ]
+  },
+  {
+    "id": 5644,
+    "name": "Zulnara, Chefe de Guerra",
+    "level": "Nív. 248 - 253",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5644-zulnara-chefe-guerra",
+    "type": "dungeon_boss",
+    "family": "Clã de Bworkana",
+    "drops": [
+      "Ficha Ancestral"
+    ]
+  },
+  {
+    "id": 1987,
+    "name": "Amilkar, o Mulobo",
+    "level": "Nív. 95",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1987-amilkar-o-mulobo",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 1988,
+    "name": "Corvo Negro",
+    "level": "Nív. 110",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1988-corvo-negro",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 4795,
+    "name": "Cospevoa",
+    "level": "Nív. 200",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4795-cospevoa",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 4796,
+    "name": "Destruidor",
+    "level": "Nív. 200",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4796-destruidor",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 4167,
+    "name": "Dragoneto Feroz",
+    "level": "Nív. 190",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4167-dragoneto-feroz",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 4188,
+    "name": "Dragoneto Prismático",
+    "level": "Nív. 195",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4188-dragoneto-prismatico",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 4168,
+    "name": "Dragoneto Vivaz",
+    "level": "Nív. 190",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4168-dragoneto-vivaz",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 2430,
+    "name": "Dragão-Porco",
+    "level": "Nív. 125",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/2430-dragao-porco",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 1986,
+    "name": "Excarnus",
+    "level": "Nív. 80",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/1986-excarnus",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 3870,
+    "name": "Fu Moon",
+    "level": "Nív. 185",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3870-fu-moon",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 3582,
+    "name": "Garra de Aço",
+    "level": "Nív. 170",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3582-garra-aco",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 4539,
+    "name": "Lágrima de Ogrest",
+    "level": "Nív. 0 - 1",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4539-lagrima-ogrest",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 42,
+    "name": "Magmog, o Paparog",
+    "level": "Nív. 110",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/42-magmog-o-paparog",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 3433,
+    "name": "Nogord, o Lagartalado",
+    "level": "Nív. 200",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/3433-nogord-o-lagartalado",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 5664,
+    "name": "Nox",
+    "level": "Nív. 245",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5664-nox",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": [
+      "Ficha Ancestral"
+    ]
+  },
+  {
+    "id": 4378,
+    "name": "Ogrest",
+    "level": "Nív. 230",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4378-ogrest",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 5502,
+    "name": "Pirâmide Elementar",
+    "level": "Nív. 155",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5502-piramide-elementar",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 4770,
+    "name": "Presanegra",
+    "level": "Nív. 200",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4770-presanegra",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 5501,
+    "name": "Riseko",
+    "level": "Nív. 155",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5501-riseko",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 5306,
+    "name": "Rushu",
+    "level": "Nív. 230",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5306-rushu",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 4791,
+    "name": "Sombra de Presanegra",
+    "level": "Nív. 200",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/4791-sombra-presanegra",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  },
+  {
+    "id": 5500,
+    "name": "Tal Kasha",
+    "level": "Nív. 155",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/monstros/5500-tal-kasha",
+    "type": "ultimate_boss",
+    "family": "Chefes Supremos",
+    "drops": []
+  }
+]

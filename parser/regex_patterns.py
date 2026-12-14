@@ -1,0 +1,55 @@
+import re
+
+_COMBAT_HEADERS = r"Registro de Lutas|Information \(combat\)|Información \(combate\)|Information \(combat\)"
+_GAME_HEADERS = r"Registro de Jogo|Information \(game\)|Información \(juego\)|Information \(jeu\)"
+_PICKUP_PREFIX = r"(?:Você pegou|You picked up|Has recogido|Vous avez ramassé)\s+(\d+)x"
+
+RE_BASE = re.compile(
+    rf"^\[?(\d{{2}}:\d{{2}}:\d{{2}})(?:,\d+)?\]?\s*(?:-\s*)?\[(?:{_COMBAT_HEADERS})\s*\]\s(.*)$"
+)
+RE_JOGO_BASE = re.compile(
+    rf"^\[?(\d{{2}}:\d{{2}}:\d{{2}})(?:,\d+)?\]?\s*(?:-\s*)?\[(?:{_GAME_HEADERS})\s*\]\s(.*)$"
+)
+
+# Modulação e recompensas de calabouço ([Registro de Jogo])
+RE_NIVEL_AJUSTADO = re.compile(
+    r"^(.+?)\s+(?:agora está no nível ajustado|is now adjusted to level|está ahora en el nivel ajustado|est maintenant au niveau modulé)\s+(\d+)\s*$",
+    re.IGNORECASE,
+)
+RE_NIVEL_REAL = re.compile(
+    r"^(.+?)\s+(?:agora está em seu nível real|is now at their real level|está ahora en su nivel real|est maintenant à son niveau réel)\s+(\d+)\s*$",
+    re.IGNORECASE,
+)
+RE_BAU_CALABOUCO = re.compile(
+    rf"^{_PICKUP_PREFIX}\s+(?:Baú do Calabouço|Dungeon Chest|Cofre de mazmorra|Coffre de donjon)\s+(.+?)\s*\.?\s*$",
+    re.IGNORECASE,
+)
+RE_FICHA_CALABOUCO = re.compile(
+    rf"^{_PICKUP_PREFIX}\s+(?:(?:Ficha|Jeton)\s+(.+?)|(.+?)\s+Token)\s*\.?\s*$",
+    re.IGNORECASE,
+)
+RE_SAIU_GRUPO = re.compile(
+    r"^(.+?)\s+(?:saiu do grupo|left the group|ha abandonado el grupo|a quitté le groupe)\s*\.?\s*$",
+    re.IGNORECASE,
+)
+
+# Eventos de combate ([Registro de Lutas])
+RE_INVOCA = re.compile(r"^(.*?):\s+Invoca\s+(?:um|uma)\s+(.*)$")
+RE_LANCA = re.compile(r"^(.*?)\s+lança\s+(.*?)\.(?:\s*\((Crítico)\))?$")
+RE_DANO = re.compile(r"^(.*?):\s+-([\d\.]+)\s+PV\s+\((.*?)\)(?:\s+\((.*?)\))?(?:\s+\((.*?)\))?$")
+RE_CURA = re.compile(r"^(.*?):\s+\+([\d\.]+)\s+PV(?:\s+\((.*?)\))?(?:\s+\((.*?)\))?(?:\s+\((.*?)\))?$")
+RE_ARMADURA_GANHO = re.compile(
+    r"^(.*?):\s+(?:\+|ganha\s+)([\d\.]+)\s+(?:de\s+)?Armadura(?:\s+\((.*?)\))?(?:\s+\((.*?)\))?$",
+    re.IGNORECASE,
+)
+RE_ARMADURA_DANO = re.compile(
+    r"^(.*?):\s+-([\d\.]+)\s+(?:de\s+)?Armadura(?:\s+\((.*?)\))?(?:\s+\((.*?)\))?$",
+    re.IGNORECASE,
+)
+RE_RECURSO = re.compile(r"^(.*?):\s+(-?\d+)\s+(PA|PM|PW)(?:\s+\((.*?)\))?$")
+RE_RESIST = re.compile(r"^(.*?):\s+(-?\d+)\s+Resistência elementar")
+RE_APLICA_ESTADO = re.compile(r"^(.*?):\s+(Gangrena|Hemorragia|Hemofilia)\s+\(")
+RE_KO = re.compile(
+    r"^(.*?)\s+(?:foi nocauteado|abandonou a batalha|left the fight|ha abandonado el combate|a quitté le combat)!",
+    re.IGNORECASE,
+)
