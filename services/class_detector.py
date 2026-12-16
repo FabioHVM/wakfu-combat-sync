@@ -1,3 +1,6 @@
+# [ARQUIVO ESPELHADO AUTOMATICAMENTE DE wakfu_report — NÃO EDITE AQUI]
+# Altere o arquivo original em wakfu_report e execute: python sync_core.py
+
 from collections import Counter
 from functools import lru_cache
 import json
@@ -29,6 +32,10 @@ except Exception:
     obter_faixa_modulada_chefe = None  # type: ignore[assignment]
 
 __all__ = [
+    "CATEGORIAS_COMBATE",
+    "CATEGORIA_COMMON",
+    "CATEGORIA_PVP",
+    "CATEGORIA_PVM_RANKED",
     "CLASSES_JOGAVEIS_WAKFU",
     "FAIXAS_MODULADAS_WAKFU",
     "MONSTERS_JSON_PATH",
@@ -37,6 +44,7 @@ __all__ = [
     "carregar_catalogo_chefes_detalhado",
     "carregar_nomes_chefes_catalogo",
     "carregar_nomes_monstros_catalogo",
+    "classificar_categoria_combate",
     "classificar_tipo_combate",
     "deduzir_vencedor_por_eliminacao",
     "descobrir_classe_magia",
@@ -81,6 +89,15 @@ CLASSES_JOGAVEIS_WAKFU = frozenset({
     "Steamer",
     "Xelor",
     "Zobal",
+})
+
+CATEGORIA_PVM_RANKED = "pvm_ranked"
+CATEGORIA_PVP = "pvp"
+CATEGORIA_COMMON = "common"
+CATEGORIAS_COMBATE = frozenset({
+    CATEGORIA_PVM_RANKED,
+    CATEGORIA_PVP,
+    CATEGORIA_COMMON,
 })
 
 _CLASSES_JOGAVEIS_NORM = frozenset(c.casefold() for c in CLASSES_JOGAVEIS_WAKFU)
@@ -746,6 +763,73 @@ def classificar_tipo_combate(classes_participantes: Dict[str, str], modo: Option
         if cls and normalizar_classe(cls) != "Desconhecida"
     }
     return "PvP" if len(classes_conhecidas) >= 2 else "PvM"
+
+
+def classificar_categoria_combate(
+    classes_participantes: Dict[str, str],
+    modo: Optional[str] = None,
+    *,
+    is_ranked_pvm: Optional[bool] = None,
+    stasis_level: Optional[int] = None,
+    content_type: Optional[str] = None,
+    df_eventos=None,
+    nocautes_json: Optional[object] = None,
+    dungeon_name: Optional[str] = None,
+    chest_count: int = 0,
+    dungeon_token_count: int = 0,
+) -> str:
+    """
+    Classifica deterministicamente todo combate em uma das três categorias:
+    - 'pvm_ranked': Chefe/sala elegível de calabouço em modulação competitiva (Estase 2 a 10).
+    - 'pvp': Combate entre jogadores com classes válidas.
+    - 'common': Salas comuns de DG, monstros de mundo aberto, missões ignoradas ou Estase 1.
+    """
+    tipo = classificar_tipo_combate(classes_participantes, modo)
+    if tipo == "PvP":
+        return CATEGORIA_PVP
+
+    if tipo == "Ignorado":
+        return CATEGORIA_COMMON
+
+    if str(content_type or "").strip().casefold() == "ignored":
+        return CATEGORIA_COMMON
+
+    if stasis_level is not None:
+        try:
+            if int(stasis_level) < 2:
+                return CATEGORIA_COMMON
+        except (TypeError, ValueError):
+            return CATEGORIA_COMMON
+
+    if is_ranked_pvm is True:
+        return CATEGORIA_PVM_RANKED
+
+    if is_ranked_pvm is False:
+        return CATEGORIA_COMMON
+
+    if df_eventos is not None:
+        try:
+            from services.stasis_detector import avaliar_combate_estase
+
+            res = avaliar_combate_estase(
+                modo="PvM",
+                df_eventos=df_eventos,
+                nocautes_json=nocautes_json,
+                dungeon_name=dungeon_name,
+                chest_count=int(chest_count or 0),
+                dungeon_token_count=int(dungeon_token_count or 0),
+            )
+            if (
+                res.accepted
+                and str(res.content_type or "").casefold() != "ignored"
+                and (res.stasis_level is None or 2 <= int(res.stasis_level) <= 10)
+                and (int(chest_count or 0) > 0 or (res.stasis_level is not None and int(res.stasis_level) >= 2))
+            ):
+                return CATEGORIA_PVM_RANKED
+        except Exception:
+            pass
+
+    return CATEGORIA_COMMON
 
 
 def _limpar_caches_chefes() -> None:

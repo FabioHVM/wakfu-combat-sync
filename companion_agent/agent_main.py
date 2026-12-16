@@ -752,8 +752,8 @@ class WakfuCompanionApp:
 
     def _formatar_texto_contador(self, pendentes: int = 0) -> str:
         return (
-            f"Rankeadas: {self.partidas_rankeadas}  •  "
-            f"Sem Ranking: {self.partidas_sem_ranking}  •  "
+            f"PvM Rankeado: {self.partidas_rankeadas}  •  "
+            f"Lutas Comuns: {self.partidas_sem_ranking}  •  "
             f"PvP: {self.partidas_pvp}  •  Fila: {pendentes}"
         )
 
@@ -2009,17 +2009,17 @@ class WakfuCompanionApp:
                 status, msg, categoria = self.client.enviar_combate_bruto_detalhado(linhas_combate)
             else:
                 status, msg = self.client.enviar_combate_bruto(linhas_combate)
-                categoria = "ranked"
+                categoria = "pvm_ranked"
 
             if status == "ok":
                 if categoria == "pvp":
                     self.partidas_pvp += 1
-                elif categoria == "unranked":
+                elif categoria in ("common", "unranked"):
                     self.partidas_sem_ranking += 1
                 else:
                     self.partidas_rankeadas += 1
 
-                if categoria == "ranked":
+                if categoria in ("pvm_ranked", "ranked"):
                     nome_char = _nome_personagem_principal(self.client.session_data or {})
                     if nome_char:
                         self._agendar_ui(lambda: self._carregar_resumo_em_segundo_plano(nome_char))

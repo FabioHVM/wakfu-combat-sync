@@ -31,7 +31,13 @@ from config.seasons import (
 from models.telemetry_contract import PARSER_VERSION, TELEMETRY_SCHEMA_VERSION
 from parser.combat_parser import extrair_combates_do_log
 from services.ankama_profile import buscar_personagens_ankama
-from services.class_detector import classificar_tipo_combate
+from services.class_detector import (
+    CATEGORIA_COMMON,
+    CATEGORIA_PVP,
+    CATEGORIA_PVM_RANKED,
+    classificar_categoria_combate,
+    classificar_tipo_combate,
+)
 from services.telemetry import gerar_match_id
 
 # ----------------------------------------------------------------------
@@ -1248,7 +1254,11 @@ class SupabaseAgentClient:
             ts_utc = _parse_ts_utc(
                 comb.get("criado_em") or comb.get("match_timestamp") or comb.get("created_at")
             )
-            eh_rankeada_pvm = modo == "pvm" and bool(comb.get("is_ranked_pvm", False))
+            cat_comb = str(comb.get("combat_category") or "").strip().casefold()
+            if cat_comb:
+                eh_rankeada_pvm = cat_comb == CATEGORIA_PVM_RANKED
+            else:
+                eh_rankeada_pvm = modo == "pvm" and bool(comb.get("is_ranked_pvm", False))
             if apenas_rankeadas and not eh_rankeada_pvm:
                 continue
 
@@ -1448,13 +1458,25 @@ class SupabaseAgentClient:
 
     @staticmethod
     def _classificar_categoria_combate(combate) -> Tuple[str, str]:
-        tipo_combate = classificar_tipo_combate(combate.classes, combate.mode)
-        is_ranked_pvm = bool(getattr(combate, "is_ranked_pvm", False))
-        if tipo_combate == "PvP":
-            return "pvp", "Partida PvP enviada com sucesso para a nuvem!"
-        if is_ranked_pvm:
-            return "ranked", "Partida PvM Rankeada enviada com sucesso para a nuvem!"
-        return "unranked", "Combate PvM enviado com sucesso para a nuvem!"
+        cat_explicita = str(getattr(combate, "combat_category", "") or "").strip().casefold()
+        is_ranked_flag = True if (getattr(combate, "is_ranked_pvm", False) or cat_explicita == CATEGORIA_PVM_RANKED) else None
+        categoria = classificar_categoria_combate(
+            getattr(combate, "classes", {}) or {},
+            getattr(combate, "mode", None),
+            is_ranked_pvm=is_ranked_flag,
+            stasis_level=getattr(combate, "stasis_level", None),
+            content_type=getattr(combate, "content_type", None),
+            df_eventos=getattr(combate, "df", None),
+            nocautes_json=getattr(combate, "nocautes_turnos", None),
+            dungeon_name=getattr(combate, "dungeon_name", None),
+            chest_count=int(getattr(combate, "chest_count", 0) or 0),
+            dungeon_token_count=int(getattr(combate, "dungeon_token_count", 0) or 0),
+        )
+        if categoria == CATEGORIA_PVP:
+            return CATEGORIA_PVP, "Partida PvP enviada com sucesso para a nuvem!"
+        if categoria == CATEGORIA_PVM_RANKED:
+            return CATEGORIA_PVM_RANKED, "Partida PvM Rankeada enviada com sucesso para a nuvem!"
+        return CATEGORIA_COMMON, "Luta Comum enviada com sucesso para a nuvem!"
 
     def _agendar_dreno_fila_offline(self, max_itens: int = 3) -> None:
         threading.Thread(
@@ -1510,6 +1532,7 @@ class SupabaseAgentClient:
             "hash_bruto": match_id,
             "parser_version": parser_version,
             "schema_version": TELEMETRY_SCHEMA_VERSION,
+            "combat_category": categoria,
             "linhas_combate": linhas_brutas,
             "processado": False,
         }
@@ -1544,11 +1567,11 @@ class SupabaseAgentClient:
     def enviar_combate_bruto_detalhado(self, linhas_combate: List[str]) -> Tuple[str, str, str]:
         sessao = self.obter_sessao()
         if not sessao:
-            return "erro", "Usuário não autenticado.", "unranked"
+            return "erro", "Usuário não autenticado.", CATEGORIA_COMMON
 
         uid = str(sessao.get("user_id") or sessao.get("id") or "").strip()
         if not uid:
-            return "erro", "Sessão inválida: user_id não encontrado.", "unranked"
+            return "erro", "Sessão inválida: user_id não encontrado.", CATEGORIA_COMMON
 
         try:
             combates_extraidos = extrair_combates_do_log(linhas_combate, somente_ranked_pvm=False)
@@ -1561,7 +1584,7 @@ class SupabaseAgentClient:
                 outcome="ignorado",
                 detail="Bloco de log sem combate valido (ignorado).",
             )
-            return "ignorado", "Combate sem eventos validos (ignorado).", "unranked"
+            return "ignorado", "Combate sem eventos validos (ignorado).", CATEGORIA_COMMON
 
         if len(combates_extraidos) == 1:
             comb = combates_extraidos[0]
@@ -1595,6 +1618,10 @@ class SupabaseAgentClient:
             resp = self._http.post(url, headers=self._headers_base(token_usado), json=payload, timeout=15)
             if self._eh_token_expirado(resp) and self.renovar_token(token_expirado=token_usado):
                 resp = self._http.post(url, headers=self._headers_base(), json=payload, timeout=15)
+
+            if resp.status_code == 400 and "combat_category" in payload and "combat_category" in resp.text:
+                payload_sem_cat = {k: v for k, v in payload.items() if k != "combat_category"}
+                resp = self._http.post(url, headers=self._headers_base(), json=payload_sem_cat, timeout=15)
 
             if resp.status_code in (200, 201, 204):
                 return "ok", "OK"
