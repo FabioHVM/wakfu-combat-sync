@@ -2,7 +2,7 @@ import re
 
 _COMBAT_HEADERS = r"Registro de Lutas|Information \(combat\)|Información \(combate\)|Information \(combat\)"
 _GAME_HEADERS = r"Registro de Jogo|Information \(game\)|Información \(juego\)|Information \(jeu\)"
-_PICKUP_PREFIX = r"(?:Você pegou|You picked up|Has recogido|Vous avez ramassé)\s+(\d+)x"
+_PICKUP_PREFIX = r"(?:Você pegou|You picked up|Has recogido|Vous avez ramassé)\s+(?:(\d+)x\s+)?"
 
 RE_BASE = re.compile(
     rf"^\[?(\d{{2}}:\d{{2}}:\d{{2}})(?:,\d+)?\]?\s*(?:-\s*)?\[(?:{_COMBAT_HEADERS})\s*\]\s(.*)$"
@@ -21,11 +21,11 @@ RE_NIVEL_REAL = re.compile(
     re.IGNORECASE,
 )
 RE_BAU_CALABOUCO = re.compile(
-    rf"^{_PICKUP_PREFIX}\s+(?:Baú do Calabouço|Dungeon Chest|Cofre de mazmorra|Coffre de donjon)\s+(.+?)\s*\.?\s*$",
+    rf"^{_PICKUP_PREFIX}\[?(?:Baú do Calabouço|Dungeon Chest|Cofre de mazmorra|Coffre de donjon)\s*:?\s*(.+?)\]?\s*\.?\s*$",
     re.IGNORECASE,
 )
 RE_FICHA_CALABOUCO = re.compile(
-    rf"^{_PICKUP_PREFIX}\s+(?:(?:Ficha|Jeton)\s+(.+?)|(.+?)\s+Token)\s*\.?\s*$",
+    rf"^{_PICKUP_PREFIX}\[?(?:(?:Ficha|Jeton)\s+(.+?)|(.+?)\s+Token)\]?\s*\.?\s*$",
     re.IGNORECASE,
 )
 RE_SAIU_GRUPO = re.compile(

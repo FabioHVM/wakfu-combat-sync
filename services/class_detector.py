@@ -1,9 +1,10 @@
+from collections import Counter
+from functools import lru_cache
 import json
 import os
 import re
+from typing import Dict, Iterable, List, Optional
 import unicodedata
-from functools import lru_cache
-from typing import Dict, Optional
 
 from config.constants import (
     BOSSES_JSON_PATH,
@@ -21,13 +22,37 @@ from config.constants import (
 try:
     from services.stasis_detector import (
         buscar_chefe_catalogo,
-        eh_chefe_catalogado,
         obter_faixa_modulada_chefe,
     )
 except Exception:
     buscar_chefe_catalogo = None  # type: ignore[assignment]
-    eh_chefe_catalogado = None  # type: ignore[assignment]
     obter_faixa_modulada_chefe = None  # type: ignore[assignment]
+
+__all__ = [
+    "CLASSES_JOGAVEIS_WAKFU",
+    "FAIXAS_MODULADAS_WAKFU",
+    "MONSTERS_JSON_PATH",
+    "calcular_faixa_modulada_por_nivel",
+    "carregar_catalogo_ankama",
+    "carregar_catalogo_chefes_detalhado",
+    "carregar_nomes_chefes_catalogo",
+    "carregar_nomes_monstros_catalogo",
+    "classificar_tipo_combate",
+    "deduzir_vencedor_por_eliminacao",
+    "descobrir_classe_magia",
+    "eh_chefe_pvm",
+    "eh_companheiro",
+    "eh_invocacao",
+    "eh_monstro",
+    "eh_monstro_comum",
+    "eh_monstro_ou_invocacao",
+    "inferir_classes_por_eventos",
+    "limpar_caches_detector",
+    "normalizar_classe",
+    "obter_info_calabouco_chefe",
+    "resolver_classe_para_nome",
+    "times_padrao_pvm",
+]
 
 MONSTERS_JSON_PATH = os.path.join(os.path.dirname(BOSSES_JSON_PATH), "wakfu_monsters_pt.json")
 
@@ -61,6 +86,7 @@ CLASSES_JOGAVEIS_WAKFU = frozenset({
 _CLASSES_JOGAVEIS_NORM = frozenset(c.casefold() for c in CLASSES_JOGAVEIS_WAKFU)
 
 
+@lru_cache(maxsize=2048)
 def _normalizar_texto(texto: object) -> str:
     bruto = str(texto or "").strip().casefold()
     if not bruto:
@@ -131,7 +157,6 @@ _COMPANHEIROS_CONHECIDOS = frozenset(
 
 _CLASSES_NAO_JOGAVEIS = frozenset({
     "",
-    "desconhecida",
     "unknown",
     "mob",
     "chefe",
@@ -140,6 +165,19 @@ _CLASSES_NAO_JOGAVEIS = frozenset({
     "invocação",
     "npc",
     "sistema",
+})
+
+_TIPOS_HOSTIS_PVM = frozenset({
+    "dano",
+    "armadura_quebrada",
+    "pa_pm_perdido",
+    "res_removida",
+})
+
+_TIPOS_SUPORTE_PVM = frozenset({
+    "cura",
+    "armadura",
+    "pa_pm_concedido",
 })
 
 _PADROES_CLASSES_CANONICAS = (
@@ -162,6 +200,18 @@ _PADROES_CLASSES_CANONICAS = (
     (re.compile(r"\bcra\b"), "Cra"),
     (re.compile(r"\bsadida\b"), "Sadida"),
     (re.compile(r"\bpandawa\b"), "Pandawa"),
+)
+
+_TITULOS_CHEFE_SUBSTR = (
+    ", o ",
+    ", a ",
+    ", os ",
+    ", as ",
+    ", the ",
+    ", le ",
+    ", la ",
+    ", l'",
+    ", el ",
 )
 
 _ENTIDADES_IGNORADAS_NORM = frozenset(_normalizar_texto(e) for e in ENTIDADES_PVM_IGNORADAS if e)
@@ -196,10 +246,14 @@ def calcular_faixa_modulada_por_nivel(nivel_texto: str) -> Optional[int]:
 
 @lru_cache(maxsize=1)
 def carregar_catalogo_ankama() -> Dict[str, dict]:
-    if os.path.exists(CATALOG_JSON_PATH):
+    if not os.path.exists(CATALOG_JSON_PATH):
+        return {}
+    try:
         with open(CATALOG_JSON_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+            dados = json.load(f)
+        return dados if isinstance(dados, dict) else {}
+    except Exception:
+        return {}
 
 
 @lru_cache(maxsize=1)
@@ -207,7 +261,7 @@ def _carregar_catalogo_ankama_normalizado() -> Dict[str, dict]:
     return {
         _normalizar_texto(chave): valor
         for chave, valor in carregar_catalogo_ankama().items()
-        if _normalizar_texto(chave)
+        if isinstance(valor, dict) and _normalizar_texto(chave)
     }
 
 
@@ -297,10 +351,15 @@ def obter_info_calabouco_chefe(nome_chefe: str) -> Optional[dict]:
             pai = meta.get("parent_boss")
             meta_ref = buscar_chefe_catalogo(pai) if pai else meta
             meta_ref = meta_ref or meta
-            faixa = (
+            faixa_canonica = (
                 obter_faixa_modulada_chefe(meta_ref["name"])
                 if callable(obter_faixa_modulada_chefe)
-                else meta_ref.get("modulated_level")
+                else None
+            )
+            faixa = (
+                faixa_canonica
+                or meta_ref.get("modulated_level")
+                or calcular_faixa_modulada_por_nivel(str(meta_ref.get("level") or ""))
             )
             return {
                 "boss_name": meta_ref["name"],
@@ -334,14 +393,9 @@ def normalizar_classe(classe: str) -> str:
     nome = (classe or "Desconhecida").strip()
     if not nome:
         return "Desconhecida"
-    sem_acento = (
-        unicodedata.normalize("NFKD", nome)
-        .encode("ascii", "ignore")
-        .decode("ascii")
-        .lower()
-    )
+    texto_norm = _normalizar_texto(nome)
     for padrao, canonica in _PADROES_CLASSES_CANONICAS:
-        if padrao.search(sem_acento):
+        if padrao.search(texto_norm):
             return canonica
     return nome
 
@@ -362,9 +416,9 @@ def descobrir_classe_magia(nome_magia: str) -> Optional[str]:
     return normalizar_classe(classe_base) if classe_base else None
 
 
-def inferir_classes_por_eventos(classes_participantes: Dict[str, str], eventos: list) -> Dict[str, str]:
+def inferir_classes_por_eventos(classes_participantes: Dict[str, str], eventos: Iterable[dict]) -> Dict[str, str]:
     classes: Dict[str, str] = {}
-    pendentes: set[str] = set()
+    pendentes_por_norm: Dict[str, str] = {}
 
     for nome, classe in classes_participantes.items():
         if _eh_entidade_pvm_inimiga(nome):
@@ -373,22 +427,28 @@ def inferir_classes_por_eventos(classes_participantes: Dict[str, str], eventos: 
             classe_norm = normalizar_classe(str(classe or "Desconhecida"))
             classes[nome] = classe_norm
             if classe_norm == "Desconhecida":
-                pendentes.add(nome)
+                pendentes_por_norm[_normalizar_texto(nome)] = nome
 
-    if not pendentes or not eventos:
+    if not pendentes_por_norm or not eventos:
         return classes
 
+    votos_por_jogador: Dict[str, Counter[str]] = {}
     for evento in eventos:
-        if not pendentes:
-            break
-        atacante = str(evento.get("Atacante") or "").strip()
-        if atacante not in pendentes:
+        atacante_raw = str(evento.get("Atacante") or "").strip()
+        if not atacante_raw:
             continue
+        nome_alvo = atacante_raw if atacante_raw in classes else pendentes_por_norm.get(_normalizar_texto(atacante_raw))
+        if not nome_alvo or classes.get(nome_alvo) != "Desconhecida":
+            continue
+
         magia = str(evento.get("Magia") or "").strip()
         classe = descobrir_classe_magia(magia)
         if classe and classe != "Desconhecida":
-            classes[atacante] = normalizar_classe(classe)
-            pendentes.discard(atacante)
+            votos_por_jogador.setdefault(nome_alvo, Counter())[normalizar_classe(classe)] += 1
+
+    for nome_jogador, contagem in votos_por_jogador.items():
+        if contagem:
+            classes[nome_jogador] = contagem.most_common(1)[0][0]
 
     return classes
 
@@ -419,10 +479,7 @@ def eh_companheiro(nome: str) -> bool:
     return _normalizar_texto(nome) in _COMPANHEIROS_CONHECIDOS
 
 
-def eh_invocacao(nome: str, donos_invocacoes: Dict[str, str]) -> bool:
-    if nome in donos_invocacoes:
-        return True
-    nome_norm = _normalizar_texto(nome)
+def _eh_invocacao_estatica(nome_norm: str) -> bool:
     if not nome_norm:
         return False
     if nome_norm in _INVOCACOES_CONHECIDAS_NORM:
@@ -430,10 +487,7 @@ def eh_invocacao(nome: str, donos_invocacoes: Dict[str, str]) -> bool:
     return any(p in nome_norm for p in _INVOCACOES_SUBSTRINGS_NORM)
 
 
-def eh_monstro(nome: str, donos_monstros: Dict[str, str]) -> bool:
-    if nome in donos_monstros:
-        return True
-    nome_norm = _normalizar_texto(nome)
+def _corresponde_catalogo_monstro(nome_norm: str) -> bool:
     if not nome_norm:
         return False
     if (
@@ -442,13 +496,27 @@ def eh_monstro(nome: str, donos_monstros: Dict[str, str]) -> bool:
         or nome_norm in carregar_nomes_monstros_catalogo()
     ):
         return True
-    return any(p in nome_norm for p in _MONSTROS_SUBSTRINGS_NORM)
+    return any(substr in nome_norm for substr in _MONSTROS_SUBSTRINGS_NORM)
+
+
+def eh_invocacao(nome: str, donos_invocacoes: Dict[str, str]) -> bool:
+    if nome in donos_invocacoes:
+        return True
+    return _eh_invocacao_estatica(_normalizar_texto(nome))
+
+
+def eh_monstro(nome: str, donos_monstros: Dict[str, str]) -> bool:
+    if nome in donos_monstros:
+        return True
+    if eh_companheiro(nome):
+        return False
+    return _corresponde_catalogo_monstro(_normalizar_texto(nome))
 
 
 @lru_cache(maxsize=512)
 def eh_chefe_pvm(nome: str) -> bool:
     nome_norm = _normalizar_texto(nome)
-    if not nome_norm or nome_norm in _ENTIDADES_IGNORADAS_NORM:
+    if not nome_norm or nome_norm in _ENTIDADES_IGNORADAS_NORM or eh_companheiro(nome):
         return False
 
     if callable(buscar_chefe_catalogo):
@@ -460,47 +528,36 @@ def eh_chefe_pvm(nome: str) -> bool:
         return True
     if "missiz frizz" in nome_norm or "miss frizz" in nome_norm:
         return True
-    return ", o " in f" {nome_norm}" or ", a " in f" {nome_norm}"
+    padded = f" {nome_norm}"
+    return any(titulo in padded for titulo in _TITULOS_CHEFE_SUBSTR)
 
 
 @lru_cache(maxsize=512)
 def eh_monstro_comum(nome: str) -> bool:
     nome_norm = _normalizar_texto(nome)
-    if not nome_norm:
+    if not nome_norm or eh_companheiro(nome):
         return False
+
     if callable(buscar_chefe_catalogo):
         meta = buscar_chefe_catalogo(nome)
         if meta is not None:
             return meta.get("content_type") == "ignored"
-    if eh_chefe_pvm(nome):
-        return False
+
     if nome_norm in _ENTIDADES_IGNORADAS_NORM:
         return True
-    if (
-        nome_norm in _MONSTROS_CONHECIDOS_NORM
-        or nome_norm in _MOBS_COMUNS_BUILTIN
-        or nome_norm in carregar_nomes_monstros_catalogo()
-    ):
-        return True
-    return any(substr in nome_norm for substr in _MONSTROS_SUBSTRINGS_NORM)
+    if eh_chefe_pvm(nome):
+        return False
+    return _corresponde_catalogo_monstro(nome_norm)
 
 
 @lru_cache(maxsize=512)
 def _eh_monstro_ou_invocacao_estatico(nome: str) -> bool:
-    if eh_chefe_pvm(nome):
+    if eh_chefe_pvm(nome) or eh_companheiro(nome):
         return False
     nome_norm = _normalizar_texto(nome)
     if not nome_norm:
         return False
-    if (
-        nome_norm in _MONSTROS_CONHECIDOS_NORM
-        or nome_norm in _MOBS_COMUNS_BUILTIN
-        or nome_norm in carregar_nomes_monstros_catalogo()
-    ):
-        return True
-    if eh_invocacao(nome, {}):
-        return True
-    return any(substr in nome_norm for substr in _MONSTROS_SUBSTRINGS_NORM)
+    return _corresponde_catalogo_monstro(nome_norm) or _eh_invocacao_estatica(nome_norm)
 
 
 def eh_monstro_ou_invocacao(nome: str, donos_invocacoes: Optional[Dict[str, str]] = None) -> bool:
@@ -523,61 +580,90 @@ def _possui_classe_jogavel(classe: Optional[str]) -> bool:
 # ---------------------------------------------------------------------------
 
 def times_padrao_pvm(
-    participantes: list,
+    participantes: List[str],
     classes: Optional[Dict[str, str]] = None,
-    eventos: Optional[list] = None,
+    eventos: Optional[Iterable[dict]] = None,
 ) -> Dict[str, str]:
     """
     Em PvM, mantém no Azul apenas jogadores, companheiros ou aliados comprovados (máx. 6)
     e envia automaticamente todos os chefes e mobs não-jogadores para o Vermelho.
     """
-    if classes is None:
-        return {
-            nome: ("Vermelho" if _eh_entidade_pvm_inimiga(nome) else "Azul")
-            for nome in participantes
-        }
+    classes_map = classes or {}
+    aliados: List[str] = []
+    candidatos_desconhecidos: List[str] = []
 
-    aliados: list[str] = []
     for nome in participantes:
         if len(aliados) >= MAX_PLAYERS_PER_TEAM:
             break
         if eh_chefe_pvm(nome):
             continue
-        classe_bruta = classes.get(nome)
+
+        classe_bruta = classes_map.get(nome)
         # Jogadores com classe reconhecida têm prioridade sobre heurísticas de substring de mobs
         if _possui_classe_jogavel(classe_bruta):
             aliados.append(nome)
             continue
         if _eh_entidade_pvm_inimiga(nome):
             continue
-        classe_norm = str(classe_bruta or "Desconhecida").strip().casefold()
-        if classe_norm not in _CLASSES_NAO_JOGAVEIS or eh_companheiro(nome):
+        if eh_companheiro(nome):
+            aliados.append(nome)
+            continue
+
+        classe_norm = str(classe_bruta or "").strip().casefold()
+        if classe_norm == "desconhecida" or (classes is None and not classe_norm):
+            candidatos_desconhecidos.append(nome)
+        elif classe_norm not in _CLASSES_NAO_JOGAVEIS:
             aliados.append(nome)
 
-    if aliados and len(aliados) < MAX_PLAYERS_PER_TEAM and eventos:
+    eventos_lista = list(eventos) if eventos else []
+
+    # Jogadores humanos que não lançaram feitiços de classe (classe == "Desconhecida")
+    # entram no Azul desde que não tenham interagido hostilmente com aliados já confirmados
+    if candidatos_desconhecidos and len(aliados) < MAX_PLAYERS_PER_TEAM:
+        aliados_set = set(aliados)
+        for nome in candidatos_desconhecidos:
+            if len(aliados) >= MAX_PLAYERS_PER_TEAM:
+                break
+            if nome in aliados_set:
+                continue
+            hostil_a_aliado = any(
+                str(ev.get("Tipo") or "").casefold() in _TIPOS_HOSTIS_PVM
+                and (
+                    (str(ev.get("Atacante") or "") == nome and str(ev.get("Alvo") or "") in aliados_set)
+                    or (str(ev.get("Atacante") or "") in aliados_set and str(ev.get("Alvo") or "") == nome)
+                )
+                for ev in eventos_lista
+            )
+            if not hostil_a_aliado:
+                aliados.append(nome)
+                aliados_set.add(nome)
+
+    # NPCs aliados ou invocações de suporte que curam/protegem o time Azul sem atacá-lo
+    if aliados and len(aliados) < MAX_PLAYERS_PER_TEAM and eventos_lista:
         aliados_set = set(aliados)
         for nome in participantes:
             if len(aliados) >= MAX_PLAYERS_PER_TEAM:
                 break
-            if nome in aliados_set or _eh_entidade_pvm_inimiga(nome):
+            if nome in aliados_set or eh_chefe_pvm(nome):
                 continue
+            if _normalizar_texto(nome) in _ENTIDADES_IGNORADAS_NORM:
+                continue
+
             recebeu_ou_deu_suporte = False
             atacou_aliado = False
-            for ev in eventos:
+            for ev in eventos_lista:
                 tipo = str(ev.get("Tipo") or "").casefold()
                 ator = str(ev.get("Atacante") or "")
                 alvo = str(ev.get("Alvo") or "")
-                if tipo == "dano" and (
-                    (ator == nome and alvo in aliados_set)
-                    or (ator in aliados_set and alvo == nome)
-                ):
+                interage_com_aliado = (ator == nome and alvo in aliados_set) or (ator in aliados_set and alvo == nome)
+                if not interage_com_aliado:
+                    continue
+                if tipo in _TIPOS_HOSTIS_PVM:
                     atacou_aliado = True
                     break
-                if tipo in {"cura", "armadura", "pa_pm_concedido"} and (
-                    (ator == nome and alvo in aliados_set)
-                    or (ator in aliados_set and alvo == nome)
-                ):
+                if ator != alvo and tipo in _TIPOS_SUPORTE_PVM:
                     recebeu_ou_deu_suporte = True
+
             if recebeu_ou_deu_suporte and not atacou_aliado:
                 aliados.append(nome)
                 aliados_set.add(nome)
@@ -590,7 +676,7 @@ def times_padrao_pvm(
 
 
 def deduzir_vencedor_por_eliminacao(
-    participantes: list,
+    participantes: List[str],
     times: Dict[str, str],
     knockouts,
     winner_atual: Optional[str] = None,
@@ -629,58 +715,37 @@ def deduzir_vencedor_por_eliminacao(
 def classificar_tipo_combate(classes_participantes: Dict[str, str], modo: Optional[str] = None) -> str:
     participantes = {
         p: cls for p, cls in classes_participantes.items()
-        if p != "Sistema" and cls != "Sistema"
+        if p and p != "Sistema" and cls != "Sistema"
     }
     if len(participantes) < 2:
-        return "PvM"
-
-    # 1. Chefes catalogados têm prioridade (mesmo acompanhados de trash mobs na sala)
-    if any(eh_chefe_pvm(p) for p in participantes):
-        return "PvM"
-
-    # 2. Lutas apenas contra monstros comuns ou entidades PvM ignoradas (ex: Lágrima de Ogrest)
-    if any(
-        not _possui_classe_jogavel(cls) and eh_monstro_comum(p)
-        for p, cls in participantes.items()
-    ):
         return "Ignorado"
 
     modo_normalizado = (modo or "").strip().lower()
     if modo_normalizado == "pvp":
         return "PvP"
-    if modo_normalizado == "pvm":
+
+    # 1. Chefes, monstros comuns, invocações ou companheiros caracterizam combate PvM
+    if any(eh_chefe_pvm(p) or eh_companheiro(p) for p in participantes):
         return "PvM"
 
     entidades_pvm = {
         p for p, cls in participantes.items()
-        if not _possui_classe_jogavel(cls) and _eh_monstro_ou_invocacao_estatico(p)
+        if not _possui_classe_jogavel(cls) and _eh_entidade_pvm_inimiga(p)
     }
-    humanos = {p: cls for p, cls in participantes.items() if p not in entidades_pvm}
-    classes_conhecidas = {
-        cls for cls in humanos.values()
-        if cls and cls != "Desconhecida"
-    }
-
-    if entidades_pvm:
+    if entidades_pvm or modo_normalizado == "pvm":
         return "PvM"
 
-    if len(humanos) == 2:
-        return "PvP" if len(classes_conhecidas) >= 1 else "PvM"
+    # 2. Sem entidades PvM detectadas: diferencia PvP de PvM contra monstros não catalogados
+    jogadores_confirmados = [p for p, cls in participantes.items() if _possui_classe_jogavel(cls)]
+    if len(jogadores_confirmados) >= 2:
+        return "PvP"
 
+    classes_conhecidas = {
+        normalizar_classe(cls)
+        for cls in participantes.values()
+        if cls and normalizar_classe(cls) != "Desconhecida"
+    }
     return "PvP" if len(classes_conhecidas) >= 2 else "PvM"
-
-
-def limpar_caches_detector() -> None:
-    """Invalida todos os caches internos de catálogos e classificação de entidades."""
-    carregar_catalogo_ankama.cache_clear()
-    _carregar_catalogo_ankama_normalizado.cache_clear()
-    _carregar_feiticos_base_normalizado.cache_clear()
-    _carregar_catalogo_chefes_por_caminho.cache_clear()
-    carregar_nomes_monstros_catalogo.cache_clear()
-    obter_info_calabouco_chefe.cache_clear()
-    eh_chefe_pvm.cache_clear()
-    eh_monstro_comum.cache_clear()
-    _eh_monstro_ou_invocacao_estatico.cache_clear()
 
 
 def _limpar_caches_chefes() -> None:
@@ -689,6 +754,18 @@ def _limpar_caches_chefes() -> None:
     eh_chefe_pvm.cache_clear()
     eh_monstro_comum.cache_clear()
     _eh_monstro_ou_invocacao_estatico.cache_clear()
+    if callable(buscar_chefe_catalogo) and hasattr(buscar_chefe_catalogo, "cache_clear"):
+        buscar_chefe_catalogo.cache_clear()
+
+
+def limpar_caches_detector() -> None:
+    """Invalida todos os caches internos de catálogos e classificação de entidades."""
+    _normalizar_texto.cache_clear()
+    carregar_catalogo_ankama.cache_clear()
+    _carregar_catalogo_ankama_normalizado.cache_clear()
+    _carregar_feiticos_base_normalizado.cache_clear()
+    carregar_nomes_monstros_catalogo.cache_clear()
+    _limpar_caches_chefes()
 
 
 carregar_catalogo_chefes_detalhado.cache_clear = _limpar_caches_chefes  # type: ignore[attr-defined]

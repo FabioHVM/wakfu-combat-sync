@@ -1,0 +1,550 @@
+{
+  "_meta": {
+    "schema_version": "2.0",
+    "game": "Wakfu",
+    "locale": "pt-BR",
+    "multipliers": {
+      "2_room": { "2": 1.0, "3": 1.6, "4": 2.4, "5": 3.2, "6": 4.0, "7": 4.8, "8": 5.6, "9": 6.4, "10": 7.2 },
+      "3_player": { "2": 1.0, "3": 1.6, "4": 2.4, "5": 3.2, "6": 4.0, "7": 4.8, "8": 5.6, "9": 6.4, "10": 7.2 },
+      "ultimate_boss": { "2": 1.0, "3": 1.6, "4": 2.4, "5": 3.2, "6": 4.0, "7": 4.8, "8": 5.6, "9": 6.4, "10": 7.2 },
+      "3_room": { "2": 1.0, "3": 1.4, "4": 2.1, "5": 2.8, "6": 3.5, "7": 4.2, "8": 4.9, "9": 5.6, "10": 6.3 },
+      "4_room": { "2": 1.0, "3": 1.4, "4": 2.1, "5": 2.8, "6": 3.5, "7": 4.2, "8": 4.9, "9": 5.6, "10": 6.3 }
+    }
+  },
+  "bosses": {
+    "Lágrima de Ogrest": {
+      "id": 9901,
+      "dungeon_name": "Missão: Lágrima de Ogrest",
+      "modulated_level": 20,
+      "content_type": "ignored",
+      "base_hp": 100,
+      "stasis_hp": {}
+    },
+    "Piu Real": {
+      "id": 1011,
+      "dungeon_name": "Calabouço dos Pius",
+      "modulated_level": 20,
+      "content_type": "2_room",
+      "base_hp": 650,
+      "stasis_hp": { "2": 650, "3": 1040, "4": 1560, "5": 2080, "6": 2600, "7": 3120, "8": 3640, "9": 4160, "10": 4680 }
+    },
+    "Papatudo Real": {
+      "id": 1012,
+      "dungeon_name": "Pastagem dos Papatudos",
+      "modulated_level": 20,
+      "content_type": "2_room",
+      "base_hp": 950,
+      "stasis_hp": { "2": 950, "3": 1520, "4": 2280, "5": 3040, "6": 3800, "7": 4560, "8": 5320, "9": 6080, "10": 6840 }
+    },
+    "Larva Real": {
+      "id": 1013,
+      "dungeon_name": "Caverna das Larvas",
+      "modulated_level": 20,
+      "content_type": "3_room",
+      "base_hp": 1200,
+      "stasis_hp": { "2": 1200, "3": 1680, "4": 2520, "5": 3360, "6": 4200, "7": 5040, "8": 5880, "9": 6720, "10": 7560 }
+    },
+    "Tofu Real": {
+      "id": 1014,
+      "dungeon_name": "Calabouço dos Tofus",
+      "modulated_level": 20,
+      "content_type": "3_room",
+      "base_hp": 1350,
+      "stasis_hp": { "2": 1350, "3": 1890, "4": 2835, "5": 3780, "6": 4725, "7": 5670, "8": 6615, "9": 7560, "10": 8505 }
+    },
+    "Khan Karkass": {
+      "id": 1031,
+      "dungeon_name": "Arena Ambulante",
+      "modulated_level": 35,
+      "content_type": "3_room",
+      "base_hp": 2600,
+      "stasis_hp": { "2": 2600, "3": 3640, "4": 5460, "5": 7280, "6": 9100, "7": 10920, "8": 12740, "9": 14560, "10": 16380 }
+    },
+    "Chefe Bwork": {
+      "id": 1032,
+      "dungeon_name": "Acampamento dos Bworks",
+      "modulated_level": 35,
+      "content_type": "3_room",
+      "base_hp": 2900,
+      "stasis_hp": { "2": 2900, "3": 4060, "4": 6090, "5": 8120, "6": 10150, "7": 12180, "8": 14210, "9": 16240, "10": 18270 }
+    },
+    "Escara Dourado": {
+      "id": 1033,
+      "dungeon_name": "Covil dos Escarafolhas",
+      "modulated_level": 35,
+      "content_type": "3_room",
+      "base_hp": 3200,
+      "stasis_hp": { "2": 3200, "3": 4480, "4": 6720, "5": 8960, "6": 11200, "7": 13440, "8": 15680, "9": 17920, "10": 20160 }
+    },
+    "Shin Larva": {
+      "id": 1034,
+      "dungeon_name": "Antro da Shin Larva",
+      "modulated_level": 35,
+      "content_type": "3_player",
+      "base_hp": 3800,
+      "stasis_hp": { "2": 3800, "3": 6080, "4": 9120, "5": 12160, "6": 15200, "7": 18240, "8": 21280, "9": 24320, "10": 27360 }
+    },
+    "Rei Chafer": {
+      "id": 1051,
+      "dungeon_name": "Catacumbas dos Chafers",
+      "modulated_level": 50,
+      "content_type": "3_room",
+      "base_hp": 5400,
+      "stasis_hp": { "2": 5400, "3": 7560, "4": 11340, "5": 15120, "6": 18900, "7": 22680, "8": 26460, "9": 30240, "10": 34020 }
+    },
+    "Arvraknídeo Ancestral": {
+      "id": 1052,
+      "dungeon_name": "Floresta dos Arvraknídeos",
+      "modulated_level": 50,
+      "content_type": "3_room",
+      "base_hp": 6100,
+      "stasis_hp": { "2": 6100, "3": 8540, "4": 12810, "5": 17080, "6": 21350, "7": 25620, "8": 29890, "9": 34160, "10": 38430 }
+    },
+    "Mestre Corvoc": {
+      "id": 1053,
+      "dungeon_name": "Biblioteca do Mestre Corvoc",
+      "modulated_level": 50,
+      "content_type": "3_room",
+      "base_hp": 6800,
+      "stasis_hp": { "2": 6800, "3": 9520, "4": 14280, "5": 19040, "6": 23800, "7": 28560, "8": 33320, "9": 38080, "10": 42840 }
+    },
+    "Kokokoko": {
+      "id": 1054,
+      "dungeon_name": "Ilha Kokokoko",
+      "modulated_level": 50,
+      "content_type": "3_room",
+      "base_hp": 7200,
+      "stasis_hp": { "2": 7200, "3": 10080, "4": 15120, "5": 20160, "6": 25200, "7": 30240, "8": 35280, "9": 40320, "10": 45360 }
+    },
+    "Throll": {
+      "id": 1065,
+      "dungeon_name": "Caverna dos Throlls",
+      "modulated_level": 65,
+      "content_type": "3_room",
+      "base_hp": 9800,
+      "stasis_hp": { "2": 9800, "3": 13720, "4": 20580, "5": 27440, "6": 34300, "7": 41160, "8": 48020, "9": 54880, "10": 61740 }
+    },
+    "Riktus Elite": {
+      "id": 1066,
+      "dungeon_name": "Esconderijo dos Riktus",
+      "modulated_level": 65,
+      "content_type": "3_room",
+      "base_hp": 10500,
+      "stasis_hp": { "2": 10500, "3": 14700, "4": 22050, "5": 29400, "6": 36750, "7": 44100, "8": 51450, "9": 58800, "10": 66150 }
+    },
+    "Imperador Sussurrador": {
+      "id": 1067,
+      "dungeon_name": "Acampamento dos Sussurradores",
+      "modulated_level": 65,
+      "content_type": "3_room",
+      "base_hp": 11500,
+      "stasis_hp": { "2": 11500, "3": 16100, "4": 24150, "5": 32200, "6": 40250, "7": 48300, "8": 56350, "9": 64400, "10": 72450 }
+    },
+    "Ratical": {
+      "id": 1081,
+      "dungeon_name": "Cala dos Ratos",
+      "modulated_level": 80,
+      "content_type": "3_room",
+      "base_hp": 15200,
+      "stasis_hp": { "2": 15200, "3": 21280, "4": 31920, "5": 42560, "6": 53200, "7": 63840, "8": 74480, "9": 85120, "10": 95760 }
+    },
+    "Grande Orrok": {
+      "id": 1082,
+      "dungeon_name": "Ninho do Grande Orrok",
+      "modulated_level": 80,
+      "content_type": "3_room",
+      "base_hp": 16500,
+      "stasis_hp": { "2": 16500, "3": 23100, "4": 34650, "5": 46200, "6": 57750, "7": 69300, "8": 80850, "9": 92400, "10": 103950 }
+    },
+    "Vampyro": {
+      "id": 1083,
+      "dungeon_name": "Castelo de Vampyro",
+      "modulated_level": 80,
+      "content_type": "3_room",
+      "base_hp": 17800,
+      "stasis_hp": { "2": 17800, "3": 24920, "4": 37380, "5": 49840, "6": 62300, "7": 74760, "8": 87220, "9": 99680, "10": 112140 }
+    },
+    "Excarnus": {
+      "id": 2081,
+      "dungeon_name": "Santuário de Excarnus",
+      "modulated_level": 80,
+      "content_type": "ultimate_boss",
+      "base_hp": 42000,
+      "stasis_hp": { "2": 42000, "3": 67200, "4": 100800, "5": 134400, "6": 168000, "7": 201600, "8": 235200, "9": 268800, "10": 302400 }
+    },
+    "Milkar": {
+      "id": 2082,
+      "dungeon_name": "Covil de Milkar",
+      "modulated_level": 80,
+      "content_type": "ultimate_boss",
+      "base_hp": 48000,
+      "stasis_hp": { "2": 48000, "3": 76800, "4": 115200, "5": 153600, "6": 192000, "7": 230400, "8": 268800, "9": 307200, "10": 345600 }
+    },
+    "Rei Geleia": {
+      "id": 1095,
+      "dungeon_name": "Dimensão Geleia",
+      "modulated_level": 95,
+      "content_type": "3_room",
+      "base_hp": 22500,
+      "stasis_hp": { "2": 22500, "3": 31500, "4": 47250, "5": 63000, "6": 78750, "7": 94500, "8": 110250, "9": 126000, "10": 141750 }
+    },
+    "Assassino Sramva": {
+      "id": 1096,
+      "dungeon_name": "Templo Sramva",
+      "modulated_level": 95,
+      "content_type": "3_room",
+      "base_hp": 24800,
+      "stasis_hp": { "2": 24800, "3": 34720, "4": 52080, "5": 69440, "6": 86800, "7": 104160, "8": 121520, "9": 138880, "10": 156240 }
+    },
+    "Corvo Negro": {
+      "id": 2095,
+      "dungeon_name": "Pico do Corvo Negro",
+      "modulated_level": 95,
+      "content_type": "ultimate_boss",
+      "base_hp": 68000,
+      "stasis_hp": { "2": 68000, "3": 108800, "4": 163200, "5": 217600, "6": 272000, "7": 326400, "8": 380800, "9": 435200, "10": 489600 }
+    },
+    "Magmog": {
+      "id": 2096,
+      "dungeon_name": "Forja de Magmog",
+      "modulated_level": 95,
+      "content_type": "ultimate_boss",
+      "base_hp": 76000,
+      "stasis_hp": { "2": 76000, "3": 121600, "4": 182400, "5": 243200, "6": 304000, "7": 364800, "8": 425600, "9": 486400, "10": 547200 }
+    },
+    "Diabanha": {
+      "id": 1110,
+      "dungeon_name": "Covil da Diabanha",
+      "modulated_level": 110,
+      "content_type": "3_player",
+      "base_hp": 31000,
+      "stasis_hp": { "2": 31000, "3": 49600, "4": 74400, "5": 99200, "6": 124000, "7": 148800, "8": 173600, "9": 198400, "10": 223200 }
+    },
+    "Merkator": {
+      "id": 1111,
+      "dungeon_name": "Aquódromo de Merkator",
+      "modulated_level": 110,
+      "content_type": "3_room",
+      "base_hp": 33500,
+      "stasis_hp": { "2": 33500, "3": 46900, "4": 70350, "5": 93800, "6": 117250, "7": 140700, "8": 164150, "9": 187600, "10": 211050 }
+    },
+    "Imperador Gelax": {
+      "id": 1112,
+      "dungeon_name": "Palácio Gelax",
+      "modulated_level": 110,
+      "content_type": "3_room",
+      "base_hp": 35000,
+      "stasis_hp": { "2": 35000, "3": 49000, "4": 73500, "5": 98000, "6": 122500, "7": 147000, "8": 171500, "9": 196000, "10": 220500 }
+    },
+    "Mestre Shiudoku": {
+      "id": 1113,
+      "dungeon_name": "Dojo de Mestre Shiudoku",
+      "modulated_level": 110,
+      "content_type": "3_room",
+      "base_hp": 36800,
+      "stasis_hp": { "2": 36800, "3": 51520, "4": 77280, "5": 103040, "6": 128800, "7": 154560, "8": 180320, "9": 206080, "10": 231840 }
+    },
+    "Sylargh": {
+      "id": 1125,
+      "dungeon_name": "Oficina de Sylargh",
+      "modulated_level": 125,
+      "content_type": "3_room",
+      "base_hp": 46000,
+      "stasis_hp": { "2": 46000, "3": 64400, "4": 96600, "5": 128800, "6": 161000, "7": 193200, "8": 225400, "9": 257600, "10": 289800 }
+    },
+    "Piktus": {
+      "id": 1126,
+      "dungeon_name": "Cidadela de Piktus",
+      "modulated_level": 125,
+      "content_type": "3_room",
+      "base_hp": 49500,
+      "stasis_hp": { "2": 49500, "3": 69300, "4": 103950, "5": 138600, "6": 173250, "7": 207900, "8": 242550, "9": 277200, "10": 311850 }
+    },
+    "Missiz Frizz": {
+      "id": 1127,
+      "dungeon_name": "Forja de Missiz Frizz",
+      "modulated_level": 125,
+      "content_type": "3_room",
+      "base_hp": 52000,
+      "stasis_hp": { "2": 52000, "3": 72800, "4": 109200, "5": 145600, "6": 182000, "7": 218400, "8": 254800, "9": 291200, "10": 327600 }
+    },
+    "Conde Traspafrent": {
+      "id": 1128,
+      "dungeon_name": "Castelo de Traspafrent",
+      "modulated_level": 125,
+      "content_type": "3_room",
+      "base_hp": 54500,
+      "stasis_hp": { "2": 54500, "3": 76300, "4": 114450, "5": 152600, "6": 190750, "7": 228900, "8": 267050, "9": 305200, "10": 343350 }
+    },
+    "Otelob": {
+      "id": 1140,
+      "dungeon_name": "Templo de Otelob",
+      "modulated_level": 140,
+      "content_type": "3_room",
+      "base_hp": 68000,
+      "stasis_hp": { "2": 68000, "3": 95200, "4": 142800, "5": 190400, "6": 238000, "7": 285600, "8": 333200, "9": 380800, "10": 428400 }
+    },
+    "Rei Nidas": {
+      "id": 1141,
+      "dungeon_name": "Palácio do Rei Nidas",
+      "modulated_level": 140,
+      "content_type": "3_room",
+      "base_hp": 73000,
+      "stasis_hp": { "2": 73000, "3": 102200, "4": 153300, "5": 204400, "6": 255500, "7": 306600, "8": 357700, "9": 408800, "10": 459900 }
+    },
+    "Rei das Sombras": {
+      "id": 1142,
+      "dungeon_name": "Palácio de Srambad",
+      "modulated_level": 140,
+      "content_type": "3_room",
+      "base_hp": 76500,
+      "stasis_hp": { "2": 76500, "3": 107100, "4": 160650, "5": 214200, "6": 267750, "7": 321300, "8": 374850, "9": 428400, "10": 481950 }
+    },
+    "Dragão-Porco": {
+      "id": 2140,
+      "dungeon_name": "Santuário do Dragão-Porco",
+      "modulated_level": 140,
+      "content_type": "ultimate_boss",
+      "base_hp": 145000,
+      "stasis_hp": { "2": 145000, "3": 232000, "4": 348000, "5": 464000, "6": 580000, "7": 696000, "8": 812000, "9": 928000, "10": 1044000 }
+    },
+    "Vertox": {
+      "id": 1155,
+      "dungeon_name": "Relógio de Vertox",
+      "modulated_level": 155,
+      "content_type": "3_room",
+      "base_hp": 94000,
+      "stasis_hp": { "2": 94000, "3": 131600, "4": 197400, "5": 263200, "6": 329000, "7": 394800, "8": 460600, "9": 526400, "10": 592200 }
+    },
+    "Erazal": {
+      "id": 1156,
+      "dungeon_name": "Templo de Erazal",
+      "modulated_level": 155,
+      "content_type": "3_room",
+      "base_hp": 99000,
+      "stasis_hp": { "2": 99000, "3": 138600, "4": 207900, "5": 277200, "6": 346500, "7": 415800, "8": 485100, "9": 554400, "10": 623700 }
+    },
+    "Tal Kasha": {
+      "id": 2155,
+      "dungeon_name": "Tumba de Tal Kasha",
+      "modulated_level": 155,
+      "content_type": "ultimate_boss",
+      "base_hp": 210000,
+      "stasis_hp": { "2": 210000, "3": 336000, "4": 504000, "5": 672000, "6": 840000, "7": 1008000, "8": 1176000, "9": 1344000, "10": 1512000 }
+    },
+    "Pirâmide Elementar": {
+      "id": 2156,
+      "dungeon_name": "Tumba de Tal Kasha",
+      "modulated_level": 155,
+      "content_type": "ultimate_boss",
+      "parent_boss": "Tal Kasha",
+      "base_hp": 85000,
+      "stasis_hp": { "2": 85000, "3": 136000, "4": 204000, "5": 272000, "6": 340000, "7": 408000, "8": 476000, "9": 544000, "10": 612000 }
+    },
+    "Riseko": {
+      "id": 2157,
+      "dungeon_name": "Tumba de Tal Kasha",
+      "modulated_level": 155,
+      "content_type": "ultimate_boss",
+      "parent_boss": "Tal Kasha",
+      "base_hp": 65000,
+      "stasis_hp": { "2": 65000, "3": 104000, "4": 156000, "5": 208000, "6": 260000, "7": 312000, "8": 364000, "9": 416000, "10": 468000 }
+    },
+    "Kanniball Anderlaine": {
+      "id": 1170,
+      "dungeon_name": "Aldeia Kanniball",
+      "modulated_level": 170,
+      "content_type": "3_room",
+      "base_hp": 128000,
+      "stasis_hp": { "2": 128000, "3": 179200, "4": 268800, "5": 358400, "6": 448000, "7": 537600, "8": 627200, "9": 716800, "10": 806400 }
+    },
+    "Kralamor Gigante": {
+      "id": 1171,
+      "dungeon_name": "Abismo de Sufokia",
+      "modulated_level": 170,
+      "content_type": "3_room",
+      "base_hp": 136000,
+      "stasis_hp": { "2": 136000, "3": 190400, "4": 285600, "5": 380800, "6": 476000, "7": 571200, "8": 666400, "9": 761600, "10": 856800 }
+    },
+    "Moon": {
+      "id": 2170,
+      "dungeon_name": "Templo de Moon",
+      "modulated_level": 170,
+      "content_type": "ultimate_boss",
+      "base_hp": 295000,
+      "stasis_hp": { "2": 295000, "3": 472000, "4": 708000, "5": 944000, "6": 1180000, "7": 1416000, "8": 1652000, "9": 1888000, "10": 2124000 }
+    },
+    "Badgerox": {
+      "id": 1185,
+      "dungeon_name": "Toca dos Badgerox",
+      "modulated_level": 185,
+      "content_type": "2_room",
+      "base_hp": 168000,
+      "stasis_hp": { "2": 168000, "3": 268800, "4": 403200, "5": 537600, "6": 672000, "7": 806400, "8": 940800, "9": 1075200, "10": 1209600 }
+    },
+    "Kali, a Demoníaca": {
+      "id": 1186,
+      "dungeon_name": "Templo de Kali",
+      "modulated_level": 185,
+      "content_type": "3_player",
+      "base_hp": 195000,
+      "stasis_hp": { "2": 195000, "3": 312000, "4": 468000, "5": 624000, "6": 780000, "7": 936000, "8": 1092000, "9": 1248000, "10": 1404000 }
+    },
+    "Nogord": {
+      "id": 2185,
+      "dungeon_name": "Santuário de Nogord",
+      "modulated_level": 185,
+      "content_type": "ultimate_boss",
+      "base_hp": 420000,
+      "stasis_hp": { "2": 420000, "3": 672000, "4": 1008000, "5": 1344000, "6": 1680000, "7": 2016000, "8": 2352000, "9": 2688000, "10": 3024000 }
+    },
+    "Dragoneto Feroz": {
+      "id": 2186,
+      "dungeon_name": "Cume dos Dragonetos",
+      "modulated_level": 185,
+      "content_type": "ultimate_boss",
+      "base_hp": 180000,
+      "stasis_hp": { "2": 180000, "3": 288000, "4": 432000, "5": 576000, "6": 720000, "7": 864000, "8": 1008000, "9": 1152000, "10": 1296000 }
+    },
+    "Dragoneto Prismático": {
+      "id": 2187,
+      "dungeon_name": "Cume dos Dragonetos",
+      "modulated_level": 185,
+      "content_type": "ultimate_boss",
+      "base_hp": 180000,
+      "stasis_hp": { "2": 180000, "3": 288000, "4": 432000, "5": 576000, "6": 720000, "7": 864000, "8": 1008000, "9": 1152000, "10": 1296000 }
+    },
+    "Dragoneto Vivaz": {
+      "id": 2188,
+      "dungeon_name": "Cume dos Dragonetos",
+      "modulated_level": 185,
+      "content_type": "ultimate_boss",
+      "base_hp": 180000,
+      "stasis_hp": { "2": 180000, "3": 288000, "4": 432000, "5": 576000, "6": 720000, "7": 864000, "8": 1008000, "9": 1152000, "10": 1296000 }
+    },
+    "Fantomah": {
+      "id": 1200,
+      "dungeon_name": "Tumba de Pandala",
+      "modulated_level": 200,
+      "content_type": "2_room",
+      "base_hp": 235000,
+      "stasis_hp": { "2": 235000, "3": 376000, "4": 564000, "5": 752000, "6": 940000, "7": 1128000, "8": 1316000, "9": 1504000, "10": 1692000 }
+    },
+    "Gato Imperador": {
+      "id": 1201,
+      "dungeon_name": "Templo de Ecaflipus",
+      "modulated_level": 200,
+      "content_type": "3_player",
+      "base_hp": 265000,
+      "stasis_hp": { "2": 265000, "3": 424000, "4": 636000, "5": 848000, "6": 1060000, "7": 1272000, "8": 1484000, "9": 1696000, "10": 1908000 }
+    },
+    "Presanegra": {
+      "id": 2200,
+      "dungeon_name": "Covil de Presanegra",
+      "modulated_level": 200,
+      "content_type": "ultimate_boss",
+      "base_hp": 580000,
+      "stasis_hp": { "2": 580000, "3": 928000, "4": 1392000, "5": 1856000, "6": 2320000, "7": 2784000, "8": 3248000, "9": 3712000, "10": 4176000 }
+    },
+    "Cospevoa": {
+      "id": 2201,
+      "dungeon_name": "Covil de Presanegra",
+      "modulated_level": 200,
+      "content_type": "ultimate_boss",
+      "parent_boss": "Presanegra",
+      "base_hp": 240000,
+      "stasis_hp": { "2": 240000, "3": 384000, "4": 576000, "5": 768000, "6": 960000, "7": 1152000, "8": 1344000, "9": 1536000, "10": 1728000 }
+    },
+    "Destruidor": {
+      "id": 2202,
+      "dungeon_name": "Covil de Presanegra",
+      "modulated_level": 200,
+      "content_type": "ultimate_boss",
+      "parent_boss": "Presanegra",
+      "base_hp": 260000,
+      "stasis_hp": { "2": 260000, "3": 416000, "4": 624000, "5": 832000, "6": 1040000, "7": 1248000, "8": 1456000, "9": 1664000, "10": 1872000 }
+    },
+    "Sombra de Presanegra": {
+      "id": 2203,
+      "dungeon_name": "Covil de Presanegra",
+      "modulated_level": 200,
+      "content_type": "ultimate_boss",
+      "parent_boss": "Presanegra",
+      "base_hp": 310000,
+      "stasis_hp": { "2": 310000, "3": 496000, "4": 744000, "5": 992000, "6": 1240000, "7": 1488000, "8": 1736000, "9": 1984000, "10": 2232000 }
+    },
+    "Ogrest": {
+      "id": 2205,
+      "dungeon_name": "Cume do Monte Zinit",
+      "modulated_level": 200,
+      "content_type": "ultimate_boss",
+      "base_hp": 99999999,
+      "stasis_hp": { "2": 99999999, "3": 159999998, "4": 239999998, "5": 319999997, "6": 399999996, "7": 479999995, "8": 559999994, "9": 639999994, "10": 719999993 }
+    },
+    "Djaul": {
+      "id": 1215,
+      "dungeon_name": "Cidadela de Djaul",
+      "modulated_level": 215,
+      "content_type": "2_room",
+      "base_hp": 325000,
+      "stasis_hp": { "2": 325000, "3": 520000, "4": 780000, "5": 1040000, "6": 1300000, "7": 1560000, "8": 1820000, "9": 2080000, "10": 2340000 }
+    },
+    "Anathar": {
+      "id": 1216,
+      "dungeon_name": "Santuário de Anathar",
+      "modulated_level": 215,
+      "content_type": "2_room",
+      "base_hp": 350000,
+      "stasis_hp": { "2": 350000, "3": 560000, "4": 840000, "5": 1120000, "6": 1400000, "7": 1680000, "8": 1960000, "9": 2240000, "10": 2520000 }
+    },
+    "Rushú": {
+      "id": 2215,
+      "dungeon_name": "Trono de Rushú",
+      "modulated_level": 215,
+      "content_type": "ultimate_boss",
+      "base_hp": 820000,
+      "stasis_hp": { "2": 820000, "3": 1312000, "4": 1968000, "5": 2624000, "6": 3280000, "7": 3936000, "8": 4592000, "9": 5248000, "10": 5904000 }
+    },
+    "Cire Momore": {
+      "id": 1230,
+      "dungeon_name": "Ilha de Ereboria",
+      "modulated_level": 230,
+      "content_type": "2_room",
+      "base_hp": 430000,
+      "stasis_hp": { "2": 430000, "3": 688000, "4": 1032000, "5": 1376000, "6": 1720000, "7": 2064000, "8": 2408000, "9": 2752000, "10": 3096000 }
+    },
+    "Toross Mordal": {
+      "id": 2230,
+      "dungeon_name": "Necromundo",
+      "modulated_level": 230,
+      "content_type": "ultimate_boss",
+      "base_hp": 1150000,
+      "stasis_hp": { "2": 1150000, "3": 1840000, "4": 2760000, "5": 3680000, "6": 4600000, "7": 5520000, "8": 6440000, "9": 7360000, "10": 8280000 }
+    },
+    "Nox (3 Jogadores)": {
+      "id": 5718,
+      "dungeon_name": "Oficina Temporal de Nox",
+      "modulated_level": 245,
+      "content_type": "3_player",
+      "base_hp": 520000,
+      "stasis_hp": { "2": 520000, "3": 832000, "4": 1248000, "5": 1664000, "6": 2080000, "7": 2496000, "8": 2912000, "9": 3328000, "10": 3744000 }
+    },
+    "Nox": {
+      "id": 5664,
+      "dungeon_name": "Relógio de Nox",
+      "modulated_level": 245,
+      "content_type": "ultimate_boss",
+      "base_hp": 99999999,
+      "alt_3_player_key": "Nox (3 Jogadores)",
+      "stasis_hp": { "2": 99999999, "3": 159999998, "4": 239999998, "5": 319999997, "6": 399999996, "7": 479999995, "8": 559999994, "9": 639999994, "10": 719999993 }
+    },
+    "Qilby": {
+      "id": 5665,
+      "dungeon_name": "Santuário Selatrope",
+      "modulated_level": 245,
+      "content_type": "ultimate_boss",
+      "base_hp": 1480000,
+      "stasis_hp": { "2": 1480000, "3": 2368000, "4": 3552000, "5": 4736000, "6": 592000, "7": 7104000, "8": 8288000, "9": 9472000, "10": 10656000 }
+    }
+  }
+}

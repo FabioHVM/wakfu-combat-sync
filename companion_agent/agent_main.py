@@ -5,6 +5,7 @@ import socket
 import sys
 import threading
 from typing import Any, Callable
+import unicodedata
 import webbrowser
 
 if not getattr(sys, "frozen", False):
@@ -20,6 +21,7 @@ import pystray
 from api_client import MIN_NICKNAME_LEN, SupabaseAgentClient
 from app_updater import APP_VERSION, verificar_atualizacao_github
 from config.constants import SERVIDORES_DISPONIVEIS
+from config.seasons import DEFAULT_SEASON_ID, obter_temporada
 from log_watcher import (
     WakfuLogWatcher,
     localizar_log_wakfu,
@@ -29,6 +31,20 @@ from windows_startup import (
     definir_iniciar_com_windows,
     esta_iniciando_com_windows,
 )
+
+__all__ = [
+    "PORTA_INSTANCIA_UNICA",
+    "PillBadge",
+    "RankedButton",
+    "ResponsivePillFlow",
+    "RoundedCard",
+    "WakfuCompanionApp",
+    "caminho_recurso",
+    "criar_icone_bandeja",
+    "exibir_aviso_instancia_unica",
+    "notificar_instancia_existente",
+    "tentar_iniciar_servidor_instancia",
+]
 
 PORTA_INSTANCIA_UNICA = 47631
 
@@ -48,9 +64,72 @@ COR_TEXTO = "#F1F5F9"
 COR_SUBTEXTO = "#94A3B8"
 COR_MUTED = "#64748B"
 
+ARQUIVOS_ICONE_POR_CLASSE = {
+    "belefone": "belefone",
+    "cra": "cra",
+    "ecaflip": "ecaflip",
+    "eliotrope": "eliotrop",
+    "eliotrop": "eliotrop",
+    "eniripsa": "eniripsa",
+    "enutrof": "enutrof",
+    "feca": "feca",
+    "huppermage": "huppermago",
+    "huppermago": "huppermago",
+    "iop": "iop",
+    "ouginak": "kilorf",
+    "kilorf": "kilorf",
+    "roublard": "ladino",
+    "ladino": "ladino",
+    "osamodas": "osamodas",
+    "pandawa": "pandawa",
+    "sacrier": "sacrier",
+    "sacrieur": "sacrier",
+    "sadida": "sadida",
+    "sram": "sram",
+    "foggernaut": "steamer",
+    "steamer": "steamer",
+    "xelor": "xelor",
+    "masqueraider": "zobal",
+    "zobal": "zobal",
+}
+
 
 def _fmt_milhar(valor: int | float) -> str:
     return f"{int(round(float(valor))):,}".replace(",", ".")
+
+
+def _normalizar_chave_classe(classe: Any) -> str:
+    bruto = str(classe or "").strip().casefold()
+    if not bruto:
+        return ""
+    sem_acentos = "".join(
+        ch for ch in unicodedata.normalize("NFD", bruto)
+        if unicodedata.category(ch) != "Mn"
+    )
+    return "".join(c for c in sem_acentos if c.isalnum())
+
+
+def _obter_bg_pai(parent: tk.Widget, fallback: str = COR_BG) -> str:
+    try:
+        if "bg" in parent.keys():
+            return str(parent.cget("bg"))
+    except tk.TclError:
+        pass
+    return fallback
+
+
+def _nome_temporada_atual() -> str:
+    try:
+        temp = obter_temporada(DEFAULT_SEASON_ID)
+        if temp and getattr(temp, "name", None):
+            return str(temp.name).upper()
+    except Exception:
+        pass
+    return "TEMPORADA 0 (BETA)"
+
+
+def _servidor_padrao() -> str:
+    return SERVIDORES_DISPONIVEIS[0] if SERVIDORES_DISPONIVEIS else "Ogrest"
 
 
 def _pontos_retangulo_arredondado(x1: float, y1: float, x2: float, y2: float, r: float, passos: int = 8) -> list[float]:
@@ -92,8 +171,7 @@ class RoundedCard(tk.Canvas):
         expand_inner: bool = False,
         fit_content: bool = False,
     ):
-        parent_bg = parent.cget("bg") if "bg" in parent.keys() else COR_BG
-        super().__init__(parent, bg=parent_bg, highlightthickness=0, bd=0, height=40)
+        super().__init__(parent, bg=_obter_bg_pai(parent, COR_BG), highlightthickness=0, bd=0, height=40)
         self._bg_card = bg_card
         self._border_color = border_color
         self._accent_left = accent_left
@@ -181,8 +259,7 @@ class PillBadge(tk.Canvas):
         padx: int = 10,
         pady: int = 3,
     ):
-        parent_bg = parent.cget("bg") if "bg" in parent.keys() else COR_CARD
-        super().__init__(parent, bg=parent_bg, highlightthickness=0, bd=0, height=24, width=60)
+        super().__init__(parent, bg=_obter_bg_pai(parent, COR_CARD), highlightthickness=0, bd=0, height=24, width=60)
         self._text = text
         self._fg = fg
         self._bg_pill = bg
@@ -330,7 +407,6 @@ class RankedButton(tk.Canvas):
         padx: int = 12,
         radius: int = 11,
     ):
-        parent_bg = parent.cget("bg") if "bg" in parent.keys() else COR_CARD
         self._palette = self.VARIANTS.get(variant, self.VARIANTS["secondary"])
         self._command = command
         self._state = "normal"
@@ -341,7 +417,9 @@ class RankedButton(tk.Canvas):
         self._pady = pady
         self._radius = radius
 
-        super().__init__(parent, bg=parent_bg, highlightthickness=0, bd=0, height=28, width=80, cursor="hand2")
+        super().__init__(
+            parent, bg=_obter_bg_pai(parent, COR_CARD), highlightthickness=0, bd=0, height=28, width=80, cursor="hand2"
+        )
         self._text_id = self.create_text(0, 0, text=text, fill=self._palette["fg"], font=font, anchor="center")
         self._recalcular_tamanho()
 
@@ -490,22 +568,18 @@ def _personagem_ativo(sessao: dict) -> dict | None:
     return correspondente or validos[0]
 
 
+def _nome_personagem_principal(sessao: dict, fallback: str = "") -> str:
+    personagem = _personagem_ativo(sessao)
+    return str((personagem or {}).get("nome") or sessao.get("nickname_wakfu") or fallback).strip()
+
+
 def _caminho_icone_personagem(sessao: dict) -> str | None:
     personagem = _personagem_ativo(sessao)
     if not personagem:
         return None
 
-    classe = "".join(c for c in str(personagem.get("classe", "")).casefold() if c.isalnum())
-    arquivos_por_classe = {
-        "cra": "cra", "ecaflip": "ecaflip", "eliotrope": "eliotrop", "eliotrop": "eliotrop",
-        "eniripsa": "eniripsa", "enutrof": "enutrof", "feca": "feca",
-        "huppermage": "huppermago", "huppermago": "huppermago", "iop": "iop",
-        "ouginak": "kilorf", "kilorf": "kilorf", "roublard": "ladino", "ladino": "ladino",
-        "osamodas": "osamodas", "pandawa": "pandawa", "sacrier": "sacrier", "sacrieur": "sacrier",
-        "sadida": "sadida", "sram": "sram", "foggernaut": "steamer", "steamer": "steamer",
-        "xelor": "xelor", "masqueraider": "zobal", "zobal": "zobal",
-    }
-    nome_icone = arquivos_por_classe.get(classe)
+    classe = _normalizar_chave_classe(personagem.get("classe"))
+    nome_icone = ARQUIVOS_ICONE_POR_CLASSE.get(classe)
     if not nome_icone:
         return None
     caminho = caminho_recurso(os.path.join("assets", "icones", f"{nome_icone}.png"))
@@ -522,12 +596,14 @@ def _renderizar_avatar_arredondado(caminho_icone: str | None, tamanho: int = 58,
     canvas_img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     draw = ImageDraw.Draw(canvas_img)
 
-    # Fundo + moldura externa arredondada
     draw.rounded_rectangle((0, 0, s - 1, s - 1), radius=raio, fill="#08121E", outline=cor_borda, width=borda_px)
 
+    icone_carregado = False
     if caminho_icone and os.path.isfile(caminho_icone):
         try:
-            icone = Image.open(caminho_icone).convert("RGBA").resize((s - borda_px * 2, s - borda_px * 2), Image.Resampling.LANCZOS)
+            icone = Image.open(caminho_icone).convert("RGBA").resize(
+                (s - borda_px * 2, s - borda_px * 2), Image.Resampling.LANCZOS
+            )
             mascara = Image.new("L", icone.size, 0)
             ImageDraw.Draw(mascara).rounded_rectangle(
                 (0, 0, icone.size[0] - 1, icone.size[1] - 1),
@@ -536,8 +612,24 @@ def _renderizar_avatar_arredondado(caminho_icone: str | None, tamanho: int = 58,
             )
             canvas_img.paste(icone, (borda_px, borda_px), mascara)
             draw.rounded_rectangle((0, 0, s - 1, s - 1), radius=raio, outline=cor_borda, width=borda_px)
+            icone_carregado = True
         except OSError:
             pass
+
+    if not icone_carregado:
+        centro = s // 2
+        raio_losango = int(s * 0.24)
+        draw.polygon(
+            [
+                (centro, centro - raio_losango),
+                (centro + raio_losango, centro),
+                (centro, centro + raio_losango),
+                (centro - raio_losango, centro),
+            ],
+            fill=(18, 214, 197, 65),
+            outline=(212, 175, 55, 220),
+            width=max(2, escala),
+        )
 
     final = canvas_img.resize((tamanho, tamanho), Image.Resampling.LANCZOS)
     return ImageTk.PhotoImage(final)
@@ -547,9 +639,6 @@ def _renderizar_donut_hd(
     total_lutas: int,
     vitorias: int,
     derrotas: int,
-    winrate_pct: float,
-    mvps: int,
-    svps: int,
     tamanho: int = 104,
 ) -> ImageTk.PhotoImage:
     """Renderiza gráfico donut anti-serrilhado em supersampling 4x."""
@@ -573,7 +662,6 @@ def _renderizar_donut_hd(
         draw.pieslice(bbox, start=-90, end=-90 + ang_v, fill=COR_AZUL_WR)
         draw.pieslice(bbox, start=-90 + ang_v, end=270, fill=COR_VERMELHO_WR)
 
-    # Recorte interno transparente
     inner_pad = pad + espessura
     draw.pieslice((inner_pad, inner_pad, s - inner_pad, s - inner_pad), start=0, end=360, fill=(0, 0, 0, 0))
 
@@ -601,17 +689,22 @@ class WakfuCompanionApp:
         self.iniciar_minimizado = iniciar_minimizado
         self._aviso_instancia_aberto = False
         self.client = SupabaseAgentClient()
-        self.personagens_cadastro = []
+        self.personagens_cadastro: list[dict] = []
         self.watcher: WakfuLogWatcher | None = None
         self.watcher_thread: threading.Thread | None = None
         self.tray_icon: Any = None
         self.caminho_log = localizar_log_wakfu() or ""
         if self.caminho_log:
             salvar_caminho_log(self.caminho_log)
-        self.partidas_enviadas = 0
-        self.partidas_ignoradas = 0
-        self.partidas_processadas = 0
+        self.partidas_rankeadas = 0
+        self.partidas_sem_ranking = 0
+        self.partidas_pvp = 0
         self._sync_personagens_em_andamento = False
+        self._login_em_andamento = False
+        self._cadastro_em_andamento = False
+        self._busca_ankama_em_andamento = False
+        self._status_after_id: str | None = None
+        self._resumo_request_id = 0
         self._wakfu_detectado = False
         self._info_atualizacao: dict | None = None
         self._detalhes_tecnicos_abertos = False
@@ -635,13 +728,47 @@ class WakfuCompanionApp:
         self._checar_atualizacoes_em_segundo_plano()
 
         if self.client.session_data:
-            self.client.renovar_token()
             self._mostrar_tela_conectado()
             self._iniciar_monitoramento()
+            self._renovar_sessao_em_segundo_plano()
             if self.iniciar_minimizado:
                 self.root.withdraw()
         else:
             self._mostrar_tela_login()
+
+    def _agendar_ui(self, callback: Callable[[], None], delay_ms: int = 0) -> str | None:
+        try:
+            return self.root.after(delay_ms, callback)
+        except (RuntimeError, tk.TclError):
+            return None
+
+    def _cancelar_timer_status(self):
+        if self._status_after_id:
+            try:
+                self.root.after_cancel(self._status_after_id)
+            except (RuntimeError, tk.TclError):
+                pass
+            self._status_after_id = None
+
+    def _formatar_texto_contador(self, pendentes: int = 0) -> str:
+        return (
+            f"Rankeadas: {self.partidas_rankeadas}  •  "
+            f"Sem Ranking: {self.partidas_sem_ranking}  •  "
+            f"PvP: {self.partidas_pvp}  •  Fila: {pendentes}"
+        )
+
+    def _renovar_sessao_em_segundo_plano(self):
+        def _worker():
+            try:
+                self.client.renovar_token()
+            except Exception:
+                return
+            sessao = self.client.session_data or {}
+            nome_char = _nome_personagem_principal(sessao)
+            if nome_char:
+                self._agendar_ui(lambda: self._carregar_resumo_em_segundo_plano(nome_char))
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _iniciar_escuta_instancia(self):
         if not self.ipc_socket:
@@ -659,7 +786,7 @@ class WakfuCompanionApp:
                     except OSError:
                         comando = b""
                     if comando == b"SHOW":
-                        self.root.after(0, self._ativar_instancia_existente)
+                        self._agendar_ui(self._ativar_instancia_existente)
 
         threading.Thread(target=_escutar, daemon=True).start()
 
@@ -678,7 +805,7 @@ class WakfuCompanionApp:
             except Exception:
                 pass
 
-        self.root.after(250, lambda: self.root.attributes("-topmost", False))
+        self._agendar_ui(lambda: self.root.attributes("-topmost", False), delay_ms=250)
 
     def _ativar_instancia_existente(self):
         self._trazer_janela_para_frente()
@@ -730,7 +857,7 @@ class WakfuCompanionApp:
 
         PillBadge(
             topo_inner,
-            text="TEMPORADA 0 (BETA)",
+            text=_nome_temporada_atual(),
             fg=COR_OURO,
             bg="#1A1811",
             border="#6E5A28",
@@ -770,10 +897,7 @@ class WakfuCompanionApp:
         def _worker():
             info = verificar_atualizacao_github()
             if info:
-                try:
-                    self.root.after(0, lambda: self._exibir_aviso_atualizacao(info))
-                except RuntimeError:
-                    pass
+                self._agendar_ui(lambda: self._exibir_aviso_atualizacao(info))
 
         threading.Thread(target=_worker, daemon=True).start()
 
@@ -799,6 +923,7 @@ class WakfuCompanionApp:
             webbrowser.open(self._info_atualizacao["url"])
 
     def _limpar_container(self):
+        self._cancelar_timer_status()
         for widget in self.container.winfo_children():
             widget.destroy()
 
@@ -846,8 +971,10 @@ class WakfuCompanionApp:
 
         self.entry_email = self._criar_campo_texto(card.inner, "E-mail da conta:", pad_bottom=10)
         self.entry_senha = self._criar_campo_texto(card.inner, "Senha:", show="*", pad_bottom=14)
+        self.entry_email.bind("<Return>", lambda _e: self.entry_senha.focus_set())
+        self.entry_senha.bind("<Return>", lambda _e: self._acao_login())
 
-        RankedButton(
+        self.btn_login = RankedButton(
             card.inner,
             text="🔐 Conectar e Iniciar Sync",
             variant="primary",
@@ -855,7 +982,8 @@ class WakfuCompanionApp:
             pady=8,
             radius=14,
             command=self._acao_login,
-        ).pack(fill="x")
+        )
+        self.btn_login.pack(fill="x")
 
         RankedButton(
             card.inner,
@@ -883,6 +1011,7 @@ class WakfuCompanionApp:
         self._limpar_container()
         self.root.geometry("480x590")
         self.personagens_cadastro = []
+        servidor_oficial = _servidor_padrao()
 
         card = RoundedCard(self.container, border_color=COR_BORDA_ATIVA, radius=16, padx=18, pady=14)
         card.pack(fill="x")
@@ -899,7 +1028,7 @@ class WakfuCompanionApp:
         self.entry_cadastro_nickname = self._criar_campo_texto(card.inner, "Nickname da conta (único):", pad_bottom=8)
         self.entry_cadastro_ankama = self._criar_campo_texto(card.inner, "Conta Ankama (obrigatório, ex. Nome#1234):", pad_bottom=6)
 
-        RankedButton(
+        self.btn_buscar_ankama = RankedButton(
             card.inner,
             text="🔎 Buscar personagens na Ankama",
             variant="gold",
@@ -907,7 +1036,8 @@ class WakfuCompanionApp:
             pady=5,
             radius=12,
             command=self._acao_buscar_personagens_cadastro,
-        ).pack(fill="x", pady=(0, 4))
+        )
+        self.btn_buscar_ankama.pack(fill="x", pady=(0, 4))
 
         self.label_cadastro_busca = tk.Label(
             card.inner,
@@ -922,7 +1052,7 @@ class WakfuCompanionApp:
 
         tk.Label(
             card.inner,
-            text=f"Servidor Oficial: {SERVIDORES_DISPONIVEIS[0]}",
+            text=f"Servidor Oficial: {servidor_oficial}",
             font=("Segoe UI", 8, "bold"),
             fg=COR_CIANO,
             bg=COR_CARD,
@@ -954,11 +1084,15 @@ class WakfuCompanionApp:
         ).pack(fill="x", pady=(6, 0))
 
     def _acao_cadastro(self):
+        if self._cadastro_em_andamento:
+            return
+
         nickname = self.entry_cadastro_nickname.get().strip()
         email = self.entry_cadastro_email.get().strip()
         senha = self.entry_cadastro_senha.get()
         ankama_tag = self.entry_cadastro_ankama.get().strip()
-        servidor = SERVIDORES_DISPONIVEIS[0]
+        servidor = _servidor_padrao()
+        personagens_snapshot = list(self.personagens_cadastro)
 
         if not nickname or not email or not senha or not ankama_tag:
             messagebox.showwarning("Cadastro", "Preencha nickname, Conta Ankama, e-mail e senha.")
@@ -973,15 +1107,25 @@ class WakfuCompanionApp:
             messagebox.showwarning("Cadastro", "A senha deve ter pelo menos 6 caracteres.")
             return
 
-        self.btn_criar_conta.config(state="disabled", text="Verificando e criando conta...")
-        self.root.update_idletasks()
-        try:
-            ok, mensagem = self.client.registrar_conta(
-                email, senha, nickname, servidor, ankama_tag, self.personagens_cadastro
-            )
-        finally:
-            if hasattr(self, "btn_criar_conta") and self.btn_criar_conta.winfo_exists():
-                self.btn_criar_conta.config(state="normal", text="🚀 Criar Conta e Conectar")
+        self._cadastro_em_andamento = True
+        if hasattr(self, "btn_criar_conta") and self.btn_criar_conta.winfo_exists():
+            self.btn_criar_conta.config(state="disabled", text="⏳ Verificando e criando conta...")
+
+        def _worker():
+            try:
+                ok, mensagem = self.client.registrar_conta(
+                    email, senha, nickname, servidor, ankama_tag, personagens_snapshot
+                )
+            except Exception as exc:
+                ok, mensagem = False, f"Falha ao criar conta: {exc}"
+            self._agendar_ui(lambda: self._finalizar_cadastro(ok, mensagem, email))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _finalizar_cadastro(self, ok: bool, mensagem: str, email: str):
+        self._cadastro_em_andamento = False
+        if hasattr(self, "btn_criar_conta") and self.btn_criar_conta.winfo_exists():
+            self.btn_criar_conta.config(state="normal", text="🚀 Criar Conta e Conectar")
 
         if not ok:
             messagebox.showerror("Não foi possível criar a conta", mensagem)
@@ -994,20 +1138,44 @@ class WakfuCompanionApp:
 
         messagebox.showinfo("Cadastro criado", mensagem)
         self._mostrar_tela_login()
-        self.entry_email.insert(0, email)
+        if hasattr(self, "entry_email") and self.entry_email.winfo_exists():
+            self.entry_email.insert(0, email)
 
     def _acao_buscar_personagens_cadastro(self):
+        if self._busca_ankama_em_andamento:
+            return
+
         ankama_tag = self.entry_cadastro_ankama.get().strip()
         if not ankama_tag or "#" not in ankama_tag:
             messagebox.showwarning("Conta Ankama", "Informe a tag no formato Nome#1234.")
             return
 
-        self.label_cadastro_busca.config(text="Consultando o perfil público da Ankama...")
-        self.root.update_idletasks()
-        ok, mensagem, personagens = self.client.buscar_personagens_ankama(
-            ankama_tag, SERVIDORES_DISPONIVEIS[0]
-        )
+        self._busca_ankama_em_andamento = True
+        if hasattr(self, "btn_buscar_ankama") and self.btn_buscar_ankama.winfo_exists():
+            self.btn_buscar_ankama.config(state="disabled", text="⏳ Consultando Ankama...")
+        if hasattr(self, "label_cadastro_busca") and self.label_cadastro_busca.winfo_exists():
+            self.label_cadastro_busca.config(text="Consultando o perfil público da Ankama...", fg=COR_SUBTEXTO)
+
+        def _worker():
+            try:
+                ok, mensagem, personagens = self.client.buscar_personagens_ankama(
+                    ankama_tag, _servidor_padrao()
+                )
+            except Exception as exc:
+                ok, mensagem, personagens = False, f"Falha na consulta: {exc}", []
+            self._agendar_ui(lambda: self._finalizar_busca_personagens_cadastro(ok, mensagem, personagens))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _finalizar_busca_personagens_cadastro(self, ok: bool, mensagem: str, personagens: list[dict]):
+        self._busca_ankama_em_andamento = False
+        if hasattr(self, "btn_buscar_ankama") and self.btn_buscar_ankama.winfo_exists():
+            self.btn_buscar_ankama.config(state="normal", text="🔎 Buscar personagens na Ankama")
+
         self.personagens_cadastro = personagens if ok else []
+        if not hasattr(self, "label_cadastro_busca") or not self.label_cadastro_busca.winfo_exists():
+            return
+
         if ok:
             nomes = ", ".join(p["nome"] for p in personagens)
             texto = f"{mensagem}\n{nomes}"
@@ -1018,12 +1186,32 @@ class WakfuCompanionApp:
         self.label_cadastro_busca.config(text=texto, fg=cor)
 
     def _acao_login(self):
-        email = self.entry_email.get()
+        if self._login_em_andamento:
+            return
+        email = self.entry_email.get().strip()
         senha = self.entry_senha.get()
         if not email or not senha:
             messagebox.showwarning("Aviso", "Preencha e-mail e senha.")
             return
-        ok, msg = self.client.login(email, senha)
+
+        self._login_em_andamento = True
+        if hasattr(self, "btn_login") and self.btn_login.winfo_exists():
+            self.btn_login.config(state="disabled", text="⏳ Conectando...")
+
+        def _worker():
+            try:
+                ok, msg = self.client.login(email, senha)
+            except Exception as exc:
+                ok, msg = False, f"Falha ao conectar: {exc}"
+            self._agendar_ui(lambda: self._finalizar_login(ok, msg))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _finalizar_login(self, ok: bool, msg: str):
+        self._login_em_andamento = False
+        if hasattr(self, "btn_login") and self.btn_login.winfo_exists():
+            self.btn_login.config(state="normal", text="🔐 Conectar e Iniciar Sync")
+
         if ok:
             self._mostrar_tela_conectado()
             self._iniciar_monitoramento()
@@ -1051,10 +1239,7 @@ class WakfuCompanionApp:
                 resultado = self.client.sincronizar_personagens_ankama(forcar=not automatica)
             except Exception as exc:
                 resultado = False, f"Falha inesperada na sincronização: {exc}", 0
-            try:
-                self.root.after(0, lambda: self._finalizar_sync_personagens(*resultado))
-            except RuntimeError:
-                pass
+            self._agendar_ui(lambda: self._finalizar_sync_personagens(*resultado))
 
         threading.Thread(target=sincronizar, daemon=True).start()
 
@@ -1077,6 +1262,9 @@ class WakfuCompanionApp:
         self._mostrar_tela_conectado()
 
     def _carregar_resumo_em_segundo_plano(self, nome_personagem: str):
+        self._resumo_request_id += 1
+        req_id = self._resumo_request_id
+
         def _worker():
             try:
                 resumo = self.client.obter_resumo_perfil_agente(
@@ -1084,14 +1272,15 @@ class WakfuCompanionApp:
                 )
             except TypeError:
                 resumo = self.client.obter_resumo_perfil_agente(nome_personagem)
-            try:
-                self.root.after(0, lambda: self._aplicar_resumo_na_ui(resumo))
-            except RuntimeError:
-                pass
+            except Exception:
+                return
+            self._agendar_ui(lambda: self._aplicar_resumo_na_ui(resumo, request_id=req_id))
 
         threading.Thread(target=_worker, daemon=True).start()
 
-    def _aplicar_resumo_na_ui(self, resumo: dict):
+    def _aplicar_resumo_na_ui(self, resumo: dict, *, request_id: int | None = None):
+        if request_id is not None and request_id != self._resumo_request_id:
+            return
         if not isinstance(resumo, dict):
             return
         self._resumo_perfil = resumo
@@ -1105,9 +1294,8 @@ class WakfuCompanionApp:
         v_ub = int(resumo.get("vitorias_supremo", 0))
         pct_elo = int(resumo.get("progresso_pct", 0))
         condicao = str(resumo.get("condicao_subida") or "")
-        season_id = str(resumo.get("season_id") or "T0")
+        season_id = str(resumo.get("season_id") or DEFAULT_SEASON_ID)
 
-        # Atualiza badges responsivas do cabeçalho (sem badge redundante da conta)
         if hasattr(self, "flow_badges_cabecalho") and self.flow_badges_cabecalho.winfo_exists():
             novas_pilulas: list[tk.Widget] = []
 
@@ -1135,7 +1323,6 @@ class WakfuCompanionApp:
 
             self.flow_badges_cabecalho.set_items(novas_pilulas)
 
-        # Atualiza Card Elo PvM
         if hasattr(self, "card_elo") and self.card_elo.winfo_exists():
             self.card_elo.set_colors(accent_left=cor)
         if hasattr(self, "lbl_elo_pontos") and self.lbl_elo_pontos.winfo_exists():
@@ -1149,7 +1336,6 @@ class WakfuCompanionApp:
         if hasattr(self, "canvas_elo_bar") and self.canvas_elo_bar.winfo_exists():
             self._desenhar_barra_elo(pct_elo, cor)
 
-        # Atualiza Card Desempenho Recente (amostra das últimas 20 rankeadas)
         total_lutas = int(resumo.get("total_lutas", 0))
         vitorias = int(resumo.get("vitorias", 0))
         derrotas = int(resumo.get("derrotas", 0))
@@ -1190,7 +1376,6 @@ class WakfuCompanionApp:
             pts_fill = _pontos_retangulo_arredondado(1, 1, preenchimento, altura - 2, 3, passos=5)
             canvas.create_polygon(pts_fill, fill=cor, outline="")
 
-        # Marcas segmentadas sutis a cada 20%
         for step in (0.2, 0.4, 0.6, 0.8):
             sx = int(largura * step)
             canvas.create_line(sx, 1, sx, altura - 1, fill="#0B1726", width=1)
@@ -1208,9 +1393,7 @@ class WakfuCompanionApp:
         canvas.delete("all")
         tamanho = 104
         cx = cy = tamanho // 2
-        self._donut_photo = _renderizar_donut_hd(
-            total_lutas, vitorias, derrotas, winrate_pct, mvps, svps, tamanho=tamanho
-        )
+        self._donut_photo = _renderizar_donut_hd(total_lutas, vitorias, derrotas, tamanho=tamanho)
         canvas.create_image(cx, cy, image=self._donut_photo, anchor="center")
         canvas.create_text(
             cx, cy - 6,
@@ -1234,10 +1417,7 @@ class WakfuCompanionApp:
 
     def _ao_mudar_estado_wakfu(self, ativo: bool):
         self._wakfu_detectado = ativo
-        try:
-            self.root.after(0, self._atualizar_label_estado_jogo)
-        except RuntimeError:
-            pass
+        self._agendar_ui(self._atualizar_label_estado_jogo)
 
     def _atualizar_label_estado_jogo(self):
         if not hasattr(self, "lbl_estado_jogo") or not self.lbl_estado_jogo.winfo_exists():
@@ -1277,20 +1457,19 @@ class WakfuCompanionApp:
 
         sessao = self.client.session_data or {}
         personagem = _personagem_ativo(sessao)
-        nome_exibir = (personagem or {}).get("nome") or sessao.get("nickname_wakfu", "Jogador")
+        nome_exibir = _nome_personagem_principal(sessao, fallback="Jogador")
         classe_exibir = (personagem or {}).get("classe") or "Aventureiro"
         nivel_exibir = (personagem or {}).get("nivel")
-        srv = sessao.get("servidor", "Ogrest")
+        srv = sessao.get("servidor", _servidor_padrao())
         ankama_tag = str(sessao.get("ankama_tag") or "").strip()
 
-        # Grid principal responsivo (3 linhas: Topo fixo, Meio expansível, Base fixa)
         self.container.columnconfigure(0, weight=1)
         self.container.rowconfigure(0, weight=0)
         self.container.rowconfigure(1, weight=1)
         self.container.rowconfigure(2, weight=0)
 
         # ==============================================================
-        # 1. HERO CARD DO PERFIL (Compacto, sem espaço morto)
+        # 1. HERO CARD DO PERFIL
         # ==============================================================
         hero_card = RoundedCard(
             self.container,
@@ -1305,7 +1484,6 @@ class WakfuCompanionApp:
         topo_perfil = tk.Frame(hero_card.inner, bg=COR_CARD)
         topo_perfil.pack(fill="x")
 
-        # Retrato arredondado + pílula de nível
         col_avatar = tk.Frame(topo_perfil, bg=COR_CARD)
         col_avatar.pack(side="left", padx=(0, 14), anchor="n")
 
@@ -1325,7 +1503,6 @@ class WakfuCompanionApp:
                 pady=1,
             ).pack(pady=(3, 0))
 
-        # Coluna central flexível
         col_dados = tk.Frame(topo_perfil, bg=COR_CARD)
         col_dados.pack(side="left", fill="both", expand=True)
 
@@ -1364,7 +1541,6 @@ class WakfuCompanionApp:
         )
         self.btn_sync_personagens.pack(side="right")
 
-        # Linha 2: Tag Ankama + Servidor + Seletor de Personagem
         linha_sub = tk.Frame(col_dados, bg=COR_CARD)
         linha_sub.pack(fill="x", pady=(4, 6))
 
@@ -1462,7 +1638,6 @@ class WakfuCompanionApp:
                 bg=COR_CARD,
             ).pack(side="left")
 
-        # Linha 3: Flow responsivo de badges da conta e temporada
         self.flow_badges_cabecalho = ResponsivePillFlow(col_dados, bg=COR_CARD, gap_x=6, gap_y=5)
         self.flow_badges_cabecalho.pack(fill="x")
 
@@ -1493,7 +1668,7 @@ class WakfuCompanionApp:
 
         tk.Label(
             topo_elo,
-            text="ELO PVM · TEMPORADA 0 (BETA)",
+            text=f"ELO PVM · {_nome_temporada_atual()}",
             font=("Segoe UI", 8, "bold"),
             fg="#A09B8C",
             bg=COR_CARD_ALT,
@@ -1560,7 +1735,7 @@ class WakfuCompanionApp:
         self.lbl_elo_condicao.pack(fill="x")
         box_meta.bind("<Configure>", lambda e: self.lbl_elo_condicao.config(wraplength=max(150, e.width - 24)))
 
-        # --- COLUNA DIREITA: DESEMPENHO RECENTE (ÚLTIMAS 20 RANKEADAS) ---
+        # --- COLUNA DIREITA: DESEMPENHO RECENTE ---
         card_perf = RoundedCard(
             grid_meio,
             bg_card=COR_CARD,
@@ -1690,7 +1865,7 @@ class WakfuCompanionApp:
 
         self.lbl_contador = tk.Label(
             linha_sync_topo,
-            text=f"Rankeadas: {self.partidas_enviadas}  •  Ignoradas: {self.partidas_ignoradas}  •  Fila: 0",
+            text=self._formatar_texto_contador(0),
             font=("Segoe UI", 8, "bold"),
             fg=COR_CIANO,
             bg=COR_CARD,
@@ -1770,7 +1945,6 @@ class WakfuCompanionApp:
             command=self._selecionar_log_manual,
         ).pack(side="right")
 
-        # Gaveta Técnica Opcional
         self.frame_gaveta_tecnica = RoundedCard(
             sync_card.inner,
             bg_card=COR_SUBBOX,
@@ -1799,14 +1973,14 @@ class WakfuCompanionApp:
             self.frame_gaveta_tecnica.pack(fill="x", pady=(8, 0))
 
         self._atualizar_status_operacional()
-        self.root.after(10000, self._refresh_status_periodico)
+        self._status_after_id = self._agendar_ui(self._refresh_status_periodico, delay_ms=10000)
         self._carregar_resumo_em_segundo_plano(nome_exibir)
         self._agendar_sync_personagens_diaria()
 
     def _selecionar_log_manual(self):
         caminho = filedialog.askopenfilename(
             title="Selecione o arquivo wakfu_chat.log",
-            filetypes=[("Arquivo de Log", "*.log"), ("Todos os arquivos", "*.*")]
+            filetypes=[("Arquivo de Log", "*.log"), ("Todos os arquivos", "*.*")],
         )
         if caminho:
             self.caminho_log = caminho
@@ -1817,6 +1991,7 @@ class WakfuCompanionApp:
     def _iniciar_monitoramento(self):
         if self.watcher:
             self.watcher.parar()
+            self.watcher = None
         if not self.caminho_log:
             return
         self.watcher = WakfuLogWatcher(
@@ -1829,20 +2004,28 @@ class WakfuCompanionApp:
         self.watcher_thread.start()
 
     def _ao_detectar_combate(self, linhas_combate: list):
-        self.partidas_processadas += 1
         try:
-            status, msg = self.client.enviar_combate_bruto(linhas_combate)
+            if hasattr(self.client, "enviar_combate_bruto_detalhado"):
+                status, msg, categoria = self.client.enviar_combate_bruto_detalhado(linhas_combate)
+            else:
+                status, msg = self.client.enviar_combate_bruto(linhas_combate)
+                categoria = "ranked"
+
             if status == "ok":
-                self.partidas_enviadas += 1
-                sessao = self.client.session_data or {}
-                personagem = _personagem_ativo(sessao)
-                nome_char = (personagem or {}).get("nome") or sessao.get("nickname_wakfu", "")
-                self._carregar_resumo_em_segundo_plano(nome_char)
-            elif status == "ignorado":
-                self.partidas_ignoradas += 1
-            self.root.after(0, lambda: self._atualizar_labels_status(msg))
+                if categoria == "pvp":
+                    self.partidas_pvp += 1
+                elif categoria == "unranked":
+                    self.partidas_sem_ranking += 1
+                else:
+                    self.partidas_rankeadas += 1
+
+                if categoria == "ranked":
+                    nome_char = _nome_personagem_principal(self.client.session_data or {})
+                    if nome_char:
+                        self._agendar_ui(lambda: self._carregar_resumo_em_segundo_plano(nome_char))
+            self._agendar_ui(lambda: self._atualizar_labels_status(msg))
         except Exception as exc:
-            self.root.after(0, lambda: self._atualizar_labels_status(f"Erro no envio: {exc}"))
+            self._agendar_ui(lambda: self._atualizar_labels_status(f"Erro no envio: {exc}"))
 
     def _atualizar_labels_status(self, msg: str):
         if hasattr(self, "lbl_status") and self.lbl_status.winfo_exists():
@@ -1850,16 +2033,24 @@ class WakfuCompanionApp:
         self._atualizar_status_operacional()
 
     def _refresh_status_periodico(self):
+        self._status_after_id = None
+        if not self.caminho_log:
+            log_encontrado = localizar_log_wakfu() or ""
+            if log_encontrado:
+                self.caminho_log = log_encontrado
+                salvar_caminho_log(log_encontrado)
+                self._iniciar_monitoramento()
+                if hasattr(self, "lbl_log") and self.lbl_log.winfo_exists():
+                    self.lbl_log.config(text=f"Log: ...{self.caminho_log[-60:]}")
+
         self._atualizar_status_operacional()
         if hasattr(self, "lbl_status") and self.lbl_status.winfo_exists():
-            self.root.after(10000, self._refresh_status_periodico)
+            self._status_after_id = self._agendar_ui(self._refresh_status_periodico, delay_ms=10000)
 
     def _atualizar_status_operacional(self):
         status = self.client.obter_status_operacional()
         if hasattr(self, "lbl_contador") and self.lbl_contador.winfo_exists():
-            self.lbl_contador.config(
-                text=f"Rankeadas: {self.partidas_enviadas}  •  Ignoradas: {self.partidas_ignoradas}  •  Fila: {status['pendentes']}"
-            )
+            self.lbl_contador.config(text=self._formatar_texto_contador(status["pendentes"]))
         ultima = status.get("ultima_sincronizacao")
         if ultima:
             texto_ultima = f"{ultima.get('timestamp', 'sem horário')} ({ultima.get('outcome', 'desconhecido')})"
@@ -1889,8 +2080,13 @@ class WakfuCompanionApp:
             messagebox.showerror("Falha no diagnóstico", resultado)
 
     def _acao_sair(self):
+        self._cancelar_timer_status()
         if self.watcher:
             self.watcher.parar()
+            self.watcher = None
+        self.partidas_rankeadas = 0
+        self.partidas_sem_ranking = 0
+        self.partidas_pvp = 0
         self.client.sair()
         self._mostrar_tela_login()
 
@@ -1906,19 +2102,34 @@ class WakfuCompanionApp:
         self.root.withdraw()
 
     def _restaurar_janela(self):
-        self.root.after(0, self._trazer_janela_para_frente)
+        self._agendar_ui(self._trazer_janela_para_frente)
 
     def _encerrar_tudo(self):
+        self._cancelar_timer_status()
         if self.ipc_socket:
             try:
                 self.ipc_socket.close()
             except OSError:
                 pass
+            self.ipc_socket = None
         if self.watcher:
             self.watcher.parar()
+            self.watcher = None
         if self.tray_icon:
-            self.tray_icon.stop()
-        self.root.after(0, self.root.destroy)
+            try:
+                self.tray_icon.stop()
+            except Exception:
+                pass
+            self.tray_icon = None
+
+        def _destruir_root():
+            try:
+                self.root.quit()
+                self.root.destroy()
+            except (RuntimeError, tk.TclError):
+                pass
+
+        self._agendar_ui(_destruir_root)
 
     def executar(self):
         self.root.mainloop()

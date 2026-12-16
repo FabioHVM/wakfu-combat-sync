@@ -2,6 +2,7 @@ import glob
 import json
 import os
 import re
+import threading
 import time
 from typing import Callable, List, Optional
 
@@ -19,7 +20,7 @@ PREFIXOS_JOGO = (
     "[Information (jeu)]",
 )
 
-# Estado persistente entre lutas (modulação e grupo)
+# Estado persistente entre lutas (modulação, estase e grupo)
 MARCADORES_PERSISTENTES_JOGO = (
     "nível ajustado",
     "nível real",
@@ -31,6 +32,12 @@ MARCADORES_PERSISTENTES_JOGO = (
     "niveau réel",
     "saiu do grupo",
     "left the group",
+    "entrou no grupo",
+    "joined the group",
+    "rejoint le groupe",
+    "se ha unido al grupo",
+    "estase",
+    "stasis",
 )
 
 # Recompensas pontuais da luta atual (não devem vazar para lutas futuras)
@@ -39,7 +46,7 @@ MARCADORES_RECOMPENSA_JOGO = (
     "dungeon chest",
     "cofre de mazmorra",
     "coffre de donjon",
-    "ficha ",
+    "ficha",
     "token",
     "jeton",
 )
@@ -51,24 +58,49 @@ GATILHOS_FIM_COMBATE = (
     "perdeu o combate",
     "The fight is over",
     "End of fight",
+    "won the fight",
+    "lost the fight",
     "Le combat est terminé",
     "Fin du combat",
+    "a gagné le combat",
+    "a perdu le combat",
     "El combate ha terminado",
     "Fin del combate",
+    "ha ganado el combate",
+    "ha perdido el combate",
 )
+
+_GATILHOS_FIM_LOWER = tuple(g.lower() for g in GATILHOS_FIM_COMBATE)
+_MIN_LINHAS_COMBATE_PURO = 3
+_MAX_HISTORICO_ESTADO_JOGO = 200
+_BYTES_SEMEADURA_INICIAL = 256 * 1024  # 256 KB do final do log para recuperar modulação ativa
+_JANELA_AGRUPAMENTO_FIM_SEC = 2.0  # Aguarda drops de Baú/Ficha no [Registro de Jogo] após fim da luta
+
+
+def _tem_prefixo_combate(linha: str) -> bool:
+    return any(pref in linha for pref in PREFIXOS_COMBATE)
+
+
+def _tem_prefixo_jogo(linha: str) -> bool:
+    return any(pref in linha for pref in PREFIXOS_JOGO)
+
+
+def _eh_gatilho_fim_combate(linha: str) -> bool:
+    low = linha.lower()
+    return any(gatilho in low for gatilho in _GATILHOS_FIM_LOWER)
 
 
 def _eh_linha_persistente_jogo(linha: str) -> bool:
-    if not any(pref in linha for pref in PREFIXOS_JOGO):
+    if not _tem_prefixo_jogo(linha):
         return False
     low = linha.lower()
     return any(m in low for m in MARCADORES_PERSISTENTES_JOGO)
 
 
 def _eh_linha_relevante(linha: str) -> bool:
-    if any(pref in linha for pref in PREFIXOS_COMBATE):
+    if _tem_prefixo_combate(linha):
         return True
-    if any(pref in linha for pref in PREFIXOS_JOGO):
+    if _tem_prefixo_jogo(linha):
         low = linha.lower()
         return any(m in low for m in MARCADORES_PERSISTENTES_JOGO) or any(
             m in low for m in MARCADORES_RECOMPENSA_JOGO
@@ -153,55 +185,81 @@ def localizar_log_wakfu(
         pasta_jogo = os.path.join(biblioteca, "steamapps", "common", "Wakfu")
         candidatos.extend(glob.glob(os.path.join(pasta_jogo, "**", "wakfu_chat.log"), recursive=True))
 
-    for caminho in candidatos:
-        if os.path.isfile(caminho):
-            return os.path.abspath(caminho)
-    return None
+    existentes = list(dict.fromkeys(
+        os.path.abspath(caminho) for caminho in candidatos if os.path.isfile(caminho)
+    ))
+    if not existentes:
+        return None
+
+    existentes.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+    return existentes[0]
 
 
-def extrair_ultimo_combate_do_arquivo(caminho_log: str, max_linhas: int = 15000) -> List[str]:
-    """Lê o final do arquivo e retorna o contexto de modulação + linhas do último combate encerrado."""
-    if not caminho_log or not os.path.exists(caminho_log):
+def _segmentar_combates_de_linhas(linhas: List[str]) -> List[List[str]]:
+    """Segmenta uma sequência de linhas brutas em blocos completos de combates finalizados."""
+    linhas_relevantes = [l.strip() for l in linhas if _eh_linha_relevante(l)]
+    if not linhas_relevantes:
+        return []
+
+    combates: List[List[str]] = []
+    historico_estado: List[str] = []
+    buffer_atual: List[str] = []
+    fim_detectado = False
+
+    def _concluir_buffer():
+        nonlocal buffer_atual, fim_detectado
+        if not buffer_atual:
+            fim_detectado = False
+            return
+        linhas_combate_puro = [l for l in buffer_atual if _tem_prefixo_combate(l)]
+        if len(linhas_combate_puro) >= _MIN_LINHAS_COMBATE_PURO:
+            combates.append(list(historico_estado[-100:]) + list(buffer_atual))
+        buffer_atual = []
+        fim_detectado = False
+
+    for linha in linhas_relevantes:
+        if _tem_prefixo_jogo(linha):
+            if _eh_linha_persistente_jogo(linha):
+                historico_estado.append(linha)
+                if len(historico_estado) > _MAX_HISTORICO_ESTADO_JOGO:
+                    historico_estado = historico_estado[-_MAX_HISTORICO_ESTADO_JOGO:]
+            buffer_atual.append(linha)
+            continue
+
+        if _eh_gatilho_fim_combate(linha):
+            buffer_atual.append(linha)
+            fim_detectado = True
+            continue
+
+        if fim_detectado:
+            _concluir_buffer()
+
+        buffer_atual.append(linha)
+
+    if fim_detectado:
+        _concluir_buffer()
+
+    return combates
+
+
+def extrair_combates_recentes_do_arquivo(caminho_log: str, max_linhas: int = 15000) -> List[List[str]]:
+    """Lê o final do arquivo e retorna todos os combates finalizados com seus contextos de modulação."""
+    if not caminho_log or not os.path.isfile(caminho_log):
         return []
 
     try:
         with open(caminho_log, "r", encoding="utf-8", errors="ignore") as f:
             linhas = f.readlines()[-max_linhas:]
-    except Exception:
+    except OSError:
         return []
 
-    linhas_relevantes = [l.strip() for l in linhas if _eh_linha_relevante(l)]
-    if not linhas_relevantes:
-        return []
+    return _segmentar_combates_de_linhas(linhas)
 
-    idx_fim = -1
-    for i in range(len(linhas_relevantes) - 1, -1, -1):
-        if any(g.lower() in linhas_relevantes[i].lower() for g in GATILHOS_FIM_COMBATE):
-            idx_fim = i
-            break
 
-    if idx_fim == -1:
-        return []
-
-    idx_cursor = idx_fim
-    while idx_cursor > 0 and any(g.lower() in linhas_relevantes[idx_cursor - 1].lower() for g in GATILHOS_FIM_COMBATE):
-        idx_cursor -= 1
-
-    idx_inicio = 0
-    for i in range(idx_cursor - 1, -1, -1):
-        if any(g.lower() in linhas_relevantes[i].lower() for g in GATILHOS_FIM_COMBATE):
-            idx_inicio = i + 1
-            break
-
-    # Preserva apenas estado de modulação/grupo anterior à luta (sem baús/fichas antigos)
-    contexto_previo = [
-        l for l in linhas_relevantes[:idx_inicio]
-        if _eh_linha_persistente_jogo(l)
-    ][-100:]
-
-    bloco_luta = linhas_relevantes[idx_inicio:idx_fim + 1]
-    linhas_combate_puro = [l for l in bloco_luta if any(pref in l for pref in PREFIXOS_COMBATE)]
-    return (contexto_previo + bloco_luta) if len(linhas_combate_puro) >= 3 else []
+def extrair_ultimo_combate_do_arquivo(caminho_log: str, max_linhas: int = 15000) -> List[str]:
+    """Lê o final do arquivo e retorna o contexto de modulação + linhas do último combate encerrado."""
+    combates = extrair_combates_recentes_do_arquivo(caminho_log, max_linhas=max_linhas)
+    return combates[-1] if combates else []
 
 
 class WakfuLogWatcher:
@@ -219,9 +277,11 @@ class WakfuLogWatcher:
         self.buffer_combate: List[str] = []
         self.historico_estado_jogo: List[str] = []
         self._rodando = False
+        self._stop_event = threading.Event()
         self._jogo_ativo: Optional[bool] = None
+        self._fim_combate_pendente_em: Optional[float] = None
 
-    def _notificar_estado_jogo(self, ativo: bool):
+    def _notificar_estado_jogo(self, ativo: bool) -> None:
         if self._jogo_ativo != ativo:
             self._jogo_ativo = ativo
             if self.ao_mudar_estado_jogo:
@@ -230,89 +290,139 @@ class WakfuLogWatcher:
                 except Exception:
                     pass
 
-    def iniciar(self):
+    def _semear_estado_jogo_do_arquivo(self) -> int:
+        """Recupera o estado recente de modulação/grupo já presente no log e retorna o offset EOF exato."""
+        self.historico_estado_jogo.clear()
+        if not self.caminho_log or not os.path.isfile(self.caminho_log):
+            return 0
+
+        try:
+            with open(self.caminho_log, "rb") as f:
+                f.seek(0, os.SEEK_END)
+                tamanho = f.tell()
+                inicio_leitura = max(0, tamanho - _BYTES_SEMEADURA_INICIAL)
+                f.seek(inicio_leitura)
+                bloco = f.read(tamanho - inicio_leitura)
+
+            texto = bloco.decode("utf-8", errors="ignore")
+            linhas = texto.splitlines()
+            if inicio_leitura > 0 and linhas:
+                linhas = linhas[1:]
+
+            for linha in linhas:
+                if _eh_linha_persistente_jogo(linha):
+                    self.historico_estado_jogo.append(linha.strip())
+            if len(self.historico_estado_jogo) > _MAX_HISTORICO_ESTADO_JOGO:
+                self.historico_estado_jogo = self.historico_estado_jogo[-_MAX_HISTORICO_ESTADO_JOGO:]
+
+            return tamanho
+        except OSError:
+            return 0
+
+    def _flush_buffer_combate(self) -> None:
+        self._fim_combate_pendente_em = None
+        if not self.buffer_combate:
+            return
+
+        linhas_combate_puro = [l for l in self.buffer_combate if _tem_prefixo_combate(l)]
+        bloco_finalizado = list(self.historico_estado_jogo) + list(self.buffer_combate)
+        self.buffer_combate.clear()
+
+        if len(linhas_combate_puro) >= _MIN_LINHAS_COMBATE_PURO:
+            self.ao_finalizar_combate(bloco_finalizado)
+
+    def iniciar(self) -> None:
         try:
             from companion_agent.windows_startup import wakfu_esta_aberto
         except ImportError:
             from windows_startup import wakfu_esta_aberto
 
         self._rodando = True
-        posicao_atual = 0
-        if os.path.exists(self.caminho_log):
-            try:
-                with open(self.caminho_log, "r", encoding="utf-8", errors="ignore") as f:
-                    f.seek(0, os.SEEK_END)
-                    posicao_atual = f.tell()
-            except Exception:
-                posicao_atual = 0
+        self._stop_event.clear()
+        posicao_atual = self._semear_estado_jogo_do_arquivo()
 
-        while self._rodando:
+        while self._rodando and not self._stop_event.is_set():
             if self.aguardar_wakfu_aberto:
                 ativo = wakfu_esta_aberto()
-                self._notificar_estado_jogo(ativo)
                 if not ativo:
-                    time.sleep(3.0)
+                    if self._fim_combate_pendente_em is not None:
+                        self._flush_buffer_combate()
+                    self._notificar_estado_jogo(False)
+                    self._stop_event.wait(3.0)
                     continue
+                self._notificar_estado_jogo(True)
             else:
                 self._notificar_estado_jogo(True)
 
-            if not os.path.exists(self.caminho_log):
-                time.sleep(2)
+            if not os.path.isfile(self.caminho_log):
+                self._stop_event.wait(2.0)
                 continue
 
             try:
-                with open(self.caminho_log, "r", encoding="utf-8", errors="ignore") as f:
+                with open(self.caminho_log, "rb") as f:
                     f.seek(0, os.SEEK_END)
                     tamanho_real = f.tell()
 
                     if tamanho_real < posicao_atual:
-                        posicao_atual = 0
+                        if self._fim_combate_pendente_em is not None:
+                            self._flush_buffer_combate()
                         self.buffer_combate.clear()
                         self.historico_estado_jogo.clear()
+                        posicao_atual = 0
 
                     if tamanho_real > posicao_atual:
                         f.seek(posicao_atual)
-                        novas_linhas = f.readlines()
-                        if novas_linhas and not novas_linhas[-1].endswith("\n"):
-                            linha_incompleta = novas_linhas.pop()
-                            posicao_atual = f.tell() - len(linha_incompleta.encode("utf-8", errors="ignore"))
-                        else:
-                            posicao_atual = f.tell()
-
-                        if novas_linhas:
-                            self._processar_linhas(novas_linhas)
-            except Exception:
+                        chunk = f.read(tamanho_real - posicao_atual)
+                        ultimo_nl = chunk.rfind(b"\n")
+                        if ultimo_nl != -1:
+                            posicao_atual += ultimo_nl + 1
+                            texto_completo = chunk[:ultimo_nl + 1].decode("utf-8", errors="replace")
+                            novas_linhas = texto_completo.splitlines()
+                            if novas_linhas:
+                                self._processar_linhas(novas_linhas, aguardar_continuacao=True)
+            except OSError:
                 pass
 
-            time.sleep(1.0)
+            if (
+                self._fim_combate_pendente_em is not None
+                and (time.monotonic() - self._fim_combate_pendente_em) >= _JANELA_AGRUPAMENTO_FIM_SEC
+            ):
+                self._flush_buffer_combate()
 
-    def parar(self):
+            intervalo = 0.25 if self._fim_combate_pendente_em is not None else 0.8
+            self._stop_event.wait(intervalo)
+
+        if self._fim_combate_pendente_em is not None:
+            self._flush_buffer_combate()
+
+    def parar(self) -> None:
         self._rodando = False
+        self._stop_event.set()
 
-    def _processar_linhas(self, linhas: List[str]):
+    def _processar_linhas(self, linhas: List[str], aguardar_continuacao: bool = False) -> None:
         for linha in linhas:
             if not _eh_linha_relevante(linha):
                 continue
 
             linha_limpa = linha.strip()
 
-            if any(pref in linha_limpa for pref in PREFIXOS_JOGO):
+            if _tem_prefixo_jogo(linha_limpa):
                 if _eh_linha_persistente_jogo(linha_limpa):
                     self.historico_estado_jogo.append(linha_limpa)
-                    if len(self.historico_estado_jogo) > 200:
-                        self.historico_estado_jogo = self.historico_estado_jogo[-200:]
+                    if len(self.historico_estado_jogo) > _MAX_HISTORICO_ESTADO_JOGO:
+                        self.historico_estado_jogo = self.historico_estado_jogo[-_MAX_HISTORICO_ESTADO_JOGO:]
                 self.buffer_combate.append(linha_limpa)
                 continue
 
+            if _eh_gatilho_fim_combate(linha_limpa):
+                self.buffer_combate.append(linha_limpa)
+                self._fim_combate_pendente_em = time.monotonic()
+                continue
+
+            if self._fim_combate_pendente_em is not None:
+                self._flush_buffer_combate()
+
             self.buffer_combate.append(linha_limpa)
 
-            if any(gatilho.lower() in linha_limpa.lower() for gatilho in GATILHOS_FIM_COMBATE):
-                linhas_combate_puro = [
-                    l for l in self.buffer_combate if any(pref in l for pref in PREFIXOS_COMBATE)
-                ]
-                if len(linhas_combate_puro) >= 3:
-                    bloco_finalizado = list(self.historico_estado_jogo) + list(self.buffer_combate)
-                    self.buffer_combate.clear()
-                    self.ao_finalizar_combate(bloco_finalizado)
-                else:
-                    self.buffer_combate.clear()
+        if not aguardar_continuacao and self._fim_combate_pendente_em is not None:
+            self._flush_buffer_combate()

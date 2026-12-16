@@ -11,10 +11,23 @@ from typing import Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 import zipfile
 
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    tomllib = None  # type: ignore[assignment]
+
 import requests
 from requests.adapters import HTTPAdapter
 
 from config.constants import SERVIDORES_DISPONIVEIS
+from config.seasons import (
+    DEFAULT_SEASON_ID,
+    acumular_vitorias_pvm_temporada,
+    avaliar_tier_pvm as _avaliar_tier_e_requisitos,
+    ids_temporada,
+    obter_temporada,
+    partida_pertence_a_temporada,
+)
 from models.telemetry_contract import PARSER_VERSION, TELEMETRY_SCHEMA_VERSION
 from parser.combat_parser import extrair_combates_do_log
 from services.ankama_profile import buscar_personagens_ankama
@@ -22,7 +35,7 @@ from services.class_detector import classificar_tipo_combate
 from services.telemetry import gerar_match_id
 
 # ----------------------------------------------------------------------
-# Constantes de Domínio, Temporada e Tiers PvM
+# Constantes de Domínio & Telemetria
 # ----------------------------------------------------------------------
 
 _TIPOS_EVENTO_DIAGNOSTICO = frozenset({"sync_match", "offline_queue", "parse_ignored", "parser_ignored"})
@@ -33,13 +46,6 @@ _TELEMETRY_MAX_BYTES = 512 * 1024  # 512 KB
 _TELEMETRY_KEEP_LINES = 2000
 _PERFIL_CACHE_TTL_SEC = 15.0
 
-_TEMPORADA_ATUAL_AGENTE = {
-    "id": "T0",
-    "nome": "Temporada 0 (Beta)",
-    "inicio": "2026-11-01",
-    "fim": "2027-02-01",
-}
-
 _BADGES_CATALOGO_AGENTE = {
     "fundador_era_zero": {
         "icone": "💠",
@@ -48,29 +54,6 @@ _BADGES_CATALOGO_AGENTE = {
         "cor_borda": "#0E7490",
         "bg": "#0B2230",
     },
-}
-
-_TIERS_ELO_PVM = [
-    {"nome": "Divindade do Inglorium", "icone": "👑", "pontos_min": 320, "supremos_min": 15, "supremos_141_min": 10, "estase_5_min": 2, "cor": "#C8AA6E", "borda": "#C8AA6E"},
-    {"nome": "Semideus", "icone": "⚡", "pontos_min": 260, "supremos_min": 11, "supremos_141_min": 7, "estase_5_min": 2, "cor": "#0AC8B9", "borda": "#0AC8B9"},
-    {"nome": "Mestre dos Doze", "icone": "📜", "pontos_min": 205, "supremos_min": 8, "supremos_141_min": 4, "estase_5_min": 2, "cor": "#A855F7", "borda": "#A855F7"},
-    {"nome": "Diamante Polido", "icone": "💎", "pontos_min": 150, "supremos_min": 5, "supremos_141_min": 2, "estase_5_min": 2, "cor": "#38BDF8", "borda": "#38BDF8"},
-    {"nome": "Esmeralda Polida", "icone": "💚", "pontos_min": 100, "supremos_min": 3, "supremos_141_min": 0, "estase_5_min": 2, "cor": "#10B981", "borda": "#10B981"},
-    {"nome": "Ouro de Kama", "icone": "🪙", "pontos_min": 60, "supremos_min": 1, "supremos_141_min": 0, "estase_5_min": 2, "cor": "#EAB308", "borda": "#EAB308"},
-    {"nome": "Prata Astral", "icone": "✨", "pontos_min": 35, "supremos_min": 0, "supremos_141_min": 0, "estase_5_min": 1, "cor": "#CBD5E1", "borda": "#64748B"},
-    {"nome": "Bronze Rúnico", "icone": "🛡️", "pontos_min": 20, "supremos_min": 0, "supremos_141_min": 0, "estase_4_min": 1, "cor": "#D97706", "borda": "#B45309"},
-    {"nome": "Ferro de Incarnam", "icone": "⛏️", "pontos_min": 8, "supremos_min": 0, "supremos_141_min": 0, "estase_3_min": 1, "cor": "#94A3B8", "borda": "#475569"},
-    {"nome": "Madeira de Freixo", "icone": "🪵", "pontos_min": 1, "supremos_min": 0, "supremos_141_min": 0, "cor": "#C89B3C", "borda": "#855A1E"},
-]
-
-_TIER_SEM_ELO = {
-    "nome": "Sem Elo",
-    "icone": "⚔️",
-    "cor": "#94A3B8",
-    "borda": "#334155",
-    "pontos_min": 0,
-    "supremos_min": 0,
-    "supremos_141_min": 0,
 }
 
 _CHAVES_DANO = (
@@ -98,6 +81,10 @@ _CHAVES_SCORE_TT = (
     "tt_score",
     "pontuacao_tt",
 )
+
+
+def _servidor_padrao() -> str:
+    return SERVIDORES_DISPONIVEIS[0] if SERVIDORES_DISPONIVEIS else "Ogrest"
 
 
 # ----------------------------------------------------------------------
@@ -132,6 +119,14 @@ def _primeiro_numero_valido(registro: dict, chaves: Tuple[str, ...], default: fl
             if math.isfinite(val):
                 return val
     return default
+
+
+def _validar_ankama_tag(ankama_tag: str) -> bool:
+    tag = str(ankama_tag or "").strip()
+    if "#" not in tag:
+        return False
+    nome, _, sufixo = tag.partition("#")
+    return bool(nome.strip()) and sufixo.strip().isdigit()
 
 
 def _filtrar_personagens(personagens: object) -> List[dict]:
@@ -230,132 +225,39 @@ def _quote_postgrest_in(valores: List[str]) -> str:
 
 
 # ----------------------------------------------------------------------
-# Motor de Cálculo de Elo PvM
-# ----------------------------------------------------------------------
-
-
-def _calcular_pontos_vitoria_pvm_agente(content_type: str, adjusted_level: int = 0, stasis_level: int = 0) -> int:
-    tipo = str(content_type or "").strip().casefold()
-    if tipo == "ignored":
-        return 0
-    nivel = _safe_int(adjusted_level)
-    estase = _safe_int(stasis_level)
-
-    if tipo == "ultimate_boss":
-        pontos = 8 if nivel >= 201 else (5 if nivel >= 141 else 3)
-    elif tipo == "3_player":
-        pontos = 4 if nivel >= 186 else (3 if nivel >= 111 else 2)
-    else:
-        pontos = 3 if nivel >= 186 else (2 if nivel >= 111 else 1)
-
-    if estase >= 8:
-        pontos += 2
-    elif estase >= 5:
-        pontos += 1
-    return pontos
-
-
-def _avaliar_tier_e_requisitos(
-    *,
-    pontos: int,
-    vitorias_dg: int,
-    vitorias_ub: int,
-    vitorias_ub_141: int,
-    e3: int,
-    e4: int,
-    e5: int,
-    elo_salvo_nome: str = "",
-) -> dict:
-    tier_atual = _TIER_SEM_ELO
-    proximo_tier = _TIERS_ELO_PVM[-1]
-
-    for idx, tier in enumerate(_TIERS_ELO_PVM):
-        cumpre = (
-            pontos >= tier["pontos_min"]
-            and vitorias_ub >= tier.get("supremos_min", 0)
-            and vitorias_ub_141 >= tier.get("supremos_141_min", 0)
-            and e3 >= tier.get("estase_3_min", 0)
-            and e4 >= tier.get("estase_4_min", 0)
-            and e5 >= tier.get("estase_5_min", 0)
-        )
-        if cumpre:
-            tier_atual = tier
-            proximo_tier = _TIERS_ELO_PVM[idx - 1] if idx > 0 else None
-            break
-
-    if tier_atual["nome"] == "Sem Elo" and elo_salvo_nome:
-        mapa_tiers = {t["nome"]: (i, t) for i, t in enumerate(_TIERS_ELO_PVM)}
-        if elo_salvo_nome in mapa_tiers:
-            i_salvo, t_salvo = mapa_tiers[elo_salvo_nome]
-            tier_atual = t_salvo
-            proximo_tier = _TIERS_ELO_PVM[i_salvo - 1] if i_salvo > 0 else None
-
-    if proximo_tier:
-        piso = int(tier_atual.get("pontos_min", 0))
-        alvo = int(proximo_tier["pontos_min"])
-        progresso_pct = min(100, max(0, round(((pontos - piso) / max(alvo - piso, 1)) * 100)))
-
-        requisitos = []
-        faltam_pts = max(0, alvo - pontos)
-        if faltam_pts > 0:
-            requisitos.append(f"{faltam_pts} pt{'s' if faltam_pts > 1 else ''}")
-
-        for nivel_estase, chave_min, atual_val in (
-            (3, "estase_3_min", e3),
-            (4, "estase_4_min", e4),
-            (5, "estase_5_min", e5),
-        ):
-            faltam_e = max(0, int(proximo_tier.get(chave_min, 0)) - atual_val)
-            if faltam_e > 0:
-                requisitos.append(f"{faltam_e} DG{'s' if faltam_e > 1 else ''} Estase {nivel_estase}+")
-
-        faltam_ub = max(0, int(proximo_tier.get("supremos_min", 0)) - vitorias_ub)
-        faltam_ub_141 = max(0, int(proximo_tier.get("supremos_141_min", 0)) - vitorias_ub_141)
-        if faltam_ub > 0 and faltam_ub_141 > 0:
-            requisitos.append(f"{faltam_ub} Supremo{'s' if faltam_ub > 1 else ''} ({faltam_ub_141} Nvl 141+)")
-        elif faltam_ub > 0:
-            requisitos.append(f"{faltam_ub} Chefe{'s' if faltam_ub > 1 else ''} Supremo{'s' if faltam_ub > 1 else ''}")
-        elif faltam_ub_141 > 0:
-            requisitos.append(f"{faltam_ub_141} Supremo{'s' if faltam_ub_141 > 1 else ''} Nvl 141+")
-
-        if tier_atual["nome"] == "Sem Elo" and pontos == 0:
-            condicao = f"Vença 1 DG Modulada (Estase 2+) para {proximo_tier['icone']} {proximo_tier['nome']}"
-        elif requisitos:
-            condicao = f"Faltam {' e '.join(requisitos)} para {proximo_tier['icone']} {proximo_tier['nome']}"
-        else:
-            condicao = f"Pronto para subir para {proximo_tier['icone']} {proximo_tier['nome']}!"
-    else:
-        progresso_pct = 100
-        condicao = "👑 Tier máximo da temporada alcançado!"
-
-    return {
-        "elo": tier_atual["nome"],
-        "icone": tier_atual["icone"],
-        "cor": tier_atual["cor"],
-        "borda": tier_atual["borda"],
-        "pontos": pontos,
-        "pontos_min_atual": int(tier_atual.get("pontos_min", 0)),
-        "vitorias_calabouco": vitorias_dg,
-        "vitorias_supremo": vitorias_ub,
-        "vitorias_supremo_141": vitorias_ub_141,
-        "vitorias_estase_3": e3,
-        "vitorias_estase_4": e4,
-        "vitorias_estase_5": e5,
-        "proximo_tier": proximo_tier,
-        "progresso_pct": progresso_pct,
-        "condicao_subida": condicao,
-    }
-
-
-# ----------------------------------------------------------------------
 # Configuração de Ambiente & Caminhos Locais
 # ----------------------------------------------------------------------
 
 
+def _ler_secrets_toml(caminho: str) -> Tuple[Optional[str], Optional[str]]:
+    if not os.path.exists(caminho):
+        return None, None
+    try:
+        if tomllib is not None:
+            with open(caminho, "rb") as arquivo:
+                dados = tomllib.load(arquivo)
+            url = str(dados.get("SUPABASE_URL") or "").strip() or None
+            key = str(dados.get("SUPABASE_ANON_KEY") or dados.get("SUPABASE_KEY") or "").strip() or None
+            return url, key
+
+        url_found: Optional[str] = None
+        key_found: Optional[str] = None
+        with open(caminho, "r", encoding="utf-8") as arquivo:
+            for linha in arquivo:
+                limpa = linha.split("#", 1)[0].strip()
+                if limpa.startswith("SUPABASE_URL") and "=" in limpa and not url_found:
+                    url_found = limpa.split("=", 1)[1].strip().strip('"').strip("'")
+                elif (limpa.startswith("SUPABASE_KEY") or limpa.startswith("SUPABASE_ANON_KEY")) and "=" in limpa and not key_found:
+                    key_found = limpa.split("=", 1)[1].strip().strip('"').strip("'")
+        return url_found, key_found
+    except Exception:
+        return None, None
+
+
 def _carregar_config_supabase() -> Tuple[str, str]:
     """Carrega SUPABASE_URL e SUPABASE_ANON_KEY de env, secrets.toml ou fallback."""
-    url = os.environ.get("SUPABASE_URL")
-    key = os.environ.get("SUPABASE_ANON_KEY") or os.environ.get("SUPABASE_KEY")
+    url = (os.environ.get("SUPABASE_URL") or "").strip() or None
+    key = (os.environ.get("SUPABASE_ANON_KEY") or os.environ.get("SUPABASE_KEY") or "").strip() or None
 
     if not url or not key:
         caminhos_secrets = [
@@ -364,18 +266,9 @@ def _carregar_config_supabase() -> Tuple[str, str]:
             os.path.join(os.getcwd(), "wakfu_report", ".streamlit", "secrets.toml"),
         ]
         for caminho in caminhos_secrets:
-            if not os.path.exists(caminho):
-                continue
-            try:
-                with open(caminho, "r", encoding="utf-8") as arquivo:
-                    for linha in arquivo:
-                        limpa = linha.strip()
-                        if limpa.startswith("SUPABASE_URL") and not url:
-                            url = limpa.split("=", 1)[1].strip().strip('"').strip("'")
-                        elif (limpa.startswith("SUPABASE_KEY") or limpa.startswith("SUPABASE_ANON_KEY")) and not key:
-                            key = limpa.split("=", 1)[1].strip().strip('"').strip("'")
-            except OSError:
-                pass
+            sec_url, sec_key = _ler_secrets_toml(caminho)
+            url = url or sec_url
+            key = key or sec_key
             if url and key:
                 break
 
@@ -391,7 +284,8 @@ def _carregar_config_supabase() -> Tuple[str, str]:
 
 SUPABASE_URL, SUPABASE_ANON_KEY = _carregar_config_supabase()
 
-PASTA_DADOS = os.path.join(os.path.expandvars(r"%APPDATA%"), "WakfuCombatReport")
+_APPDATA_BASE = os.environ.get("APPDATA") or os.path.expanduser("~")
+PASTA_DADOS = os.path.join(_APPDATA_BASE, "WakfuCombatReport")
 ARQUIVO_SESSAO = os.path.join(PASTA_DADOS, "session.json")
 PASTA_FILA_OFFLINE = os.path.join(PASTA_DADOS, "pending_uploads")
 
@@ -602,7 +496,6 @@ class OfflineUploadQueue:
         if isinstance(bruto.get("payload"), dict) and isinstance(bruto.get("meta"), dict):
             return dict(bruto["payload"]), dict(bruto["meta"])
 
-        # Retrocompatibilidade com arquivos antigos sem envelope
         payload_limpo = {k: v for k, v in bruto.items() if k not in cls._CHAVES_CONTROLE_LEGADO}
         meta = {
             "attempts": _safe_int(bruto.get("tentativas_offline"), 0),
@@ -619,6 +512,7 @@ class OfflineUploadQueue:
         max_tentativas: int = 5,
         on_synced: Optional[Callable[[str, str], None]] = None,
         ignorar_backoff: bool = False,
+        max_itens: Optional[int] = None,
     ) -> Dict[str, int]:
         resultado = {"processados": 0, "enviados": 0, "falhas": 0}
         if not self._lock.acquire(blocking=False):
@@ -632,6 +526,9 @@ class OfflineUploadQueue:
 
             agora = time.time()
             for nome in arquivos:
+                if max_itens is not None and resultado["processados"] >= max_itens:
+                    break
+
                 caminho = os.path.join(self.pasta_fila, nome)
                 try:
                     with open(caminho, "r", encoding="utf-8") as arquivo:
@@ -733,6 +630,7 @@ class SupabaseAgentClient:
         self._telemetry = TelemetryStore(PASTA_DADOS, PASTA_FILA_OFFLINE)
         self._offline_queue = OfflineUploadQueue(PASTA_FILA_OFFLINE, self._telemetry)
         self._perfil_cache: Optional[_CachePerfilResumo] = None
+        self._synced_ids_cache: Optional[Dict[str, List[str]]] = None
         self.session_data: Optional[dict] = self._carregar_sessao_local()
 
     @staticmethod
@@ -742,6 +640,25 @@ class SupabaseAgentClient:
         sess.mount("https://", adapter)
         sess.mount("http://", adapter)
         return sess
+
+    def close(self) -> None:
+        try:
+            self._http.close()
+        except Exception:
+            pass
+
+    def obter_sessao(self) -> Optional[dict]:
+        with self._state_lock:
+            return dict(self.session_data) if self.session_data else None
+
+    def definir_personagem_ativo(self, nome_personagem: str) -> bool:
+        with self._state_lock:
+            if not self.session_data:
+                return False
+            sessao = dict(self.session_data)
+            sessao["personagem_ativo_nome"] = str(nome_personagem or "").strip()
+            self._salvar_sessao_local(sessao)
+            return True
 
     def _invalidar_cache_perfil(self) -> None:
         with self._state_lock:
@@ -794,6 +711,13 @@ class SupabaseAgentClient:
     def _eh_conflito_duplicidade(resp: requests.Response) -> bool:
         texto = resp.text.lower()
         return resp.status_code == 409 or "23505" in texto or "duplicate key" in texto or "unique constraint" in texto
+
+    @staticmethod
+    def _eh_token_expirado(resp: requests.Response) -> bool:
+        if resp.status_code == 401:
+            return True
+        texto = resp.text.lower()
+        return "jwt expired" in texto or "invalid jwt" in texto
 
     def _extrair_mensagem_erro(self, resp: requests.Response) -> str:
         try:
@@ -863,16 +787,16 @@ class SupabaseAgentClient:
             nome = personagem["nome"].strip()
             if not nome:
                 continue
-            try:
-                nivel = int(personagem.get("nivel") or 0)
-            except (TypeError, ValueError):
+            nivel_bruto = personagem.get("nivel")
+            nivel = _safe_int(nivel_bruto, default=-1)
+            if nivel_bruto not in (None, "") and nivel < 0:
                 return False, f"Nível inválido para o personagem {nome}."
             personagens_db.append({
                 "profile_id": user_id,
                 "name": nome,
                 "class_name": personagem["classe"].strip() or "Desconhecida",
                 "server": str(personagem.get("servidor") or servidor),
-                "level": nivel,
+                "level": max(0, nivel),
             })
 
         if not personagens_db:
@@ -885,6 +809,14 @@ class SupabaseAgentClient:
             json=personagens_db,
             timeout=12,
         )
+        if self._eh_token_expirado(resp) and self.renovar_token(token_expirado=access_token):
+            resp = self._http.post(
+                f"{SUPABASE_URL}/rest/v1/characters",
+                params={"on_conflict": "profile_id,name,server"},
+                headers=self._headers_base(prefer="resolution=merge-duplicates,return=minimal"),
+                json=personagens_db,
+                timeout=12,
+            )
         if resp.status_code not in (200, 201, 204):
             return False, f"Falha ao salvar personagens: {self._extrair_mensagem_erro(resp)}"
         return True, ""
@@ -899,21 +831,29 @@ class SupabaseAgentClient:
         servidor: str,
         ankama_tag_publica: bool = True,
     ) -> Tuple[bool, str]:
+        payload = {
+            "p_expected_user_id": user_id,
+            "p_nickname": nickname,
+            "p_ankama_tag": ankama_tag,
+            "p_personagens": personagens,
+            "p_servidor": servidor,
+            "p_is_publico": True,
+            "p_ankama_tag_publica": bool(ankama_tag_publica),
+            "p_consentimento": True,
+        }
         resp = self._http.post(
             f"{SUPABASE_URL}/rest/v1/rpc/upsert_own_profile",
             headers=self._headers_base(access_token, prefer="return=minimal"),
-            json={
-                "p_expected_user_id": user_id,
-                "p_nickname": nickname,
-                "p_ankama_tag": ankama_tag,
-                "p_personagens": personagens,
-                "p_servidor": servidor,
-                "p_is_publico": True,
-                "p_ankama_tag_publica": bool(ankama_tag_publica),
-                "p_consentimento": True,
-            },
+            json=payload,
             timeout=12,
         )
+        if self._eh_token_expirado(resp) and self.renovar_token(token_expirado=token_expirado if False else access_token):
+            resp = self._http.post(
+                f"{SUPABASE_URL}/rest/v1/rpc/upsert_own_profile",
+                headers=self._headers_base(prefer="return=minimal"),
+                json=payload,
+                timeout=12,
+            )
         if resp.status_code in (200, 204):
             return True, ""
         if self._eh_conflito_duplicidade(resp) and "nickname" in resp.text.lower():
@@ -936,8 +876,7 @@ class SupabaseAgentClient:
                 if not personagens:
                     personagens = self._carregar_personagens_perfil(user.get("id"), data["access_token"])
 
-                with self._state_lock:
-                    sessao_anterior = dict(self.session_data or {})
+                sessao_anterior = self.obter_sessao() or {}
                 char_anterior = str(sessao_anterior.get("personagem_ativo_nome") or "").strip()
                 nomes_validos = {p["nome"].strip().casefold() for p in personagens}
 
@@ -947,7 +886,7 @@ class SupabaseAgentClient:
                     "email": user.get("email"),
                     "nickname_wakfu": meta.get("nickname_wakfu") or email.split("@")[0],
                     "ankama_tag": meta.get("ankama_tag", ""),
-                    "servidor": meta.get("servidor", "Ogrest"),
+                    "servidor": meta.get("servidor") or _servidor_padrao(),
                     "personagens": personagens,
                     "access_token": data["access_token"],
                     "refresh_token": data["refresh_token"],
@@ -975,10 +914,10 @@ class SupabaseAgentClient:
         tag_limpa = str(ankama_tag or "").strip()
         personagens = _filtrar_personagens(personagens or [])
 
-        if not tag_limpa or "#" not in tag_limpa:
+        if not _validar_ankama_tag(tag_limpa):
             return False, "Informe uma Conta Ankama válida no formato Conta#1234."
         if servidor not in SERVIDORES_DISPONIVEIS:
-            return False, f"Servidor indisponível. Atualmente, somente {SERVIDORES_DISPONIVEIS[0]} está liberado."
+            return False, f"Servidor indisponível. Atualmente, somente {_servidor_padrao()} está liberado."
 
         disponivel, msg_nick = self.verificar_nickname_disponivel(nick_limpo)
         if not disponivel:
@@ -1033,7 +972,13 @@ class SupabaseAgentClient:
                 return False, f"Não foi possível finalizar o perfil da conta: {erro_perfil}"
 
             if personagens:
-                self._sincronizar_personagens_db(user_id, access_token, personagens, servidor)
+                ok_chars, erro_chars = self._sincronizar_personagens_db(user_id, access_token, personagens, servidor)
+                if not ok_chars:
+                    self.registrar_evento_local(
+                        event_type="sync_match",
+                        outcome="erro",
+                        detail=f"Aviso ao salvar personagens no cadastro: {erro_chars}",
+                    )
 
             sessao = {
                 "id": user_id,
@@ -1057,18 +1002,17 @@ class SupabaseAgentClient:
     # Personagens Ankama, Perfil Competitivo (Elos, Badges & Métricas)
     # ------------------------------------------------------------------
 
-    def buscar_personagens_ankama(self, ankama_tag: str, servidor: str = "Ogrest"):
-        return buscar_personagens_ankama(ankama_tag, servidor)
+    def buscar_personagens_ankama(self, ankama_tag: str, servidor: Optional[str] = None):
+        return buscar_personagens_ankama(ankama_tag, servidor or _servidor_padrao())
 
     def precisa_sincronizar_personagens_hoje(self) -> bool:
-        with self._state_lock:
-            if not self.session_data:
-                return False
-            return self.session_data.get("ankama_last_sync_date") != time.strftime("%Y-%m-%d")
+        sessao = self.obter_sessao()
+        if not sessao:
+            return False
+        return sessao.get("ankama_last_sync_date") != time.strftime("%Y-%m-%d")
 
     def sincronizar_personagens_ankama(self, forcar: bool = False) -> Tuple[bool, str, int]:
-        with self._state_lock:
-            sessao = dict(self.session_data) if self.session_data else None
+        sessao = self.obter_sessao()
         if not sessao:
             return False, "Entre na sua conta antes de sincronizar personagens.", 0
         if not forcar and not self.precisa_sincronizar_personagens_hoje():
@@ -1080,7 +1024,7 @@ class SupabaseAgentClient:
         if not ankama_tag or not user_id or not access_token:
             return False, "A sessão não possui Conta Ankama ou credenciais válidas.", 0
 
-        servidor = str(sessao.get("servidor") or "Ogrest")
+        servidor = str(sessao.get("servidor") or _servidor_padrao())
         ok, mensagem, personagens = self.buscar_personagens_ankama(ankama_tag, servidor)
         if not ok:
             return False, mensagem, 0
@@ -1094,9 +1038,10 @@ class SupabaseAgentClient:
             if not ok_chars:
                 return False, erro_chars, 0
 
+            token_atualizado = (self.obter_sessao() or {}).get("access_token") or access_token
             ok_perfil, erro_perfil = self._upsert_perfil_rpc(
                 user_id=user_id,
-                access_token=access_token,
+                access_token=token_atualizado,
                 nickname=str(sessao.get("nickname_wakfu") or "Jogador"),
                 ankama_tag=ankama_tag,
                 personagens=personagens,
@@ -1109,7 +1054,9 @@ class SupabaseAgentClient:
             return False, f"Falha de conexão ao salvar personagens: {exc}", 0
 
         with self._state_lock:
-            atual = dict(self.session_data or sessao)
+            if not self.session_data:
+                return False, "Sessão encerrada durante a sincronização.", 0
+            atual = dict(self.session_data)
             atual["personagens"] = personagens
             atual["ankama_last_sync_date"] = time.strftime("%Y-%m-%d")
             self._salvar_sessao_local(atual)
@@ -1144,7 +1091,7 @@ class SupabaseAgentClient:
         url = f"{SUPABASE_URL}/rest/v1/{endpoint}"
         try:
             resp = self._http.get(url, headers=self._headers_base(token_usado, prefer=""), params=params, timeout=timeout)
-            if resp.status_code == 401 and self.renovar_token(token_expirado=token_usado):
+            if self._eh_token_expirado(resp) and self.renovar_token(token_expirado=token_usado):
                 resp = self._http.get(url, headers=self._headers_base(prefer=""), params=params, timeout=timeout)
             if resp.status_code == 200 and isinstance(resp.json(), list):
                 return resp.json()
@@ -1182,17 +1129,26 @@ class SupabaseAgentClient:
                     return rows
         return []
 
-    def obter_resumo_perfil_agente(self, personagem_nome: Optional[str] = None, forcar_refresh: bool = False) -> dict:
+    def obter_resumo_perfil_agente(
+        self,
+        personagem_nome: Optional[str] = None,
+        forcar_refresh: bool = False,
+        limite_partidas: Optional[int] = 20,
+        apenas_rankeadas: bool = True,
+    ) -> dict:
         """Carrega badges, Elo PvM da temporada e métricas de desempenho recente idênticas ao perfil web."""
-        temp = _TEMPORADA_ATUAL_AGENTE
+        temp = obter_temporada(DEFAULT_SEASON_ID)
+        season_short = temp.short_code or temp.id
+        season_ids_validos = set(ids_temporada(temp.id))
         char_alvo = str(personagem_nome or "").strip()
 
         base = _avaliar_tier_e_requisitos(
             pontos=0, vitorias_dg=0, vitorias_ub=0, vitorias_ub_141=0, e3=0, e4=0, e5=0
         )
         base.update({
-            "season_id": temp["id"],
-            "season_nome": temp["nome"],
+            "season_id": temp.id,
+            "season_short_id": season_short,
+            "season_nome": temp.name,
             "badges": [],
             "conta_vinculada": False,
             "char_nome": char_alvo,
@@ -1209,8 +1165,7 @@ class SupabaseAgentClient:
             "score_tt_medio": 0.0,
         })
 
-        with self._state_lock:
-            sessao = dict(self.session_data) if self.session_data else None
+        sessao = self.obter_sessao()
         if not sessao:
             return base
 
@@ -1218,7 +1173,7 @@ class SupabaseAgentClient:
         if not uid:
             return base
 
-        chave_cache = f"{uid}:{temp['id']}:{char_alvo.casefold()}"
+        chave_cache = f"{uid}:{temp.id}:{char_alvo.casefold()}:{limite_partidas}:{int(apenas_rankeadas)}"
         if not forcar_refresh:
             with self._state_lock:
                 cache = self._perfil_cache
@@ -1228,9 +1183,9 @@ class SupabaseAgentClient:
         ankama_tag = str(sessao.get("ankama_tag") or "").strip()
         personagens_sessao = _filtrar_personagens(sessao.get("personagens"))
         nomes_conta = [p["nome"] for p in personagens_sessao]
-        conta_vinculada = bool(ankama_tag and "#" in ankama_tag and personagens_sessao)
+        conta_vinculada = bool(_validar_ankama_tag(ankama_tag) and personagens_sessao)
 
-        # Consultas em paralelo para reduzir a latência de carregamento do painel
+        filtro_season_in = _quote_postgrest_in(list(season_ids_validos))
         with ThreadPoolExecutor(max_workers=3) as executor:
             fut_badges = executor.submit(
                 self._get_json_autenticado,
@@ -1249,7 +1204,7 @@ class SupabaseAgentClient:
                 {
                     "select": "season_id,elo_atual,elo_maximo,vitorias_calabouco,vitorias_supremo,pontos_temporada",
                     "user_id": f"eq.{uid}",
-                    "season_id": f"eq.{temp['id']}",
+                    "season_id": f"in.{filtro_season_in}",
                     "limit": 1,
                 },
                 5.5,
@@ -1267,23 +1222,11 @@ class SupabaseAgentClient:
             if meta:
                 badges_detalhadas.append({"slug": slug, **meta})
 
-        # Fallback durante a T0 se a conta já está vinculada mas ainda não sincronizou a badge no banco
-        if not badges_detalhadas and str(temp.get("id")) == "T0":
-            hoje = datetime.now(timezone.utc).date()
-            dt_ini_t0 = datetime.fromisoformat(temp["inicio"]).date()
-            dt_fim_t0 = datetime.fromisoformat(temp["fim"]).date()
-            if dt_ini_t0 <= hoje <= dt_fim_t0 and conta_vinculada:
-                badges_detalhadas.append({"slug": "fundador_era_zero", **_BADGES_CATALOGO_AGENTE["fundador_era_zero"]})
+        if not badges_detalhadas and temp.id == "season_0" and temp.is_active and conta_vinculada:
+            badges_detalhadas.append({"slug": "fundador_era_zero", **_BADGES_CATALOGO_AGENTE["fundador_era_zero"]})
 
         rank_salvo = rank_rows[0] if rank_rows else {}
-
-        dt_ini = datetime.fromisoformat(temp["inicio"]).date()
-        dt_fim = datetime.fromisoformat(temp["fim"]).date()
         char_alvo_low = char_alvo.casefold()
-
-        vitorias_validas = []
-        partidas_vistas: set[str] = set()
-
         metricas_char = []
         metricas_conta = []
 
@@ -1299,13 +1242,14 @@ class SupabaseAgentClient:
             if content_type == "ignored":
                 continue
 
+            if not partida_pertence_a_temporada(comb, season_id=temp.id, campo_timestamp="criado_em"):
+                continue
+
             ts_utc = _parse_ts_utc(
                 comb.get("criado_em") or comb.get("match_timestamp") or comb.get("created_at")
             )
-            season_match = str(comb.get("season_id") or "").strip()
-            if season_match and season_match != temp["id"]:
-                continue
-            if not season_match and ts_utc is not None and not (dt_ini <= ts_utc.date() <= dt_fim):
+            eh_rankeada_pvm = modo == "pvm" and bool(comb.get("is_ranked_pvm", False))
+            if apenas_rankeadas and not eh_rankeada_pvm:
                 continue
 
             vencedor = str(comb.get("time_vencedor") or comb.get("winner_team") or "").strip()
@@ -1313,118 +1257,54 @@ class SupabaseAgentClient:
             venceu = bool(vencedor and time_jog == vencedor)
 
             nome_row = str(row.get("personagem") or row.get("character_name") or "").strip()
-            dano = _primeiro_numero_valido(row, _CHAVES_DANO, 0.0)
-            cura = _primeiro_numero_valido(row, _CHAVES_CURA, 0.0)
-            score_tt = _primeiro_numero_valido(row, _CHAVES_SCORE_TT, 0.0)
-            eh_mvp = bool(row.get("is_mvp") or row.get("mvp"))
-            eh_svp = bool(row.get("is_svp") or row.get("svp"))
-
             reg_m = {
+                "ts": ts_utc or datetime.min.replace(tzinfo=timezone.utc),
+                "idx": idx,
                 "venceu": venceu,
-                "dano": dano,
-                "cura": cura,
-                "score_tt": score_tt,
-                "mvp": eh_mvp,
-                "svp": eh_svp,
+                "dano": _primeiro_numero_valido(row, _CHAVES_DANO, 0.0),
+                "cura": _primeiro_numero_valido(row, _CHAVES_CURA, 0.0),
+                "score_tt": _primeiro_numero_valido(row, _CHAVES_SCORE_TT, 0.0),
+                "mvp": bool(row.get("is_mvp") or row.get("mvp")),
+                "svp": bool(row.get("is_svp") or row.get("svp")),
             }
             metricas_conta.append(reg_m)
             if char_alvo_low and nome_row.casefold() == char_alvo_low:
                 metricas_char.append(reg_m)
 
-            if modo != "pvm" or not bool(comb.get("is_ranked_pvm", False)):
-                continue
-            if not venceu:
-                continue
-
-            match_uid = str(
-                comb.get("match_id")
-                or comb.get("hash_luta")
-                or comb.get("id")
-                or row.get("combate_id")
-                or row.get("match_id")
-                or f"row:{idx}"
-            ).strip()
-            if match_uid in partidas_vistas:
-                continue
-            partidas_vistas.add(match_uid)
-            vitorias_validas.append((ts_utc, idx, comb))
-
-        vitorias_validas.sort(key=lambda item: (item[0] or datetime.min.replace(tzinfo=timezone.utc), item[1]))
-
-        vitorias_dg = vitorias_ub = vitorias_ub_141 = 0
-        e3 = e4 = e5 = pontos_calc = 0
-        melhor_semana: Dict[Tuple[int, int, str, int], Tuple[int, int]] = {}
-
-        for ts_utc, idx, comb in vitorias_validas:
-            content_type = str(comb.get("content_type") or "").strip().casefold()
-            adjusted_level = _safe_int(comb.get("adjusted_level"), 0)
-            stasis_level = _safe_int(comb.get("stasis_level"), 0)
-            pontos_base = _calcular_pontos_vitoria_pvm_agente(content_type, adjusted_level, stasis_level)
-
-            nome_conteudo = str(
-                comb.get("dungeon_name") or comb.get("titulo") or f"lvl:{adjusted_level}"
-            ).strip().casefold()
-            if ts_utc is not None:
-                iso = ts_utc.astimezone(timezone.utc).isocalendar()
-                ano_sem, num_sem = int(iso[0]), int(iso[1])
-            else:
-                ano_sem, num_sem = 0, idx
-
-            chave_sem = (ano_sem, num_sem, nome_conteudo, adjusted_level)
-            prev_stasis, prev_pts = melhor_semana.get(chave_sem, (-1, 0))
-            if prev_stasis < 0:
-                ganho = pontos_base
-                melhor_semana[chave_sem] = (stasis_level, pontos_base)
-            elif stasis_level > prev_stasis:
-                ganho = max(1, pontos_base - prev_pts)
-                melhor_semana[chave_sem] = (stasis_level, max(prev_pts, pontos_base))
-            else:
-                ganho = 0
-
-            pontos_calc += ganho
-            if stasis_level >= 3:
-                e3 += 1
-            if stasis_level >= 4:
-                e4 += 1
-            if stasis_level >= 5:
-                e5 += 1
-
-            if content_type == "ultimate_boss":
-                vitorias_ub += 1
-                if adjusted_level >= 141:
-                    vitorias_ub_141 += 1
-            else:
-                vitorias_dg += 1
-
+        avaliacao = acumular_vitorias_pvm_temporada(historico_rows, season_id=temp.id)
         pts_salvos = _safe_int(rank_salvo.get("pontos_temporada"), 0)
         dg_salvos = _safe_int(rank_salvo.get("vitorias_calabouco"), 0)
         ub_salvos = _safe_int(rank_salvo.get("vitorias_supremo"), 0)
 
-        if pts_salvos > pontos_calc and not vitorias_validas:
-            total_salvo = dg_salvos + ub_salvos
-            avaliacao = _avaliar_tier_e_requisitos(
-                pontos=pts_salvos,
-                vitorias_dg=dg_salvos,
-                vitorias_ub=ub_salvos,
-                vitorias_ub_141=ub_salvos,
-                e3=total_salvo,
-                e4=total_salvo,
-                e5=total_salvo,
-                elo_salvo_nome=str(rank_salvo.get("elo_atual") or ""),
-            )
-        else:
-            avaliacao = _avaliar_tier_e_requisitos(
-                pontos=max(pontos_calc, pts_salvos),
-                vitorias_dg=max(vitorias_dg, dg_salvos),
-                vitorias_ub=max(vitorias_ub, ub_salvos),
-                vitorias_ub_141=vitorias_ub_141,
-                e3=e3,
-                e4=e4,
-                e5=e5,
-                elo_salvo_nome=str(rank_salvo.get("elo_atual") or "") if not vitorias_validas else "",
-            )
+        if pts_salvos > avaliacao["pontos"]:
+            if avaliacao.get("vitorias_validas_total", 0) == 0:
+                avaliacao = _avaliar_tier_e_requisitos(
+                    pontos=pts_salvos,
+                    vitorias_dg=dg_salvos,
+                    vitorias_ub=ub_salvos,
+                    vitorias_ub_141=0,
+                    e3=0,
+                    e4=0,
+                    e5=0,
+                    elo_salvo_nome=str(rank_salvo.get("elo_atual") or ""),
+                )
+            else:
+                avaliacao = _avaliar_tier_e_requisitos(
+                    pontos=pts_salvos,
+                    vitorias_dg=max(avaliacao["vitorias_calabouco"], dg_salvos),
+                    vitorias_ub=max(avaliacao["vitorias_supremo"], ub_salvos),
+                    vitorias_ub_141=avaliacao.get("vitorias_supremo_141", 0),
+                    e3=avaliacao.get("vitorias_estase_3", 0),
+                    e4=avaliacao.get("vitorias_estase_4", 0),
+                    e5=avaliacao.get("vitorias_estase_5", 0),
+                    elo_salvo_nome=str(rank_salvo.get("elo_atual") or ""),
+                )
 
-        alvo_metricas = metricas_char if metricas_char else metricas_conta
+        alvo_metricas = list(metricas_char if metricas_char else metricas_conta)
+        alvo_metricas.sort(key=lambda m: (m["ts"], -m["idx"]), reverse=True)
+        if limite_partidas is not None and limite_partidas > 0:
+            alvo_metricas = alvo_metricas[:limite_partidas]
+
         escopo_label = char_alvo if metricas_char else "Conta"
         total_lutas = len(alvo_metricas)
         vitorias = sum(1 for m in alvo_metricas if m["venceu"])
@@ -1438,8 +1318,9 @@ class SupabaseAgentClient:
         score_tt_medio = round(sum(m["score_tt"] for m in alvo_metricas) / total_lutas, 1) if total_lutas > 0 else 0.0
 
         avaliacao.update({
-            "season_id": temp["id"],
-            "season_nome": temp["nome"],
+            "season_id": temp.id,
+            "season_short_id": season_short,
+            "season_nome": temp.name,
             "badges": badges_detalhadas,
             "conta_vinculada": conta_vinculada,
             "char_nome": char_alvo,
@@ -1473,7 +1354,6 @@ class SupabaseAgentClient:
                 if not self.session_data or not self.session_data.get("refresh_token"):
                     return False
                 token_atual = self.session_data.get("access_token")
-                # Outra thread já renovou o token enquanto aguardávamos o lock
                 if token_expirado and token_atual and token_atual != token_expirado:
                     return True
                 refresh_token = self.session_data["refresh_token"]
@@ -1499,7 +1379,7 @@ class SupabaseAgentClient:
                     if not sessao.get("ankama_tag"):
                         sessao["ankama_tag"] = meta.get("ankama_tag", "")
                     if not sessao.get("servidor"):
-                        sessao["servidor"] = meta.get("servidor", "Ogrest")
+                        sessao["servidor"] = meta.get("servidor") or _servidor_padrao()
                     if not _filtrar_personagens(sessao.get("personagens")):
                         personagens = _filtrar_personagens(meta.get("personagens")) or self._carregar_personagens_perfil(
                             sessao.get("user_id") or sessao.get("id"),
@@ -1520,71 +1400,91 @@ class SupabaseAgentClient:
         return os.path.join(PASTA_DADOS, "synced_match_ids.json")
 
     def _marcas_sincronizadas(self) -> Dict[str, List[str]]:
+        if self._synced_ids_cache is not None:
+            return self._synced_ids_cache
         try:
             with open(self._arquivo_marcas_sincronizadas(), "r", encoding="utf-8") as arquivo:
                 dados = json.load(arquivo)
-            return dados if isinstance(dados, dict) else {}
+            self._synced_ids_cache = dados if isinstance(dados, dict) else {}
         except (OSError, ValueError, AttributeError):
-            return {}
+            self._synced_ids_cache = {}
+        return self._synced_ids_cache
 
     def _marcar_match_sincronizado(self, user_id: str, match_id: str) -> None:
         with self._state_lock:
-            marcas = self._marcas_sincronizadas()
+            marcas = dict(self._marcas_sincronizadas())
             ids = marcas.get(str(user_id), [])
             if match_id not in ids:
                 ids = [*ids, match_id]
             marcas[str(user_id)] = ids[-5000:]
+            self._synced_ids_cache = marcas
             try:
                 _escrever_json_atomico(self._arquivo_marcas_sincronizadas(), marcas)
             except OSError:
                 pass
 
+    def _match_ja_existe_no_servidor(self, match_id: str) -> bool:
+        """Verifica se o match_id já foi registrado em combates/matches ou na fila logs_pendentes."""
+        if not match_id:
+            return False
+        for tabela in ("combates", "matches", "logs_pendentes"):
+            rows = self._get_json_autenticado(
+                tabela,
+                {"select": "match_id", "match_id": f"eq.{match_id}", "limit": 1},
+                timeout=4.5,
+            )
+            if rows:
+                return True
+        return False
+
     @staticmethod
     def _avaliar_elegibilidade_envio(combate) -> Optional[str]:
-        """Retorna o motivo de descarte local caso o combate não deva subir para a nuvem."""
-        tipo_combate = classificar_tipo_combate(combate.classes, combate.mode)
-        if tipo_combate == "Ignorado":
-            return "Sala comum de calabouco / mob comum (ignorado localmente)."
-        is_ranked_pvm = bool(getattr(combate, "is_ranked_pvm", False))
-        if tipo_combate == "PvM" and not is_ranked_pvm:
-            return "PvM sem modulacao rankeada confirmada (ignorado localmente)."
+        """Valida apenas integridade estrutural mínima; todos os modos (PvP, PvM e mundo) são enviados."""
+        participantes = getattr(combate, "participantes", None) or []
+        df_eventos = getattr(combate, "df", None)
+        if len(participantes) < 2 or df_eventos is None or getattr(df_eventos, "empty", True):
+            return "Combate sem participantes ou eventos validos (ignorado localmente)."
         return None
 
-    def enviar_combate_bruto(self, linhas_combate: List[str]) -> Tuple[str, str]:
-        with self._state_lock:
-            sessao = dict(self.session_data) if self.session_data else None
-        if not sessao:
-            return "erro", "Usuário não autenticado."
+    @staticmethod
+    def _classificar_categoria_combate(combate) -> Tuple[str, str]:
+        tipo_combate = classificar_tipo_combate(combate.classes, combate.mode)
+        is_ranked_pvm = bool(getattr(combate, "is_ranked_pvm", False))
+        if tipo_combate == "PvP":
+            return "pvp", "Partida PvP enviada com sucesso para a nuvem!"
+        if is_ranked_pvm:
+            return "ranked", "Partida PvM Rankeada enviada com sucesso para a nuvem!"
+        return "unranked", "Combate PvM enviado com sucesso para a nuvem!"
 
-        uid = sessao.get("user_id") or sessao.get("id")
-        if not uid:
-            return "erro", "Sessão inválida: user_id não encontrado."
+    def _agendar_dreno_fila_offline(self, max_itens: int = 3) -> None:
+        threading.Thread(
+            target=self.processar_fila_offline,
+            kwargs={"max_itens": max_itens},
+            daemon=True,
+        ).start()
 
-        combates_extraidos = extrair_combates_do_log(linhas_combate)
-        if not combates_extraidos:
-            self.registrar_evento_local(
-                event_type="parse_ignored",
-                outcome="ignorado",
-                detail="Bloco de log sem combate valido (ignorado).",
-            )
-            return "ignorado", "Combate sem eventos validos (ignorado)."
-
-        primeiro = combates_extraidos[0]
-        motivo_descarte = self._avaliar_elegibilidade_envio(primeiro)
+    def _enviar_combate_unico_detalhado(
+        self,
+        uid: str,
+        combate,
+        linhas_brutas: List[str],
+    ) -> Tuple[str, str, str]:
+        categoria, rotulo_envio = self._classificar_categoria_combate(combate)
+        motivo_descarte = self._avaliar_elegibilidade_envio(combate)
         if motivo_descarte:
             self.registrar_evento_local(
                 event_type="parse_ignored",
                 outcome="ignorado",
-                match_id=primeiro.match_id,
+                match_id=combate.match_id,
                 detail=motivo_descarte,
             )
-            return "ignorado", motivo_descarte
+            return "ignorado", motivo_descarte, categoria
 
-        match_id = primeiro.match_id or gerar_match_id(primeiro.df, primeiro.participantes)
-        parser_version = primeiro.parser_version or PARSER_VERSION
+        match_id = combate.match_id or gerar_match_id(combate.df, combate.participantes)
+        parser_version = combate.parser_version or PARSER_VERSION
 
         with self._state_lock:
-            ja_sincronizado = match_id in self._marcas_sincronizadas().get(str(uid), [])
+            ja_sincronizado = match_id in self._marcas_sincronizadas().get(uid, [])
         if ja_sincronizado:
             self.registrar_evento_local(
                 event_type="sync_match",
@@ -1592,7 +1492,17 @@ class SupabaseAgentClient:
                 match_id=match_id,
                 detail="Marcador local silencioso: partida já sincronizada por esta conta.",
             )
-            return "duplicado", "Esta partida já foi sincronizada anteriormente nesta conta."
+            return "duplicado", "Esta partida já foi sincronizada anteriormente nesta conta.", categoria
+
+        if self._match_ja_existe_no_servidor(match_id):
+            self._marcar_match_sincronizado(uid, match_id)
+            self.registrar_evento_local(
+                event_type="sync_match",
+                outcome="duplicado",
+                match_id=match_id,
+                detail="Deduplicação remota: partida já registrada no servidor.",
+            )
+            return "duplicado", "Esta partida já foi sincronizada anteriormente nesta conta.", categoria
 
         payload = {
             "user_id": uid,
@@ -1600,7 +1510,7 @@ class SupabaseAgentClient:
             "hash_bruto": match_id,
             "parser_version": parser_version,
             "schema_version": TELEMETRY_SCHEMA_VERSION,
-            "linhas_combate": linhas_combate,
+            "linhas_combate": linhas_brutas,
             "processado": False,
         }
 
@@ -1615,17 +1525,66 @@ class SupabaseAgentClient:
             duration_ms=duration_ms,
         )
         if status == "duplicado":
-            self._marcar_match_sincronizado(str(uid), match_id)
-            return "duplicado", "Esta partida já foi sincronizada anteriormente."
+            self._marcar_match_sincronizado(uid, match_id)
+            return "duplicado", "Esta partida já foi sincronizada anteriormente.", categoria
 
         if status == "ok":
-            self._marcar_match_sincronizado(str(uid), match_id)
+            self._marcar_match_sincronizado(uid, match_id)
             self._invalidar_cache_perfil()
-            self.processar_fila_offline()
-            return "ok", "Partida enviada com sucesso para a nuvem!"
+            self._agendar_dreno_fila_offline(max_itens=3)
+            return "ok", rotulo_envio, categoria
 
         self._offline_queue.enfileirar(payload, motivo_erro=msg)
-        return "erro", f"Falha ao enviar ({msg}) — salvo na fila offline."
+        return "erro", f"Falha ao enviar ({msg}) — salvo na fila offline.", categoria
+
+    def _enviar_combate_unico(self, uid: str, combate, linhas_brutas: List[str]) -> Tuple[str, str]:
+        status, msg, _ = self._enviar_combate_unico_detalhado(uid, combate, linhas_brutas)
+        return status, msg
+
+    def enviar_combate_bruto_detalhado(self, linhas_combate: List[str]) -> Tuple[str, str, str]:
+        sessao = self.obter_sessao()
+        if not sessao:
+            return "erro", "Usuário não autenticado.", "unranked"
+
+        uid = str(sessao.get("user_id") or sessao.get("id") or "").strip()
+        if not uid:
+            return "erro", "Sessão inválida: user_id não encontrado.", "unranked"
+
+        try:
+            combates_extraidos = extrair_combates_do_log(linhas_combate, somente_ranked_pvm=False)
+        except TypeError:
+            combates_extraidos = extrair_combates_do_log(linhas_combate)
+
+        if not combates_extraidos:
+            self.registrar_evento_local(
+                event_type="parse_ignored",
+                outcome="ignorado",
+                detail="Bloco de log sem combate valido (ignorado).",
+            )
+            return "ignorado", "Combate sem eventos validos (ignorado).", "unranked"
+
+        if len(combates_extraidos) == 1:
+            comb = combates_extraidos[0]
+            linhas_item = getattr(comb, "linhas_brutas", None) or linhas_combate
+            return self._enviar_combate_unico_detalhado(uid, comb, linhas_item)
+
+        resultados = [
+            self._enviar_combate_unico_detalhado(uid, comb, getattr(comb, "linhas_brutas", None) or linhas_combate)
+            for comb in combates_extraidos
+        ]
+        enviados_ok = [(status, msg, cat) for status, msg, cat in resultados if status == "ok"]
+        if len(enviados_ok) > 1:
+            return "ok", f"{len(enviados_ok)} partidas enviadas com sucesso para a nuvem!", enviados_ok[-1][2]
+
+        for prioridade in ("ok", "erro", "duplicado", "ignorado"):
+            for status, msg, cat in resultados:
+                if status == prioridade:
+                    return status, msg, cat
+        return resultados[0]
+
+    def enviar_combate_bruto(self, linhas_combate: List[str]) -> Tuple[str, str]:
+        status, msg, _ = self.enviar_combate_bruto_detalhado(linhas_combate)
+        return status, msg
 
     def _post_payload(self, payload: dict) -> Tuple[str, str]:
         with self._state_lock:
@@ -1634,7 +1593,7 @@ class SupabaseAgentClient:
         url = f"{SUPABASE_URL}/rest/v1/logs_pendentes"
         try:
             resp = self._http.post(url, headers=self._headers_base(token_usado), json=payload, timeout=15)
-            if resp.status_code == 401 and self.renovar_token(token_expirado=token_usado):
+            if self._eh_token_expirado(resp) and self.renovar_token(token_expirado=token_usado):
                 resp = self._http.post(url, headers=self._headers_base(), json=payload, timeout=15)
 
             if resp.status_code in (200, 201, 204):
@@ -1667,12 +1626,18 @@ class SupabaseAgentClient:
     def exportar_diagnostico(self, caminho_destino: str) -> Tuple[bool, str]:
         return self._telemetry.exportar_zip(caminho_destino)
 
-    def processar_fila_offline(self, max_tentativas: int = 5, ignorar_backoff: bool = False) -> Dict[str, int]:
+    def processar_fila_offline(
+        self,
+        max_tentativas: int = 5,
+        ignorar_backoff: bool = False,
+        max_itens: Optional[int] = None,
+    ) -> Dict[str, int]:
         res = self._offline_queue.processar(
             post_fn=self._post_payload,
             max_tentativas=max_tentativas,
             on_synced=self._marcar_match_sincronizado,
             ignorar_backoff=ignorar_backoff,
+            max_itens=max_itens,
         )
         if res.get("enviados", 0) > 0:
             self._invalidar_cache_perfil()

@@ -1,13 +1,17 @@
 import os
 from pathlib import Path
+import sys
 
+_BASE_PATH = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 _ROOT = Path(__file__).resolve().parent.parent
+
 ROOT_DIR = str(_ROOT)
-ASSETS_DIR = str(_ROOT / "assets")
-ICONS_DIR = str(_ROOT / "assets" / "icones")
-SPELL_ICONS_DIR = str(_ROOT / "assets" / "icones" / "magias")
-CSS_DIR = str(_ROOT / "assets" / "css")
-DATA_DIR = str(_ROOT / "data")
+ASSETS_DIR = str(_BASE_PATH / "assets")
+ICONS_DIR = str(_BASE_PATH / "assets" / "icones")
+SPELL_ICONS_DIR = str(_BASE_PATH / "assets" / "icones" / "magias")
+CSS_DIR = str(_BASE_PATH / "assets" / "css")
+DATA_DIR = str(_BASE_PATH / "data")
+CONFIG_DIR = str(_BASE_PATH / "config")
 
 SERVIDORES_DISPONIVEIS = ("Ogrest",)
 SERVIDORES_EM_BREVE = ("Rubilax", "Pandora")
@@ -15,8 +19,10 @@ MAX_PLAYERS_PER_TEAM = 6
 
 DISCORD_CONTATO_URL = "https://discord.com/users/232955099763179524"
 
-CATALOG_JSON_PATH = str(_ROOT / "data" / "dados_wakfu.json")
-BOSSES_JSON_PATH = str(_ROOT / "data" / "wakfu_bosses_pt.json")
+CATALOG_JSON_PATH = str(_BASE_PATH / "data" / "dados_wakfu.json")
+BOSSES_JSON_PATH = str(_BASE_PATH / "data" / "wakfu_bosses_pt.json")
+MONSTERS_JSON_PATH = str(_BASE_PATH / "data" / "wakfu_monsters_pt.json")
+STASIS_CATALOG_JSON_PATH = str(_BASE_PATH / "config" / "dungeon_stasis_catalog.json")
 DEFAULT_LOG_PATH = os.path.expandvars(r"%APPDATA%\zaap\gamesLogs\wakfu\logs\wakfu_chat.log")
 
 CLASSES_WAKFU = {
@@ -74,6 +80,15 @@ FEITICOS_BASE = {
     "Hidratada": "Sadida", "Arrepio Súbito": "Sadida", "Inchaço": "Sadida",
     "Ervas Daninhas": "Sadida", "Glutonaria": "Sadida", "Estripador Agitado": "Sadida",
     "Escudo e Entrega": "Sadida", "Proteção de Axe-Nôss": "Sadida", "Adubo": "Sadida",
+    # Ladino
+    "Pulsar": "Ladino", "Bumerangue": "Ladino", "Tiro Cruzado": "Ladino",
+    "Detonação": "Ladino", "Explobomba": "Ladino", "Megabomba": "Ladino",
+    # Steamer
+    "Correnteza": "Steamer", "Evaporação": "Steamer", "Fervor": "Steamer",
+    "Chama Ardente": "Steamer", "Escafandro": "Steamer", "Torreta": "Steamer",
+    # Zobal
+    "Espírito Mascarado": "Zobal", "Dança Macabra": "Zobal", "Carnaval": "Zobal",
+    "Boliche": "Zobal", "Picada": "Zobal", "Mártir": "Zobal",
     # Belefone
     "Candela": "Belefone", "Furola": "Belefone", "Pirólise": "Belefone",
     "Aquilão": "Belefone", "Anima": "Belefone", "Zéfiro": "Belefone",
@@ -95,11 +110,11 @@ INVOCACOES_CONHECIDAS = {
     "coney", "frasco", "fogo-fátuo", "sombra", "armadilha", "estandarte",
 }
 
-INVOCACOES_SUBSTRINGS = [
+INVOCACOES_SUBSTRINGS = (
     "quadrante", "regulador", "engrenagem", "sinistro", "sincro", "hidruilha",
     "miaw", "baliza", "bomba", "torreta", "boneca", "bloqueadora", "sacrificada",
     "inflável", "gobgob", "coney", "perfuratroz", "tonel", "mostrador", "fogo-fátuo", "duplo",
-]
+)
 
 ENTIDADES_PVM_IGNORADAS = {"rolha de poço"}
 
@@ -113,15 +128,15 @@ CHEFES_PVM_CONHECIDOS = {
 MONSTROS_CONHECIDOS = {
     "tofuna", "ventritofu", "tofu bebê", "tofu real", "tofu",
     "mímiko doméstico", "mímiko doce",
-    "spectrex, o atormentador", "musclaure", "shushapa", "ocushu",
-    "freira", "tiwallieuw wabbit", "abraknyde ancestral", "zespadon",
+    "musclaure", "shushapa", "ocushu",
+    "freira", "tiwallieuw wabbit", "zespadon",
     "guarda do norte", "rastreador do norte", "arqueiro do norte",
 }
 
 MONSTROS_SUBSTRINGS = (
     "tofu", "ventritofu", "mímiko",
-    "spectrex", "musclaure", "shushapa", "ocushu",
-    "abraknyde", "wabbit", "bawo", "komekom", "piu", "charcoso",
+    "musclaure", "shushapa", "ocushu",
+    "wabbit", "bawo", "komekom", "piu", "charcoso",
 )
 
 DEFAULT_MVP_WEIGHTS = {

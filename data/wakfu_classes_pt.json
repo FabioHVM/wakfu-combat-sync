@@ -1,0 +1,4637 @@
+[
+  {
+    "id": 1,
+    "slug": "feca",
+    "name": "Feca",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/1-feca",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 5245,
+        "name": "A Melhor Defesa é o Ataque",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5245.png",
+        "icon_local": "assets/spells/5245_a_melhor_defesa_e_o_ataque.png"
+      },
+      {
+        "id": 2374,
+        "name": "Armadura de Combate",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2374.png",
+        "icon_local": "assets/spells/2374_armadura_de_combate.png"
+      },
+      {
+        "id": 2288,
+        "name": "Ataque Natural",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2288.png",
+        "icon_local": "assets/spells/2288_ataque_natural.png"
+      },
+      {
+        "id": 2329,
+        "name": "Avalanche",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2329.png",
+        "icon_local": "assets/spells/2329_avalanche.png"
+      },
+      {
+        "id": 6979,
+        "name": "Bastião",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6979.png",
+        "icon_local": "assets/spells/6979_bastiao.png"
+      },
+      {
+        "id": 2373,
+        "name": "Bastão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2373.png",
+        "icon_local": "assets/spells/2373_bastao.png"
+      },
+      {
+        "id": 685,
+        "name": "Carapaça de Espinhos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/685.png",
+        "icon_local": "assets/spells/685_carapaca_de_espinhos.png"
+      },
+      {
+        "id": 7004,
+        "name": "Compreensão do Wakfu",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7004.png",
+        "icon_local": "assets/spells/7004_compreensao_do_wakfu.png"
+      },
+      {
+        "id": 5104,
+        "name": "Conhecimento do Mapa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5104.png",
+        "icon_local": "assets/spells/5104_conhecimento_do_mapa.png"
+      },
+      {
+        "id": 7002,
+        "name": "Escudos Elementares",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7002.png",
+        "icon_local": "assets/spells/7002_escudos_elementares.png"
+      },
+      {
+        "id": 2272,
+        "name": "Experiência do Terreno",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2272.png",
+        "icon_local": "assets/spells/2272_experiencia_do_terreno.png"
+      },
+      {
+        "id": 2338,
+        "name": "Fecalistófedes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2338.png",
+        "icon_local": "assets/spells/2338_fecalistofedes.png"
+      },
+      {
+        "id": 5244,
+        "name": "Glifo Aumentado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5244.png",
+        "icon_local": "assets/spells/5244_glifo_aumentado.png"
+      },
+      {
+        "id": 6999,
+        "name": "Glifos Persistentes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6999.png",
+        "icon_local": "assets/spells/6999_glifos_persistentes.png"
+      },
+      {
+        "id": 661,
+        "name": "Golpe Telúrico",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/661.png",
+        "icon_local": "assets/spells/661_golpe_telurico.png"
+      },
+      {
+        "id": 2282,
+        "name": "Gota",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2282.png",
+        "icon_local": "assets/spells/2282_gota.png"
+      },
+      {
+        "id": 5243,
+        "name": "Imunidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5243.png",
+        "icon_local": "assets/spells/5243_imunidade.png"
+      },
+      {
+        "id": 6989,
+        "name": "Linha",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6989.png",
+        "icon_local": "assets/spells/6989_linha.png"
+      },
+      {
+        "id": 682,
+        "name": "Lâmina Profunda",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/682.png",
+        "icon_local": "assets/spells/682_lamina_profunda.png"
+      },
+      {
+        "id": 2289,
+        "name": "Magma",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2289.png",
+        "icon_local": "assets/spells/2289_magma.png"
+      },
+      {
+        "id": 1824,
+        "name": "Magnetismo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1824.png",
+        "icon_local": "assets/spells/1824_magnetismo.png"
+      },
+      {
+        "id": 866,
+        "name": "Mercado Pacifista",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/866.png",
+        "icon_local": "assets/spells/866_mercado_pacifista.png"
+      },
+      {
+        "id": 6691,
+        "name": "Mestre dos Escudos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6691.png",
+        "icon_local": "assets/spells/6691_mestre_dos_escudos.png"
+      },
+      {
+        "id": 2258,
+        "name": "Meteorito",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2258.png",
+        "icon_local": "assets/spells/2258_meteorito.png"
+      },
+      {
+        "id": 6980,
+        "name": "Muralha",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6980.png",
+        "icon_local": "assets/spells/6980_muralha.png"
+      },
+      {
+        "id": 2324,
+        "name": "Olho por Olho",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2324.png",
+        "icon_local": "assets/spells/2324_olho_por_olho.png"
+      },
+      {
+        "id": 6973,
+        "name": "Onda",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6973.png",
+        "icon_local": "assets/spells/6973_onda.png"
+      },
+      {
+        "id": 2372,
+        "name": "Orbe Defensivo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2372.png",
+        "icon_local": "assets/spells/2372_orbe_defensivo.png"
+      },
+      {
+        "id": 2274,
+        "name": "Pacificação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2274.png",
+        "icon_local": "assets/spells/2274_pacificacao.png"
+      },
+      {
+        "id": 7000,
+        "name": "Pastor",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7000.png",
+        "icon_local": "assets/spells/7000_pastor.png"
+      },
+      {
+        "id": 6997,
+        "name": "Pele Rochosa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6997.png",
+        "icon_local": "assets/spells/6997_pele_rochosa.png"
+      },
+      {
+        "id": 7005,
+        "name": "Protetor do Rebanho",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7005.png",
+        "icon_local": "assets/spells/7005_protetor_do_rebanho.png"
+      },
+      {
+        "id": 2273,
+        "name": "Provocação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2273.png",
+        "icon_local": "assets/spells/2273_provocacao.png"
+      },
+      {
+        "id": 2295,
+        "name": "Se Quer Paz, Prepare-se Para a Guerra",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2295.png",
+        "icon_local": "assets/spells/2295_se_quer_paz_prepare_se_para_a_guerra.png"
+      },
+      {
+        "id": 6975,
+        "name": "Tormenta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6975.png",
+        "icon_local": "assets/spells/6975_tormenta.png"
+      },
+      {
+        "id": 665,
+        "name": "Trégua",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/665.png",
+        "icon_local": "assets/spells/665_tregua.png"
+      },
+      {
+        "id": 2269,
+        "name": "Um Por Todos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2269.png",
+        "icon_local": "assets/spells/2269_um_por_todos.png"
+      },
+      {
+        "id": 2290,
+        "name": "Vulcão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2290.png",
+        "icon_local": "assets/spells/2290_vulcao.png"
+      },
+      {
+        "id": 634,
+        "name": "Égide",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/634.png",
+        "icon_local": "assets/spells/634_egide.png"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "slug": "osamodas",
+    "name": "Osamodas",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/2-osamodas",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 7343,
+        "name": "Arte do Adestramento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7343.png",
+        "icon_local": "assets/spells/7343_arte_do_adestramento.png"
+      },
+      {
+        "id": 7310,
+        "name": "Atiçamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7310.png",
+        "icon_local": "assets/spells/7310_aticamento.png"
+      },
+      {
+        "id": 7317,
+        "name": "Chicote",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7317.png",
+        "icon_local": "assets/spells/7317_chicote.png"
+      },
+      {
+        "id": 7308,
+        "name": "Chicote Flamejante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7308.png",
+        "icon_local": "assets/spells/7308_chicote_flamejante.png"
+      },
+      {
+        "id": 7307,
+        "name": "Corvo Incendiário",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7307.png",
+        "icon_local": "assets/spells/7307_corvo_incendiario.png"
+      },
+      {
+        "id": 7318,
+        "name": "Depenagem",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7318.png",
+        "icon_local": "assets/spells/7318_depenagem.png"
+      },
+      {
+        "id": 7342,
+        "name": "Devoção Animal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7342.png",
+        "icon_local": "assets/spells/7342_devocao_animal.png"
+      },
+      {
+        "id": 7329,
+        "name": "Dádiva Animal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7329.png",
+        "icon_local": "assets/spells/7329_dadiva_animal.png"
+      },
+      {
+        "id": 7327,
+        "name": "Elo Animal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7327.png",
+        "icon_local": "assets/spells/7327_elo_animal.png"
+      },
+      {
+        "id": 7314,
+        "name": "Empalamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7314.png",
+        "icon_local": "assets/spells/7314_empalamento.png"
+      },
+      {
+        "id": 7334,
+        "name": "Espírito da Fênix",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7334.png",
+        "icon_local": "assets/spells/7334_espirito_da_fenix.png"
+      },
+      {
+        "id": 7341,
+        "name": "Estrela do Leste",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7341.png",
+        "icon_local": "assets/spells/7341_estrela_do_leste.png"
+      },
+      {
+        "id": 7339,
+        "name": "Estrela do Sul",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7339.png",
+        "icon_local": "assets/spells/7339_estrela_do_sul.png"
+      },
+      {
+        "id": 7335,
+        "name": "Força de Tauro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7335.png",
+        "icon_local": "assets/spells/7335_forca_de_tauro.png"
+      },
+      {
+        "id": 7328,
+        "name": "Fúria do Milobo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7328.png",
+        "icon_local": "assets/spells/7328_furia_do_milobo.png"
+      },
+      {
+        "id": 7316,
+        "name": "Golpe do Smagador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7316.png",
+        "icon_local": "assets/spells/7316_golpe_do_smagador.png"
+      },
+      {
+        "id": 7313,
+        "name": "Gravidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7313.png",
+        "icon_local": "assets/spells/7313_gravidade.png"
+      },
+      {
+        "id": 7325,
+        "name": "Grito Enfraquecedor",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7325.png",
+        "icon_local": "assets/spells/7325_grito_enfraquecedor.png"
+      },
+      {
+        "id": 7331,
+        "name": "Guerreiro Invocador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7331.png",
+        "icon_local": "assets/spells/7331_guerreiro_invocador.png"
+      },
+      {
+        "id": 7332,
+        "name": "Invocador Solitário",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7332.png",
+        "icon_local": "assets/spells/7332_invocador_solitario.png"
+      },
+      {
+        "id": 7344,
+        "name": "Partilha Animal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7344.png",
+        "icon_local": "assets/spells/7344_partilha_animal.png"
+      },
+      {
+        "id": 7323,
+        "name": "Picada Motivante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7323.png",
+        "icon_local": "assets/spells/7323_picada_motivante.png"
+      },
+      {
+        "id": 7333,
+        "name": "Potência Dragontina",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7333.png",
+        "icon_local": "assets/spells/7333_potencia_dragontina.png"
+      },
+      {
+        "id": 7315,
+        "name": "Rondada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7315.png",
+        "icon_local": "assets/spells/7315_rondada.png"
+      },
+      {
+        "id": 7340,
+        "name": "Sacrifício Animal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7340.png",
+        "icon_local": "assets/spells/7340_sacrificio_animal.png"
+      },
+      {
+        "id": 7337,
+        "name": "Simbiose",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7337.png",
+        "icon_local": "assets/spells/7337_simbiose.png"
+      },
+      {
+        "id": 7336,
+        "name": "Sinergia Animal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7336.png",
+        "icon_local": "assets/spells/7336_sinergia_animal.png"
+      },
+      {
+        "id": 7311,
+        "name": "Sopro do Dragão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7311.png",
+        "icon_local": "assets/spells/7311_sopro_do_dragao.png"
+      },
+      {
+        "id": 7320,
+        "name": "Sopro Repulsivo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7320.png",
+        "icon_local": "assets/spells/7320_sopro_repulsivo.png"
+      },
+      {
+        "id": 7312,
+        "name": "Tempestade de Areia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7312.png",
+        "icon_local": "assets/spells/7312_tempestade_de_areia.png"
+      },
+      {
+        "id": 7309,
+        "name": "Tornado de Chamas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7309.png",
+        "icon_local": "assets/spells/7309_tornado_de_chamas.png"
+      },
+      {
+        "id": 7321,
+        "name": "Tornado de Penas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7321.png",
+        "icon_local": "assets/spells/7321_tornado_de_penas.png"
+      },
+      {
+        "id": 7338,
+        "name": "Transcendência Dragontina",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7338.png",
+        "icon_local": "assets/spells/7338_transcendencia_dragontina.png"
+      },
+      {
+        "id": 7319,
+        "name": "Transferência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7319.png",
+        "icon_local": "assets/spells/7319_transferencia.png"
+      },
+      {
+        "id": 7326,
+        "name": "Transmissor",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7326.png",
+        "icon_local": "assets/spells/7326_transmissor.png"
+      },
+      {
+        "id": 7324,
+        "name": "Velocidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7324.png",
+        "icon_local": "assets/spells/7324_velocidade.png"
+      },
+      {
+        "id": 7330,
+        "name": "Visão do Corvoc",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7330.png",
+        "icon_local": "assets/spells/7330_visao_do_corvoc.png"
+      },
+      {
+        "id": 7322,
+        "name": "Último Suspiro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7322.png",
+        "icon_local": "assets/spells/7322_ultimo_suspiro.png"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "slug": "enutrof",
+    "name": "Enutrof",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/3-enutrof",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 848,
+        "name": "Aceleração",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/848.png",
+        "icon_local": "assets/spells/848_aceleracao.png"
+      },
+      {
+        "id": 7093,
+        "name": "Arte Improfética",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7093.png",
+        "icon_local": "assets/spells/7093_arte_improfetica.png"
+      },
+      {
+        "id": 8240,
+        "name": "Avareza",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8240.png",
+        "icon_local": "assets/spells/8240_avareza.png"
+      },
+      {
+        "id": 7330,
+        "name": "Binóculo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7330.png",
+        "icon_local": "assets/spells/7330_binoculo.png"
+      },
+      {
+        "id": 2021,
+        "name": "Brasas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2021.png",
+        "icon_local": "assets/spells/2021_brasas.png"
+      },
+      {
+        "id": 2039,
+        "name": "Bênção de Enutrof",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2039.png",
+        "icon_local": "assets/spells/2039_bencao_de_enutrof.png"
+      },
+      {
+        "id": 8242,
+        "name": "Corrupção",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8242.png",
+        "icon_local": "assets/spells/8242_corrupcao.png"
+      },
+      {
+        "id": 2014,
+        "name": "Cortes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2014.png",
+        "icon_local": "assets/spells/2014_cortes.png"
+      },
+      {
+        "id": 5076,
+        "name": "Cotação na Bolsa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5076.png",
+        "icon_local": "assets/spells/5076_cotacao_na_bolsa.png"
+      },
+      {
+        "id": 5071,
+        "name": "Cupidez",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5071.png",
+        "icon_local": "assets/spells/5071_cupidez.png"
+      },
+      {
+        "id": 696,
+        "name": "Desastre",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/696.png",
+        "icon_local": "assets/spells/696_desastre.png"
+      },
+      {
+        "id": 7184,
+        "name": "Escavador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7184.png",
+        "icon_local": "assets/spells/7184_escavador.png"
+      },
+      {
+        "id": 7596,
+        "name": "Estepe",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7596.png",
+        "icon_local": "assets/spells/7596_estepe.png"
+      },
+      {
+        "id": 2037,
+        "name": "Explosão de Grisu",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2037.png",
+        "icon_local": "assets/spells/2037_explosao_de_grisu.png"
+      },
+      {
+        "id": 2064,
+        "name": "Flor da Idade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2064.png",
+        "icon_local": "assets/spells/2064_flor_da_idade.png"
+      },
+      {
+        "id": 2018,
+        "name": "Fusão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2018.png",
+        "icon_local": "assets/spells/2018_fusao.png"
+      },
+      {
+        "id": 2028,
+        "name": "Geologia Avançada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2028.png",
+        "icon_local": "assets/spells/2028_geologia_avancada.png"
+      },
+      {
+        "id": 727,
+        "name": "Herança",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/727.png",
+        "icon_local": "assets/spells/727_heranca.png"
+      },
+      {
+        "id": 6326,
+        "name": "Juros dos Credores",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6326.png",
+        "icon_local": "assets/spells/6326_juros_dos_credores.png"
+      },
+      {
+        "id": 5126,
+        "name": "Mercantilização",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5126.png",
+        "icon_local": "assets/spells/5126_mercantilizacao.png"
+      },
+      {
+        "id": 2019,
+        "name": "Meteoro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2019.png",
+        "icon_local": "assets/spells/2019_meteoro.png"
+      },
+      {
+        "id": 1420,
+        "name": "Otimização Focal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1420.png",
+        "icon_local": "assets/spells/1420_otimizacao_focal.png"
+      },
+      {
+        "id": 2015,
+        "name": "Patifaria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2015.png",
+        "icon_local": "assets/spells/2015_patifaria.png"
+      },
+      {
+        "id": 5075,
+        "name": "Perforzertanque",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5075.png",
+        "icon_local": "assets/spells/5075_perforzertanque.png"
+      },
+      {
+        "id": 5059,
+        "name": "Posicionamentos Bolseiros",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5059.png",
+        "icon_local": "assets/spells/5059_posicionamentos_bolseiros.png"
+      },
+      {
+        "id": 2009,
+        "name": "Proteção Mineral",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2009.png",
+        "icon_local": "assets/spells/2009_protecao_mineral.png"
+      },
+      {
+        "id": 2032,
+        "name": "Purgação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2032.png",
+        "icon_local": "assets/spells/2032_purgacao.png"
+      },
+      {
+        "id": 2010,
+        "name": "Pá Assassina",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2010.png",
+        "icon_local": "assets/spells/2010_pa_assassina.png"
+      },
+      {
+        "id": 693,
+        "name": "Pá do Julgamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/693.png",
+        "icon_local": "assets/spells/693_pa_do_julgamento.png"
+      },
+      {
+        "id": 2012,
+        "name": "Pá Sombria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2012.png",
+        "icon_local": "assets/spells/2012_pa_sombria.png"
+      },
+      {
+        "id": 2013,
+        "name": "Pá Sísmica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2013.png",
+        "icon_local": "assets/spells/2013_pa_sismica.png"
+      },
+      {
+        "id": 2011,
+        "name": "Pá Virada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2011.png",
+        "icon_local": "assets/spells/2011_pa_virada.png"
+      },
+      {
+        "id": 2017,
+        "name": "Refinamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2017.png",
+        "icon_local": "assets/spells/2017_refinamento.png"
+      },
+      {
+        "id": 2026,
+        "name": "Riqueza Sísmica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2026.png",
+        "icon_local": "assets/spells/2026_riqueza_sismica.png"
+      },
+      {
+        "id": 845,
+        "name": "Seguro Compreensivo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/845.png",
+        "icon_local": "assets/spells/845_seguro_compreensivo.png"
+      },
+      {
+        "id": 2016,
+        "name": "Taxa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2016.png",
+        "icon_local": "assets/spells/2016_taxa.png"
+      },
+      {
+        "id": 2022,
+        "name": "Torrente de Lava",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2022.png",
+        "icon_local": "assets/spells/2022_torrente_de_lava.png"
+      },
+      {
+        "id": 4300,
+        "name": "Troca Assíncrona",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4300.png",
+        "icon_local": "assets/spells/4300_troca_assincrona.png"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "slug": "sram",
+    "name": "Sram",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/4-sram",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 2422,
+        "name": "Abrir as Veias",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2422.png",
+        "icon_local": "assets/spells/2422_abrir_as_veias.png"
+      },
+      {
+        "id": 2440,
+        "name": "Agressão Brutal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2440.png",
+        "icon_local": "assets/spells/2440_agressao_brutal.png"
+      },
+      {
+        "id": 2436,
+        "name": "Apunhalador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2436.png",
+        "icon_local": "assets/spells/2436_apunhalador.png"
+      },
+      {
+        "id": 2433,
+        "name": "Armadilha das Sombras",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2433.png",
+        "icon_local": "assets/spells/2433_armadilha_das_sombras.png"
+      },
+      {
+        "id": 579,
+        "name": "Assassinato",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/579.png",
+        "icon_local": "assets/spells/579_assassinato.png"
+      },
+      {
+        "id": 2439,
+        "name": "Assassino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2439.png",
+        "icon_local": "assets/spells/2439_assassino.png"
+      },
+      {
+        "id": 2421,
+        "name": "Ataque Pérfido",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2421.png",
+        "icon_local": "assets/spells/2421_ataque_perfido.png"
+      },
+      {
+        "id": 2419,
+        "name": "Burla",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2419.png",
+        "icon_local": "assets/spells/2419_burla.png"
+      },
+      {
+        "id": 2424,
+        "name": "Castigo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2424.png",
+        "icon_local": "assets/spells/2424_castigo.png"
+      },
+      {
+        "id": 2418,
+        "name": "Cleptosram",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2418.png",
+        "icon_local": "assets/spells/2418_cleptosram.png"
+      },
+      {
+        "id": 2435,
+        "name": "Dublê",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2435.png",
+        "icon_local": "assets/spells/2435_duble.png"
+      },
+      {
+        "id": 2423,
+        "name": "Eliminação Sangrenta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2423.png",
+        "icon_local": "assets/spells/2423_eliminacao_sangrenta.png"
+      },
+      {
+        "id": 5122,
+        "name": "Emboscada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5122.png",
+        "icon_local": "assets/spells/5122_emboscada.png"
+      },
+      {
+        "id": 2426,
+        "name": "Execução",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2426.png",
+        "icon_local": "assets/spells/2426_execucao.png"
+      },
+      {
+        "id": 5124,
+        "name": "Fraude",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5124.png",
+        "icon_local": "assets/spells/5124_fraude.png"
+      },
+      {
+        "id": 2434,
+        "name": "Galopada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2434.png",
+        "icon_local": "assets/spells/2434_galopada.png"
+      },
+      {
+        "id": 2428,
+        "name": "Golpe Dissimulado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2428.png",
+        "icon_local": "assets/spells/2428_golpe_dissimulado.png"
+      },
+      {
+        "id": 4594,
+        "name": "Golpe Enérgico",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4594.png",
+        "icon_local": "assets/spells/4594_golpe_energico.png"
+      },
+      {
+        "id": 2432,
+        "name": "Invisibilidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2432.png",
+        "icon_local": "assets/spells/2432_invisibilidade.png"
+      },
+      {
+        "id": 5123,
+        "name": "Lâmina Ensanguentada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5123.png",
+        "icon_local": "assets/spells/5123_lamina_ensanguentada.png"
+      },
+      {
+        "id": 2427,
+        "name": "Medo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2427.png",
+        "icon_local": "assets/spells/2427_medo.png"
+      },
+      {
+        "id": 4609,
+        "name": "Mestre das Armadilhas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4609.png",
+        "icon_local": "assets/spells/4609_mestre_das_armadilhas.png"
+      },
+      {
+        "id": 2441,
+        "name": "Mestre das Sombras",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2441.png",
+        "icon_local": "assets/spells/2441_mestre_das_sombras.png"
+      },
+      {
+        "id": 2417,
+        "name": "Patifaria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2417.png",
+        "icon_local": "assets/spells/2417_patifaria.png"
+      },
+      {
+        "id": 4595,
+        "name": "Perfídia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4595.png",
+        "icon_local": "assets/spells/4595_perfidia.png"
+      },
+      {
+        "id": 2438,
+        "name": "Plano Distorcido",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2438.png",
+        "icon_local": "assets/spells/2438_plano_distorcido.png"
+      },
+      {
+        "id": 2425,
+        "name": "Sangria Mortal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2425.png",
+        "icon_local": "assets/spells/2425_sangria_mortal.png"
+      },
+      {
+        "id": 2437,
+        "name": "Sram até a Espinha",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2437.png",
+        "icon_local": "assets/spells/2437_sram_ate_a_espinha.png"
+      },
+      {
+        "id": 2420,
+        "name": "Srambuste",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2420.png",
+        "icon_local": "assets/spells/2420_srambuste.png"
+      },
+      {
+        "id": 2431,
+        "name": "Trauma",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2431.png",
+        "icon_local": "assets/spells/2431_trauma.png"
+      },
+      {
+        "id": 5126,
+        "name": "Treta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5126.png",
+        "icon_local": "assets/spells/5126_treta.png"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "slug": "xelor",
+    "name": "Xelor",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/5-xelor",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 783,
+        "name": "Ampulheta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/783.png",
+        "icon_local": "assets/spells/783_ampulheta.png"
+      },
+      {
+        "id": 7184,
+        "name": "Anti-horário",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7184.png",
+        "icon_local": "assets/spells/7184_anti_horario.png"
+      },
+      {
+        "id": 7196,
+        "name": "Assimilação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7196.png",
+        "icon_local": "assets/spells/7196_assimilacao.png"
+      },
+      {
+        "id": 7186,
+        "name": "Conhecimento do Passado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7186.png",
+        "icon_local": "assets/spells/7186_conhecimento_do_passado.png"
+      },
+      {
+        "id": 776,
+        "name": "Contra o relógio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/776.png",
+        "icon_local": "assets/spells/776_contra_o_relogio.png"
+      },
+      {
+        "id": 775,
+        "name": "Desaceleração",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/775.png",
+        "icon_local": "assets/spells/775_desaceleracao.png"
+      },
+      {
+        "id": 7189,
+        "name": "Desaceleração do Tempo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7189.png",
+        "icon_local": "assets/spells/7189_desaceleracao_do_tempo.png"
+      },
+      {
+        "id": 1417,
+        "name": "Dessincronização",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1417.png",
+        "icon_local": "assets/spells/1417_dessincronizacao.png"
+      },
+      {
+        "id": 2839,
+        "name": "Devoção",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2839.png",
+        "icon_local": "assets/spells/2839_devocao.png"
+      },
+      {
+        "id": 7188,
+        "name": "Dimensão Sombria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7188.png",
+        "icon_local": "assets/spells/7188_dimensao_sombria.png"
+      },
+      {
+        "id": 7185,
+        "name": "Déjà Vu",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7185.png",
+        "icon_local": "assets/spells/7185_deja_vu.png"
+      },
+      {
+        "id": 767,
+        "name": "Hora de Ponta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/767.png",
+        "icon_local": "assets/spells/767_hora_de_ponta.png"
+      },
+      {
+        "id": 7193,
+        "name": "Mago de Combate",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7193.png",
+        "icon_local": "assets/spells/7193_mago_de_combate.png"
+      },
+      {
+        "id": 749,
+        "name": "Martel’hora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/749.png",
+        "icon_local": "assets/spells/749_martelhora.png"
+      },
+      {
+        "id": 7191,
+        "name": "Mecanismos Especializados",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7191.png",
+        "icon_local": "assets/spells/7191_mecanismos_especializados.png"
+      },
+      {
+        "id": 756,
+        "name": "Memória",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/756.png",
+        "icon_local": "assets/spells/756_memoria.png"
+      },
+      {
+        "id": 758,
+        "name": "Mestre do Quadrante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/758.png",
+        "icon_local": "assets/spells/758_mestre_do_quadrante.png"
+      },
+      {
+        "id": 7195,
+        "name": "Murchidão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7195.png",
+        "icon_local": "assets/spells/7195_murchidao.png"
+      },
+      {
+        "id": 1418,
+        "name": "Paradoxo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1418.png",
+        "icon_local": "assets/spells/1418_paradoxo.png"
+      },
+      {
+        "id": 785,
+        "name": "Passar do Tempo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/785.png",
+        "icon_local": "assets/spells/785_passar_do_tempo.png"
+      },
+      {
+        "id": 7192,
+        "name": "Permutação Momentânea",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7192.png",
+        "icon_local": "assets/spells/7192_permutacao_momentanea.png"
+      },
+      {
+        "id": 750,
+        "name": "Perturbação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/750.png",
+        "icon_local": "assets/spells/750_perturbacao.png"
+      },
+      {
+        "id": 753,
+        "name": "Poeira",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/753.png",
+        "icon_local": "assets/spells/753_poeira.png"
+      },
+      {
+        "id": 754,
+        "name": "Ponteiro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/754.png",
+        "icon_local": "assets/spells/754_ponteiro.png"
+      },
+      {
+        "id": 757,
+        "name": "Premonição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/757.png",
+        "icon_local": "assets/spells/757_premonicao.png"
+      },
+      {
+        "id": 5351,
+        "name": "Presságio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5351.png",
+        "icon_local": "assets/spells/5351_pressagio.png"
+      },
+      {
+        "id": 7187,
+        "name": "Presságios Violentos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7187.png",
+        "icon_local": "assets/spells/7187_pressagios_violentos.png"
+      },
+      {
+        "id": 5352,
+        "name": "Prontidão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5352.png",
+        "icon_local": "assets/spells/5352_prontidao.png"
+      },
+      {
+        "id": 5344,
+        "name": "Regulador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5344.png",
+        "icon_local": "assets/spells/5344_regulador.png"
+      },
+      {
+        "id": 761,
+        "name": "Relojoaria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/761.png",
+        "icon_local": "assets/spells/761_relojoaria.png"
+      },
+      {
+        "id": 752,
+        "name": "Relâmpago Obscuro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/752.png",
+        "icon_local": "assets/spells/752_relampago_obscuro.png"
+      },
+      {
+        "id": 763,
+        "name": "Relógio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/763.png",
+        "icon_local": "assets/spells/763_relogio.png"
+      },
+      {
+        "id": 7190,
+        "name": "Remanência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7190.png",
+        "icon_local": "assets/spells/7190_remanencia.png"
+      },
+      {
+        "id": 771,
+        "name": "Retorno Espontâneo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/771.png",
+        "icon_local": "assets/spells/771_retorno_espontaneo.png"
+      },
+      {
+        "id": 766,
+        "name": "Roda Dentada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/766.png",
+        "icon_local": "assets/spells/766_roda_dentada.png"
+      },
+      {
+        "id": 772,
+        "name": "Simetria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/772.png",
+        "icon_local": "assets/spells/772_simetria.png"
+      },
+      {
+        "id": 777,
+        "name": "Sinistro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/777.png",
+        "icon_local": "assets/spells/777_sinistro.png"
+      },
+      {
+        "id": 7156,
+        "name": "Suspensão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7156.png",
+        "icon_local": "assets/spells/7156_suspensao.png"
+      },
+      {
+        "id": 764,
+        "name": "Taque, Tique",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/764.png",
+        "icon_local": "assets/spells/764_taque_tique.png"
+      },
+      {
+        "id": 765,
+        "name": "Tempus Fugit",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/765.png",
+        "icon_local": "assets/spells/765_tempus_fugit.png"
+      },
+      {
+        "id": 5353,
+        "name": "Tique, Taque",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5353.png",
+        "icon_local": "assets/spells/5353_tique_taque.png"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "slug": "ecaflip",
+    "name": "Ecaflip",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/6-ecaflip",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 5466,
+        "name": "A sorte sorri para os audaciosos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5466.png",
+        "icon_local": "assets/spells/5466_a_sorte_sorri_para_os_audaciosos.png"
+      },
+      {
+        "id": 2047,
+        "name": "All In",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2047.png",
+        "icon_local": "assets/spells/2047_all_in.png"
+      },
+      {
+        "id": 2049,
+        "name": "Batalha Numérica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2049.png",
+        "icon_local": "assets/spells/2049_batalha_numerica.png"
+      },
+      {
+        "id": 2041,
+        "name": "Cara ou Coroa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2041.png",
+        "icon_local": "assets/spells/2041_cara_ou_coroa.png"
+      },
+      {
+        "id": 5246,
+        "name": "Com Ventura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5246.png",
+        "icon_local": "assets/spells/5246_com_ventura.png"
+      },
+      {
+        "id": 5251,
+        "name": "Coroa, Eu Ganho",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5251.png",
+        "icon_local": "assets/spells/5251_coroa_eu_ganho.png"
+      },
+      {
+        "id": 2045,
+        "name": "Craps",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2045.png",
+        "icon_local": "assets/spells/2045_craps.png"
+      },
+      {
+        "id": 2050,
+        "name": "Dado Seis",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2050.png",
+        "icon_local": "assets/spells/2050_dado_seis.png"
+      },
+      {
+        "id": 2042,
+        "name": "Dados Adulterados",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2042.png",
+        "icon_local": "assets/spells/2042_dados_adulterados.png"
+      },
+      {
+        "id": 7935,
+        "name": "Dados Generosos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7935.png",
+        "icon_local": "assets/spells/7935_dados_generosos.png"
+      },
+      {
+        "id": 5250,
+        "name": "Destino de Ecaflip",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5250.png",
+        "icon_local": "assets/spells/5250_destino_de_ecaflip.png"
+      },
+      {
+        "id": 2068,
+        "name": "Desventura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2068.png",
+        "icon_local": "assets/spells/2068_desventura.png"
+      },
+      {
+        "id": 859,
+        "name": "Dobro ou Nada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/859.png",
+        "icon_local": "assets/spells/859_dobro_ou_nada.png"
+      },
+      {
+        "id": 850,
+        "name": "Feitiço do Destino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/850.png",
+        "icon_local": "assets/spells/850_feitico_do_destino.png"
+      },
+      {
+        "id": 2059,
+        "name": "Felino Supremo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2059.png",
+        "icon_local": "assets/spells/2059_felino_supremo.png"
+      },
+      {
+        "id": 2061,
+        "name": "Felintuição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2061.png",
+        "icon_local": "assets/spells/2061_felintuicao.png"
+      },
+      {
+        "id": 2078,
+        "name": "Ficha de Vida",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2078.png",
+        "icon_local": "assets/spells/2078_ficha_de_vida.png"
+      },
+      {
+        "id": 5249,
+        "name": "Impacto Felino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5249.png",
+        "icon_local": "assets/spells/5249_impacto_felino.png"
+      },
+      {
+        "id": 2080,
+        "name": "Infortúnio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2080.png",
+        "icon_local": "assets/spells/2080_infortunio.png"
+      },
+      {
+        "id": 2066,
+        "name": "Lacerações",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2066.png",
+        "icon_local": "assets/spells/2066_laceracoes.png"
+      },
+      {
+        "id": 2065,
+        "name": "Língua Áspera",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2065.png",
+        "icon_local": "assets/spells/2065_lingua_aspera.png"
+      },
+      {
+        "id": 8000,
+        "name": "O Universo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8000.png",
+        "icon_local": "assets/spells/8000_o_universo.png"
+      },
+      {
+        "id": 861,
+        "name": "Paus",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/861.png",
+        "icon_local": "assets/spells/861_paus.png"
+      },
+      {
+        "id": 2067,
+        "name": "Pulgarzinho",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2067.png",
+        "icon_local": "assets/spells/2067_pulgarzinho.png"
+      },
+      {
+        "id": 7931,
+        "name": "Pulsivo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7931.png",
+        "icon_local": "assets/spells/7931_pulsivo.png"
+      },
+      {
+        "id": 2073,
+        "name": "Pupulga",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2073.png",
+        "icon_local": "assets/spells/2073_pupulga.png"
+      },
+      {
+        "id": 5101,
+        "name": "Pôquer",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5101.png",
+        "icon_local": "assets/spells/5101_poquer.png"
+      },
+      {
+        "id": 2048,
+        "name": "Roleta de Dados",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2048.png",
+        "icon_local": "assets/spells/2048_roleta_de_dados.png"
+      },
+      {
+        "id": 2046,
+        "name": "Rugido Felino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2046.png",
+        "icon_local": "assets/spells/2046_rugido_felino.png"
+      },
+      {
+        "id": 866,
+        "name": "Sete Sagrado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/866.png",
+        "icon_local": "assets/spells/866_sete_sagrado.png"
+      },
+      {
+        "id": 4959,
+        "name": "Tarô Divinatório",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4959.png",
+        "icon_local": "assets/spells/4959_taro_divinatorio.png"
+      },
+      {
+        "id": 7928,
+        "name": "Tarô Felino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7928.png",
+        "icon_local": "assets/spells/7928_taro_felino.png"
+      },
+      {
+        "id": 5456,
+        "name": "Tarô Sortudo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5456.png",
+        "icon_local": "assets/spells/5456_taro_sortudo.png"
+      },
+      {
+        "id": 2072,
+        "name": "Tira a Pata",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2072.png",
+        "icon_local": "assets/spells/2072_tira_a_pata.png"
+      },
+      {
+        "id": 2075,
+        "name": "Topkaj",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2075.png",
+        "icon_local": "assets/spells/2075_topkaj.png"
+      },
+      {
+        "id": 852,
+        "name": "Trapaça",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/852.png",
+        "icon_local": "assets/spells/852_trapaca.png"
+      },
+      {
+        "id": 5461,
+        "name": "Trunfos Periódicos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5461.png",
+        "icon_local": "assets/spells/5461_trunfos_periodicos.png"
+      },
+      {
+        "id": 2044,
+        "name": "Três Cartas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2044.png",
+        "icon_local": "assets/spells/2044_tres_cartas.png"
+      },
+      {
+        "id": 2043,
+        "name": "Tudo ou Nada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2043.png",
+        "icon_local": "assets/spells/2043_tudo_ou_nada.png"
+      },
+      {
+        "id": 5463,
+        "name": "Ventura Curadora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5463.png",
+        "icon_local": "assets/spells/5463_ventura_curadora.png"
+      },
+      {
+        "id": 2062,
+        "name": "Ventura das Cartas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2062.png",
+        "icon_local": "assets/spells/2062_ventura_das_cartas.png"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "slug": "eniripsa",
+    "name": "Eniripsa",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/7-eniripsa",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 525,
+        "name": "Ambivalência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/525.png",
+        "icon_local": "assets/spells/525_ambivalencia.png"
+      },
+      {
+        "id": 630,
+        "name": "Anatomia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/630.png",
+        "icon_local": "assets/spells/630_anatomia.png"
+      },
+      {
+        "id": 2040,
+        "name": "Aprendiz Alquimista",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2040.png",
+        "icon_local": "assets/spells/2040_aprendiz_alquimista.png"
+      },
+      {
+        "id": 1534,
+        "name": "Chama Purificadora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1534.png",
+        "icon_local": "assets/spells/1534_chama_purificadora.png"
+      },
+      {
+        "id": 623,
+        "name": "Coli-mador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/623.png",
+        "icon_local": "assets/spells/623_coli_mador.png"
+      },
+      {
+        "id": 636,
+        "name": "Corro-são",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/636.png",
+        "icon_local": "assets/spells/636_corro_sao.png"
+      },
+      {
+        "id": 1539,
+        "name": "Cura Alternativa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1539.png",
+        "icon_local": "assets/spells/1539_cura_alternativa.png"
+      },
+      {
+        "id": 1415,
+        "name": "Cura Única",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1415.png",
+        "icon_local": "assets/spells/1415_cura_unica.png"
+      },
+      {
+        "id": 627,
+        "name": "Defasagem",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/627.png",
+        "icon_local": "assets/spells/627_defasagem.png"
+      },
+      {
+        "id": 959,
+        "name": "Elixir de vento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/959.png",
+        "icon_local": "assets/spells/959_elixir_de_vento.png"
+      },
+      {
+        "id": 7987,
+        "name": "Esplendor",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7987.png",
+        "icon_local": "assets/spells/7987_esplendor.png"
+      },
+      {
+        "id": 645,
+        "name": "Explo-são",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/645.png",
+        "icon_local": "assets/spells/645_explo_sao.png"
+      },
+      {
+        "id": 638,
+        "name": "Fogo Guardião",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/638.png",
+        "icon_local": "assets/spells/638_fogo_guardiao.png"
+      },
+      {
+        "id": 7985,
+        "name": "Fonte Salvadora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7985.png",
+        "icon_local": "assets/spells/7985_fonte_salvadora.png"
+      },
+      {
+        "id": 1542,
+        "name": "Frasco Infectado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1542.png",
+        "icon_local": "assets/spells/1542_frasco_infectado.png"
+      },
+      {
+        "id": 1532,
+        "name": "Infusão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1532.png",
+        "icon_local": "assets/spells/1532_infusao.png"
+      },
+      {
+        "id": 5451,
+        "name": "Intervalo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5451.png",
+        "icon_local": "assets/spells/5451_intervalo.png"
+      },
+      {
+        "id": 782,
+        "name": "Juventude",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/782.png",
+        "icon_local": "assets/spells/782_juventude.png"
+      },
+      {
+        "id": 781,
+        "name": "Laço de Amizade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/781.png",
+        "icon_local": "assets/spells/781_laco_de_amizade.png"
+      },
+      {
+        "id": 5101,
+        "name": "Marca Anbareul",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5101.png",
+        "icon_local": "assets/spells/5101_marca_anbareul.png"
+      },
+      {
+        "id": 1537,
+        "name": "Marcador em Série",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1537.png",
+        "icon_local": "assets/spells/1537_marcador_em_serie.png"
+      },
+      {
+        "id": 567,
+        "name": "Marcação Precisa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/567.png",
+        "icon_local": "assets/spells/567_marcacao_precisa.png"
+      },
+      {
+        "id": 628,
+        "name": "Médicos sem Barreira",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/628.png",
+        "icon_local": "assets/spells/628_medicos_sem_barreira.png"
+      },
+      {
+        "id": 1420,
+        "name": "Natureza Morta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1420.png",
+        "icon_local": "assets/spells/1420_natureza_morta.png"
+      },
+      {
+        "id": 779,
+        "name": "Palavra Curativa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/779.png",
+        "icon_local": "assets/spells/779_palavra_curativa.png"
+      },
+      {
+        "id": 5055,
+        "name": "Paradoxo Antinatural",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5055.png",
+        "icon_local": "assets/spells/5055_paradoxo_antinatural.png"
+      },
+      {
+        "id": 646,
+        "name": "Paroxismo Vital",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/646.png",
+        "icon_local": "assets/spells/646_paroxismo_vital.png"
+      },
+      {
+        "id": 7330,
+        "name": "Presença",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7330.png",
+        "icon_local": "assets/spells/7330_presenca.png"
+      },
+      {
+        "id": 1538,
+        "name": "Proibição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1538.png",
+        "icon_local": "assets/spells/1538_proibicao.png"
+      },
+      {
+        "id": 1540,
+        "name": "Psicose",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1540.png",
+        "icon_local": "assets/spells/1540_psicose.png"
+      },
+      {
+        "id": 5454,
+        "name": "Punção",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5454.png",
+        "icon_local": "assets/spells/5454_puncao.png"
+      },
+      {
+        "id": 625,
+        "name": "Reconstituição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/625.png",
+        "icon_local": "assets/spells/625_reconstituicao.png"
+      },
+      {
+        "id": 624,
+        "name": "Renissurreição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/624.png",
+        "icon_local": "assets/spells/624_renissurreicao.png"
+      },
+      {
+        "id": 780,
+        "name": "Revitalização",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/780.png",
+        "icon_local": "assets/spells/780_revitalizacao.png"
+      },
+      {
+        "id": 877,
+        "name": "Segredo de Fabricação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/877.png",
+        "icon_local": "assets/spells/877_segredo_de_fabricacao.png"
+      },
+      {
+        "id": 7344,
+        "name": "Supertoelho II",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7344.png",
+        "icon_local": "assets/spells/7344_supertoelho_ii.png"
+      },
+      {
+        "id": 5453,
+        "name": "Todos por Mim",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5453.png",
+        "icon_local": "assets/spells/5453_todos_por_mim.png"
+      },
+      {
+        "id": 1541,
+        "name": "Torpor",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1541.png",
+        "icon_local": "assets/spells/1541_torpor.png"
+      },
+      {
+        "id": 5245,
+        "name": "Transgressão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5245.png",
+        "icon_local": "assets/spells/5245_transgressao.png"
+      },
+      {
+        "id": 5463,
+        "name": "Vampiripsa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5463.png",
+        "icon_local": "assets/spells/5463_vampiripsa.png"
+      },
+      {
+        "id": 649,
+        "name": "Vivificação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/649.png",
+        "icon_local": "assets/spells/649_vivificacao.png"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "slug": "iop",
+    "name": "Iop",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/8-iop",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 7186,
+        "name": "Aglomeração",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7186.png",
+        "icon_local": "assets/spells/7186_aglomeracao.png"
+      },
+      {
+        "id": 1398,
+        "name": "Amplificação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1398.png",
+        "icon_local": "assets/spells/1398_amplificacao.png"
+      },
+      {
+        "id": 523,
+        "name": "Autoridade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/523.png",
+        "icon_local": "assets/spells/523_autoridade.png"
+      },
+      {
+        "id": 5352,
+        "name": "Bate e Corre",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5352.png",
+        "icon_local": "assets/spells/5352_bate_e_corre.png"
+      },
+      {
+        "id": 5100,
+        "name": "Bravura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5100.png",
+        "icon_local": "assets/spells/5100_bravura.png"
+      },
+      {
+        "id": 507,
+        "name": "Carga",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/507.png",
+        "icon_local": "assets/spells/507_carga.png"
+      },
+      {
+        "id": 521,
+        "name": "Compulsão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/521.png",
+        "icon_local": "assets/spells/521_compulsao.png"
+      },
+      {
+        "id": 5102,
+        "name": "Conquista",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5102.png",
+        "icon_local": "assets/spells/5102_conquista.png"
+      },
+      {
+        "id": 5132,
+        "name": "Demonstração",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5132.png",
+        "icon_local": "assets/spells/5132_demonstracao.png"
+      },
+      {
+        "id": 6997,
+        "name": "Destino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6997.png",
+        "icon_local": "assets/spells/6997_destino.png"
+      },
+      {
+        "id": 508,
+        "name": "Devastação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/508.png",
+        "icon_local": "assets/spells/508_devastacao.png"
+      },
+      {
+        "id": 7105,
+        "name": "Dissipação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7105.png",
+        "icon_local": "assets/spells/7105_dissipacao.png"
+      },
+      {
+        "id": 522,
+        "name": "Duelista",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/522.png",
+        "icon_local": "assets/spells/522_duelista.png"
+      },
+      {
+        "id": 4794,
+        "name": "Duelo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4794.png",
+        "icon_local": "assets/spells/4794_duelo.png"
+      },
+      {
+        "id": 518,
+        "name": "Espada Celestial",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/518.png",
+        "icon_local": "assets/spells/518_espada_celestial.png"
+      },
+      {
+        "id": 4789,
+        "name": "Espada de Iop",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4789.png",
+        "icon_local": "assets/spells/4789_espada_de_iop.png"
+      },
+      {
+        "id": 5104,
+        "name": "Falha Sísmica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5104.png",
+        "icon_local": "assets/spells/5104_falha_sismica.png"
+      },
+      {
+        "id": 1397,
+        "name": "Foco",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1397.png",
+        "icon_local": "assets/spells/1397_foco.png"
+      },
+      {
+        "id": 5454,
+        "name": "Fortificação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5454.png",
+        "icon_local": "assets/spells/5454_fortificacao.png"
+      },
+      {
+        "id": 514,
+        "name": "Fulgor",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/514.png",
+        "icon_local": "assets/spells/514_fulgor.png"
+      },
+      {
+        "id": 5130,
+        "name": "Hora da Glória",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5130.png",
+        "icon_local": "assets/spells/5130_hora_da_gloria.png"
+      },
+      {
+        "id": 7096,
+        "name": "Impetuoso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7096.png",
+        "icon_local": "assets/spells/7096_impetuoso.png"
+      },
+      {
+        "id": 519,
+        "name": "Ira de Iop",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/519.png",
+        "icon_local": "assets/spells/519_ira_de_iop.png"
+      },
+      {
+        "id": 509,
+        "name": "Jabs",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/509.png",
+        "icon_local": "assets/spells/509_jabs.png"
+      },
+      {
+        "id": 5103,
+        "name": "Minissalto",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5103.png",
+        "icon_local": "assets/spells/5103_minissalto.png"
+      },
+      {
+        "id": 7111,
+        "name": "O Iop de Wazemmes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7111.png",
+        "icon_local": "assets/spells/7111_o_iop_de_wazemmes.png"
+      },
+      {
+        "id": 500,
+        "name": "Pancada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/500.png",
+        "icon_local": "assets/spells/500_pancada.png"
+      },
+      {
+        "id": 5131,
+        "name": "Porta-estandarte",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5131.png",
+        "icon_local": "assets/spells/5131_porta_estandarte.png"
+      },
+      {
+        "id": 7107,
+        "name": "Posto Avançado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7107.png",
+        "icon_local": "assets/spells/7107_posto_avancado.png"
+      },
+      {
+        "id": 520,
+        "name": "Postura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/520.png",
+        "icon_local": "assets/spells/520_postura.png"
+      },
+      {
+        "id": 5101,
+        "name": "Precipitação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5101.png",
+        "icon_local": "assets/spells/5101_precipitacao.png"
+      },
+      {
+        "id": 505,
+        "name": "Rachador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/505.png",
+        "icon_local": "assets/spells/505_rachador.png"
+      },
+      {
+        "id": 501,
+        "name": "Rajada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/501.png",
+        "icon_local": "assets/spells/501_rajada.png"
+      },
+      {
+        "id": 1399,
+        "name": "Rei da Colina",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1399.png",
+        "icon_local": "assets/spells/1399_rei_da_colina.png"
+      },
+      {
+        "id": 495,
+        "name": "Roknocerrok",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/495.png",
+        "icon_local": "assets/spells/495_roknocerrok.png"
+      },
+      {
+        "id": 492,
+        "name": "Sacudida",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/492.png",
+        "icon_local": "assets/spells/492_sacudida.png"
+      },
+      {
+        "id": 515,
+        "name": "Sentença",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/515.png",
+        "icon_local": "assets/spells/515_sentenca.png"
+      },
+      {
+        "id": 516,
+        "name": "Supersoco de Iop",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/516.png",
+        "icon_local": "assets/spells/516_supersoco_de_iop.png"
+      },
+      {
+        "id": 525,
+        "name": "Virilidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/525.png",
+        "icon_local": "assets/spells/525_virilidade.png"
+      },
+      {
+        "id": 4791,
+        "name": "Virtude",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4791.png",
+        "icon_local": "assets/spells/4791_virtude.png"
+      },
+      {
+        "id": 513,
+        "name": "Zurzidela",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/513.png",
+        "icon_local": "assets/spells/513_zurzidela.png"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "slug": "cra",
+    "name": "Cra",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/9-cra",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 4801,
+        "name": "Arqueiro Astuto",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4801.png",
+        "icon_local": "assets/spells/4801_arqueiro_astuto.png"
+      },
+      {
+        "id": 3362,
+        "name": "Arte das Balizas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3362.png",
+        "icon_local": "assets/spells/3362_arte_das_balizas.png"
+      },
+      {
+        "id": 5073,
+        "name": "Atirador Solitário",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5073.png",
+        "icon_local": "assets/spells/5073_atirador_solitario.png"
+      },
+      {
+        "id": 610,
+        "name": "Balizagem Aproximada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/610.png",
+        "icon_local": "assets/spells/610_balizagem_aproximada.png"
+      },
+      {
+        "id": 615,
+        "name": "Balizas Discretas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/615.png",
+        "icon_local": "assets/spells/615_balizas_discretas.png"
+      },
+      {
+        "id": 597,
+        "name": "Chuva de Flechas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/597.png",
+        "icon_local": "assets/spells/597_chuva_de_flechas.png"
+      },
+      {
+        "id": 615,
+        "name": "Desbalizagem Massiva",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/615.png",
+        "icon_local": "assets/spells/615_desbalizagem_massiva.png"
+      },
+      {
+        "id": 7330,
+        "name": "Distância Focal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7330.png",
+        "icon_local": "assets/spells/7330_distancia_focal.png"
+      },
+      {
+        "id": 620,
+        "name": "Estudo Balístico",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/620.png",
+        "icon_local": "assets/spells/620_estudo_balistico.png"
+      },
+      {
+        "id": 4806,
+        "name": "Explorador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4806.png",
+        "icon_local": "assets/spells/4806_explorador.png"
+      },
+      {
+        "id": 1420,
+        "name": "Explorador Especializado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1420.png",
+        "icon_local": "assets/spells/1420_explorador_especializado.png"
+      },
+      {
+        "id": 588,
+        "name": "Explorador Intocável",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/588.png",
+        "icon_local": "assets/spells/588_explorador_intocavel.png"
+      },
+      {
+        "id": 600,
+        "name": "Flecha Ardente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/600.png",
+        "icon_local": "assets/spells/600_flecha_ardente.png"
+      },
+      {
+        "id": 607,
+        "name": "Flecha Crivante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/607.png",
+        "icon_local": "assets/spells/607_flecha_crivante.png"
+      },
+      {
+        "id": 604,
+        "name": "Flecha de Imolação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/604.png",
+        "icon_local": "assets/spells/604_flecha_de_imolacao.png"
+      },
+      {
+        "id": 612,
+        "name": "Flecha de Recuo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/612.png",
+        "icon_local": "assets/spells/612_flecha_de_recuo.png"
+      },
+      {
+        "id": 598,
+        "name": "Flecha Destrutiva",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/598.png",
+        "icon_local": "assets/spells/598_flecha_destrutiva.png"
+      },
+      {
+        "id": 890,
+        "name": "Flecha Estática",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/890.png",
+        "icon_local": "assets/spells/890_flecha_estatica.png"
+      },
+      {
+        "id": 606,
+        "name": "Flecha Explosiva",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/606.png",
+        "icon_local": "assets/spells/606_flecha_explosiva.png"
+      },
+      {
+        "id": 4821,
+        "name": "Flecha Flamejante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4821.png",
+        "icon_local": "assets/spells/4821_flecha_flamejante.png"
+      },
+      {
+        "id": 601,
+        "name": "Flecha Fulminante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/601.png",
+        "icon_local": "assets/spells/601_flecha_fulminante.png"
+      },
+      {
+        "id": 593,
+        "name": "Flecha Fustigante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/593.png",
+        "icon_local": "assets/spells/593_flecha_fustigante.png"
+      },
+      {
+        "id": 594,
+        "name": "Flecha Guiada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/594.png",
+        "icon_local": "assets/spells/594_flecha_guiada.png"
+      },
+      {
+        "id": 608,
+        "name": "Flecha Inconveniente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/608.png",
+        "icon_local": "assets/spells/608_flecha_inconveniente.png"
+      },
+      {
+        "id": 599,
+        "name": "Flecha Perfurante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/599.png",
+        "icon_local": "assets/spells/599_flecha_perfurante.png"
+      },
+      {
+        "id": 899,
+        "name": "Flecha Tempestuosa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/899.png",
+        "icon_local": "assets/spells/899_flecha_tempestuosa.png"
+      },
+      {
+        "id": 4808,
+        "name": "Golpe Incisivo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4808.png",
+        "icon_local": "assets/spells/4808_golpe_incisivo.png"
+      },
+      {
+        "id": 6930,
+        "name": "Instinto do Caçador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6930.png",
+        "icon_local": "assets/spells/6930_instinto_do_cacador.png"
+      },
+      {
+        "id": 852,
+        "name": "Mente Afiada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/852.png",
+        "icon_local": "assets/spells/852_mente_afiada.png"
+      },
+      {
+        "id": 5077,
+        "name": "O Caminho do Arco",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5077.png",
+        "icon_local": "assets/spells/5077_o_caminho_do_arco.png"
+      },
+      {
+        "id": 7753,
+        "name": "Olho de Toupeira",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7753.png",
+        "icon_local": "assets/spells/7753_olho_de_toupeira.png"
+      },
+      {
+        "id": 2076,
+        "name": "Paradoxo do Cra",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2076.png",
+        "icon_local": "assets/spells/2076_paradoxo_do_cra.png"
+      },
+      {
+        "id": 5072,
+        "name": "Parcialidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5072.png",
+        "icon_local": "assets/spells/5072_parcialidade.png"
+      },
+      {
+        "id": 619,
+        "name": "Perfuração Cra",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/619.png",
+        "icon_local": "assets/spells/619_perfuracao_cra.png"
+      },
+      {
+        "id": 6997,
+        "name": "Ponta Protetora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6997.png",
+        "icon_local": "assets/spells/6997_ponta_protetora.png"
+      },
+      {
+        "id": 5122,
+        "name": "Precisão Voraz",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5122.png",
+        "icon_local": "assets/spells/5122_precisao_voraz.png"
+      },
+      {
+        "id": 654,
+        "name": "Rajada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/654.png",
+        "icon_local": "assets/spells/654_rajada.png"
+      },
+      {
+        "id": 4805,
+        "name": "Retirada Balizada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4805.png",
+        "icon_local": "assets/spells/4805_retirada_balizada.png"
+      },
+      {
+        "id": 617,
+        "name": "Rolamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/617.png",
+        "icon_local": "assets/spells/617_rolamento.png"
+      },
+      {
+        "id": 586,
+        "name": "Tiro Divergente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/586.png",
+        "icon_local": "assets/spells/586_tiro_divergente.png"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "slug": "sadida",
+    "name": "Sadida",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/10-sadida",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 929,
+        "name": "Adubo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/929.png",
+        "icon_local": "assets/spells/929_adubo.png"
+      },
+      {
+        "id": 928,
+        "name": "Arrepio Súbito",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/928.png",
+        "icon_local": "assets/spells/928_arrepio_subito.png"
+      },
+      {
+        "id": 938,
+        "name": "Borrasca",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/938.png",
+        "icon_local": "assets/spells/938_borrasca.png"
+      },
+      {
+        "id": 2324,
+        "name": "Bênção Voodoll",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2324.png",
+        "icon_local": "assets/spells/2324_bencao_voodoll.png"
+      },
+      {
+        "id": 4300,
+        "name": "Ciclo Silvestre",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4300.png",
+        "icon_local": "assets/spells/4300_ciclo_silvestre.png"
+      },
+      {
+        "id": 7053,
+        "name": "Comunicação Vegetal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7053.png",
+        "icon_local": "assets/spells/7053_comunicacao_vegetal.png"
+      },
+      {
+        "id": 1420,
+        "name": "Conhecimento Sadida",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1420.png",
+        "icon_local": "assets/spells/1420_conhecimento_sadida.png"
+      },
+      {
+        "id": 7193,
+        "name": "Corrente da Natureza",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7193.png",
+        "icon_local": "assets/spells/7193_corrente_da_natureza.png"
+      },
+      {
+        "id": 917,
+        "name": "Crescimento Acelerado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/917.png",
+        "icon_local": "assets/spells/917_crescimento_acelerado.png"
+      },
+      {
+        "id": 2210,
+        "name": "Despertar Silvestre",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2210.png",
+        "icon_local": "assets/spells/2210_despertar_silvestre.png"
+      },
+      {
+        "id": 916,
+        "name": "Devoção Bonecal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/916.png",
+        "icon_local": "assets/spells/916_devocao_bonecal.png"
+      },
+      {
+        "id": 5055,
+        "name": "Dom Silvestre",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5055.png",
+        "icon_local": "assets/spells/5055_dom_silvestre.png"
+      },
+      {
+        "id": 922,
+        "name": "Drenagem",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/922.png",
+        "icon_local": "assets/spells/922_drenagem.png"
+      },
+      {
+        "id": 2118,
+        "name": "Empurrão Silvestre",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2118.png",
+        "icon_local": "assets/spells/2118_empurrao_silvestre.png"
+      },
+      {
+        "id": 927,
+        "name": "Ervas Daninhas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/927.png",
+        "icon_local": "assets/spells/927_ervas_daninhas.png"
+      },
+      {
+        "id": 933,
+        "name": "Exploneca",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/933.png",
+        "icon_local": "assets/spells/933_exploneca.png"
+      },
+      {
+        "id": 932,
+        "name": "Fedor do Bosque",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/932.png",
+        "icon_local": "assets/spells/932_fedor_do_bosque.png"
+      },
+      {
+        "id": 931,
+        "name": "Ferrugem",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/931.png",
+        "icon_local": "assets/spells/931_ferrugem.png"
+      },
+      {
+        "id": 7054,
+        "name": "Fertilizante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7054.png",
+        "icon_local": "assets/spells/7054_fertilizante.png"
+      },
+      {
+        "id": 8139,
+        "name": "Força da Natureza",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8139.png",
+        "icon_local": "assets/spells/8139_forca_da_natureza.png"
+      },
+      {
+        "id": 913,
+        "name": "Guarda Verde",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/913.png",
+        "icon_local": "assets/spells/913_guarda_verde.png"
+      },
+      {
+        "id": 934,
+        "name": "Komhir",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/934.png",
+        "icon_local": "assets/spells/934_komhir.png"
+      },
+      {
+        "id": 930,
+        "name": "Lamoneca",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/930.png",
+        "icon_local": "assets/spells/930_lamoneca.png"
+      },
+      {
+        "id": 918,
+        "name": "Lágrima do Sadida",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/918.png",
+        "icon_local": "assets/spells/918_lagrima_do_sadida.png"
+      },
+      {
+        "id": 5058,
+        "name": "Murmúrios Selvagens",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5058.png",
+        "icon_local": "assets/spells/5058_murmurios_selvagens.png"
+      },
+      {
+        "id": 4959,
+        "name": "Oração Sadida",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4959.png",
+        "icon_local": "assets/spells/4959_oracao_sadida.png"
+      },
+      {
+        "id": 920,
+        "name": "Sacrifício Bonecal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/920.png",
+        "icon_local": "assets/spells/920_sacrificio_bonecal.png"
+      },
+      {
+        "id": 912,
+        "name": "Sadida Solitário",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/912.png",
+        "icon_local": "assets/spells/912_sadida_solitario.png"
+      },
+      {
+        "id": 925,
+        "name": "Sarça",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/925.png",
+        "icon_local": "assets/spells/925_sarca.png"
+      },
+      {
+        "id": 937,
+        "name": "Sarças Múltiplas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/937.png",
+        "icon_local": "assets/spells/937_sarcas_multiplas.png"
+      },
+      {
+        "id": 588,
+        "name": "Semente do Mal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/588.png",
+        "icon_local": "assets/spells/588_semente_do_mal.png"
+      },
+      {
+        "id": 6997,
+        "name": "Terreno de Entendimento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6997.png",
+        "icon_local": "assets/spells/6997_terreno_de_entendimento.png"
+      },
+      {
+        "id": 5104,
+        "name": "Terreno Fértil",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5104.png",
+        "icon_local": "assets/spells/5104_terreno_fertil.png"
+      },
+      {
+        "id": 7195,
+        "name": "Terreno Infectado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7195.png",
+        "icon_local": "assets/spells/7195_terreno_infectado.png"
+      },
+      {
+        "id": 4308,
+        "name": "Toxinas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4308.png",
+        "icon_local": "assets/spells/4308_toxinas.png"
+      },
+      {
+        "id": 935,
+        "name": "Tremor de Terra",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/935.png",
+        "icon_local": "assets/spells/935_tremor_de_terra.png"
+      },
+      {
+        "id": 921,
+        "name": "Vaporizar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/921.png",
+        "icon_local": "assets/spells/921_vaporizar.png"
+      },
+      {
+        "id": 5234,
+        "name": "Venenoso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5234.png",
+        "icon_local": "assets/spells/5234_venenoso.png"
+      },
+      {
+        "id": 919,
+        "name": "Vento Envenenado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/919.png",
+        "icon_local": "assets/spells/919_vento_envenenado.png"
+      },
+      {
+        "id": 5463,
+        "name": "Vínculo Bonecal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5463.png",
+        "icon_local": "assets/spells/5463_vinculo_bonecal.png"
+      },
+      {
+        "id": 915,
+        "name": "Árvore",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/915.png",
+        "icon_local": "assets/spells/915_arvore.png"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "slug": "sacrier",
+    "name": "Sacrier",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/11-sacrier",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 845,
+        "name": "Agarrado à Vida",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/845.png",
+        "icon_local": "assets/spells/845_agarrado_a_vida.png"
+      },
+      {
+        "id": 847,
+        "name": "Agressão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/847.png",
+        "icon_local": "assets/spells/847_agressao.png"
+      },
+      {
+        "id": 7216,
+        "name": "Armadura Ardente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7216.png",
+        "icon_local": "assets/spells/7216_armadura_ardente.png"
+      },
+      {
+        "id": 2117,
+        "name": "Armadura Sanguínea",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2117.png",
+        "icon_local": "assets/spells/2117_armadura_sanguinea.png"
+      },
+      {
+        "id": 844,
+        "name": "Atração",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/844.png",
+        "icon_local": "assets/spells/844_atracao.png"
+      },
+      {
+        "id": 2099,
+        "name": "Aversão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2099.png",
+        "icon_local": "assets/spells/2099_aversao.png"
+      },
+      {
+        "id": 5054,
+        "name": "Carrasco",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5054.png",
+        "icon_local": "assets/spells/5054_carrasco.png"
+      },
+      {
+        "id": 7213,
+        "name": "Circulação Sanguínea",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7213.png",
+        "icon_local": "assets/spells/7213_circulacao_sanguinea.png"
+      },
+      {
+        "id": 2116,
+        "name": "Colunatas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2116.png",
+        "icon_local": "assets/spells/2116_colunatas.png"
+      },
+      {
+        "id": 7218,
+        "name": "Coração de Sacrier",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7218.png",
+        "icon_local": "assets/spells/7218_coracao_de_sacrier.png"
+      },
+      {
+        "id": 5035,
+        "name": "Demência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5035.png",
+        "icon_local": "assets/spells/5035_demencia.png"
+      },
+      {
+        "id": 7219,
+        "name": "Enjoo de Movimento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7219.png",
+        "icon_local": "assets/spells/7219_enjoo_de_movimento.png"
+      },
+      {
+        "id": 7211,
+        "name": "Entalhe",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7211.png",
+        "icon_local": "assets/spells/7211_entalhe.png"
+      },
+      {
+        "id": 5195,
+        "name": "Estilhaçador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5195.png",
+        "icon_local": "assets/spells/5195_estilhacador.png"
+      },
+      {
+        "id": 892,
+        "name": "Estilhaçar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/892.png",
+        "icon_local": "assets/spells/892_estilhacar.png"
+      },
+      {
+        "id": 2101,
+        "name": "Fulgurância",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2101.png",
+        "icon_local": "assets/spells/2101_fulgurancia.png"
+      },
+      {
+        "id": 887,
+        "name": "Fúria Sanguinária",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/887.png",
+        "icon_local": "assets/spells/887_furia_sanguinaria.png"
+      },
+      {
+        "id": 2104,
+        "name": "Gaiola de Sangue",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2104.png",
+        "icon_local": "assets/spells/2104_gaiola_de_sangue.png"
+      },
+      {
+        "id": 7224,
+        "name": "Imolação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7224.png",
+        "icon_local": "assets/spells/7224_imolacao.png"
+      },
+      {
+        "id": 7214,
+        "name": "Jogo Perigoso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7214.png",
+        "icon_local": "assets/spells/7214_jogo_perigoso.png"
+      },
+      {
+        "id": 5193,
+        "name": "Libação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5193.png",
+        "icon_local": "assets/spells/5193_libacao.png"
+      },
+      {
+        "id": 5192,
+        "name": "Mobilidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5192.png",
+        "icon_local": "assets/spells/5192_mobilidade.png"
+      },
+      {
+        "id": 877,
+        "name": "Pacto de Sangue",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/877.png",
+        "icon_local": "assets/spells/877_pacto_de_sangue.png"
+      },
+      {
+        "id": 7207,
+        "name": "Pacto de Wakfu",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7207.png",
+        "icon_local": "assets/spells/7207_pacto_de_wakfu.png"
+      },
+      {
+        "id": 880,
+        "name": "Pilar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/880.png",
+        "icon_local": "assets/spells/880_pilar.png"
+      },
+      {
+        "id": 5050,
+        "name": "Placidez",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5050.png",
+        "icon_local": "assets/spells/5050_placidez.png"
+      },
+      {
+        "id": 883,
+        "name": "Projeção",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/883.png",
+        "icon_local": "assets/spells/883_projecao.png"
+      },
+      {
+        "id": 5039,
+        "name": "Punho Tatuado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5039.png",
+        "icon_local": "assets/spells/5039_punho_tatuado.png"
+      },
+      {
+        "id": 900,
+        "name": "Punição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/900.png",
+        "icon_local": "assets/spells/900_punicao.png"
+      },
+      {
+        "id": 889,
+        "name": "Pé Rochoso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/889.png",
+        "icon_local": "assets/spells/889_pe_rochoso.png"
+      },
+      {
+        "id": 878,
+        "name": "Sacrifício",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/878.png",
+        "icon_local": "assets/spells/878_sacrificio.png"
+      },
+      {
+        "id": 898,
+        "name": "Sangue Fervente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/898.png",
+        "icon_local": "assets/spells/898_sangue_fervente.png"
+      },
+      {
+        "id": 895,
+        "name": "Sangue por Sangue",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/895.png",
+        "icon_local": "assets/spells/895_sangue_por_sangue.png"
+      },
+      {
+        "id": 5051,
+        "name": "Sangue Tatuado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5051.png",
+        "icon_local": "assets/spells/5051_sangue_tatuado.png"
+      },
+      {
+        "id": 5034,
+        "name": "Tempestade Espiritual",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5034.png",
+        "icon_local": "assets/spells/5034_tempestade_espiritual.png"
+      },
+      {
+        "id": 5194,
+        "name": "Transcendência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5194.png",
+        "icon_local": "assets/spells/5194_transcendencia.png"
+      },
+      {
+        "id": 7212,
+        "name": "Transfusão Sanguínea",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7212.png",
+        "icon_local": "assets/spells/7212_transfusao_sanguinea.png"
+      },
+      {
+        "id": 888,
+        "name": "Transposição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/888.png",
+        "icon_local": "assets/spells/888_transposicao.png"
+      },
+      {
+        "id": 5101,
+        "name": "Trono de Sangue",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5101.png",
+        "icon_local": "assets/spells/5101_trono_de_sangue.png"
+      },
+      {
+        "id": 7208,
+        "name": "Venturas de Wakfu",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7208.png",
+        "icon_local": "assets/spells/7208_venturas_de_wakfu.png"
+      },
+      {
+        "id": 7215,
+        "name": "Visão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7215.png",
+        "icon_local": "assets/spells/7215_visao.png"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "slug": "pandawa",
+    "name": "Pandawa",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/12-pandawa",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 5148,
+        "name": "Bamburrafa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5148.png",
+        "icon_local": "assets/spells/5148_bamburrafa.png"
+      },
+      {
+        "id": 2214,
+        "name": "Barril Agressivo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2214.png",
+        "icon_local": "assets/spells/2214_barril_agressivo.png"
+      },
+      {
+        "id": 2213,
+        "name": "Barril sem Fundo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2213.png",
+        "icon_local": "assets/spells/2213_barril_sem_fundo.png"
+      },
+      {
+        "id": 2201,
+        "name": "Barriltzkrieg",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2201.png",
+        "icon_local": "assets/spells/2201_barriltzkrieg.png"
+      },
+      {
+        "id": 2193,
+        "name": "Bêbambu",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2193.png",
+        "icon_local": "assets/spells/2193_bebambu.png"
+      },
+      {
+        "id": 5149,
+        "name": "Cianose",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5149.png",
+        "icon_local": "assets/spells/5149_cianose.png"
+      },
+      {
+        "id": 7987,
+        "name": "Coquetel",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7987.png",
+        "icon_local": "assets/spells/7987_coquetel.png"
+      },
+      {
+        "id": 2207,
+        "name": "Fonte de Leite",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2207.png",
+        "icon_local": "assets/spells/2207_fonte_de_leite.png"
+      },
+      {
+        "id": 2200,
+        "name": "Frasco Explosivo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2200.png",
+        "icon_local": "assets/spells/2200_frasco_explosivo.png"
+      },
+      {
+        "id": 943,
+        "name": "Golpe de Bambu",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/943.png",
+        "icon_local": "assets/spells/943_golpe_de_bambu.png"
+      },
+      {
+        "id": 2197,
+        "name": "Golpe de Barril",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2197.png",
+        "icon_local": "assets/spells/2197_golpe_de_barril.png"
+      },
+      {
+        "id": 2196,
+        "name": "Golpe Leitoso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2196.png",
+        "icon_local": "assets/spells/2196_golpe_leitoso.png"
+      },
+      {
+        "id": 978,
+        "name": "Happy Hour",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/978.png",
+        "icon_local": "assets/spells/978_happy_hour.png"
+      },
+      {
+        "id": 2211,
+        "name": "Instinto Leitoso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2211.png",
+        "icon_local": "assets/spells/2211_instinto_leitoso.png"
+      },
+      {
+        "id": 2212,
+        "name": "Mestre da Embriaguez",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2212.png",
+        "icon_local": "assets/spells/2212_mestre_da_embriaguez.png"
+      },
+      {
+        "id": 2203,
+        "name": "Nuvem Leitosa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2203.png",
+        "icon_local": "assets/spells/2203_nuvem_leitosa.png"
+      },
+      {
+        "id": 2205,
+        "name": "Onda de Leite",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2205.png",
+        "icon_local": "assets/spells/2205_onda_de_leite.png"
+      },
+      {
+        "id": 5151,
+        "name": "Pandemia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5151.png",
+        "icon_local": "assets/spells/5151_pandemia.png"
+      },
+      {
+        "id": 2256,
+        "name": "Puro Deleite",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2256.png",
+        "icon_local": "assets/spells/2256_puro_deleite.png"
+      },
+      {
+        "id": 5150,
+        "name": "Refresco",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5150.png",
+        "icon_local": "assets/spells/5150_refresco.png"
+      },
+      {
+        "id": 2199,
+        "name": "Rodada Geral",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2199.png",
+        "icon_local": "assets/spells/2199_rodada_geral.png"
+      },
+      {
+        "id": 664,
+        "name": "Sede",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/664.png",
+        "icon_local": "assets/spells/664_sede.png"
+      },
+      {
+        "id": 949,
+        "name": "Sobriedade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/949.png",
+        "icon_local": "assets/spells/949_sobriedade.png"
+      },
+      {
+        "id": 2194,
+        "name": "Sopro Flamejante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2194.png",
+        "icon_local": "assets/spells/2194_sopro_flamejante.png"
+      },
+      {
+        "id": 944,
+        "name": "Sopro Leitoso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/944.png",
+        "icon_local": "assets/spells/944_sopro_leitoso.png"
+      },
+      {
+        "id": 2204,
+        "name": "Tekileite",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2204.png",
+        "icon_local": "assets/spells/2204_tekileite.png"
+      },
+      {
+        "id": 2209,
+        "name": "Teleportonel",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2209.png",
+        "icon_local": "assets/spells/2209_teleportonel.png"
+      },
+      {
+        "id": 2190,
+        "name": "Triplo Karmalte",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2190.png",
+        "icon_local": "assets/spells/2190_triplo_karmalte.png"
+      },
+      {
+        "id": 2198,
+        "name": "Ácido Lático",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2198.png",
+        "icon_local": "assets/spells/2198_acido_latico.png"
+      },
+      {
+        "id": 2215,
+        "name": "Ébrio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2215.png",
+        "icon_local": "assets/spells/2215_ebrio.png"
+      },
+      {
+        "id": 2208,
+        "name": "Éter",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2208.png",
+        "icon_local": "assets/spells/2208_eter.png"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "slug": "ladino",
+    "name": "Ladino",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/13-ladino",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 6471,
+        "name": "Adaga Bumerangue",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6471.png",
+        "icon_local": "assets/spells/6471_adaga_bumerangue.png"
+      },
+      {
+        "id": 4300,
+        "name": "Barril",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4300.png",
+        "icon_local": "assets/spells/4300_barril.png"
+      },
+      {
+        "id": 6476,
+        "name": "Bomba Asfixiante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6476.png",
+        "icon_local": "assets/spells/6476_bomba_asfixiante.png"
+      },
+      {
+        "id": 6464,
+        "name": "Bomba Ofuscante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6464.png",
+        "icon_local": "assets/spells/6464_bomba_ofuscante.png"
+      },
+      {
+        "id": 6470,
+        "name": "Bomba Paralisante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6470.png",
+        "icon_local": "assets/spells/6470_bomba_paralisante.png"
+      },
+      {
+        "id": 7090,
+        "name": "Bombas Elementares",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7090.png",
+        "icon_local": "assets/spells/7090_bombas_elementares.png"
+      },
+      {
+        "id": 7063,
+        "name": "Bombas-Relógio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7063.png",
+        "icon_local": "assets/spells/7063_bombas_relogio.png"
+      },
+      {
+        "id": 4311,
+        "name": "Bomber Fan",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4311.png",
+        "icon_local": "assets/spells/4311_bomber_fan.png"
+      },
+      {
+        "id": 6480,
+        "name": "Bugigangas Evoluídas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6480.png",
+        "icon_local": "assets/spells/6480_bugigangas_evoluidas.png"
+      },
+      {
+        "id": 7064,
+        "name": "Caça-minas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7064.png",
+        "icon_local": "assets/spells/7064_caca_minas.png"
+      },
+      {
+        "id": 2331,
+        "name": "Costelas Grelhadas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2331.png",
+        "icon_local": "assets/spells/2331_costelas_grelhadas.png"
+      },
+      {
+        "id": 1824,
+        "name": "Dinamite",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1824.png",
+        "icon_local": "assets/spells/1824_dinamite.png"
+      },
+      {
+        "id": 1820,
+        "name": "Enfumaçado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1820.png",
+        "icon_local": "assets/spells/1820_enfumacado.png"
+      },
+      {
+        "id": 6482,
+        "name": "Especialista em Explosivos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6482.png",
+        "icon_local": "assets/spells/6482_especialista_em_explosivos.png"
+      },
+      {
+        "id": 6465,
+        "name": "Execução",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6465.png",
+        "icon_local": "assets/spells/6465_execucao.png"
+      },
+      {
+        "id": 7065,
+        "name": "Explobomba",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7065.png",
+        "icon_local": "assets/spells/7065_explobomba.png"
+      },
+      {
+        "id": 1800,
+        "name": "Fogo Farpado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1800.png",
+        "icon_local": "assets/spells/1800_fogo_farpado.png"
+      },
+      {
+        "id": 2334,
+        "name": "Fugitivo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2334.png",
+        "icon_local": "assets/spells/2334_fugitivo.png"
+      },
+      {
+        "id": 1823,
+        "name": "Fuzilaria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1823.png",
+        "icon_local": "assets/spells/1823_fuzilaria.png"
+      },
+      {
+        "id": 4824,
+        "name": "Gancho",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4824.png",
+        "icon_local": "assets/spells/4824_gancho.png"
+      },
+      {
+        "id": 1811,
+        "name": "Golpe Rápido",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1811.png",
+        "icon_local": "assets/spells/1811_golpe_rapido.png"
+      },
+      {
+        "id": 6933,
+        "name": "K-Boom",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6933.png",
+        "icon_local": "assets/spells/6933_k_boom.png"
+      },
+      {
+        "id": 5357,
+        "name": "Ladinoboom",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5357.png",
+        "icon_local": "assets/spells/5357_ladinoboom.png"
+      },
+      {
+        "id": 6475,
+        "name": "Ladinobot",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6475.png",
+        "icon_local": "assets/spells/6475_ladinobot.png"
+      },
+      {
+        "id": 1814,
+        "name": "Lâmina Longa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1814.png",
+        "icon_local": "assets/spells/1814_lamina_longa.png"
+      },
+      {
+        "id": 5050,
+        "name": "Mestre Ladino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5050.png",
+        "icon_local": "assets/spells/5050_mestre_ladino.png"
+      },
+      {
+        "id": 1807,
+        "name": "Metralha",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1807.png",
+        "icon_local": "assets/spells/1807_metralha.png"
+      },
+      {
+        "id": 5123,
+        "name": "Mira Telescópica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5123.png",
+        "icon_local": "assets/spells/5123_mira_telescopica.png"
+      },
+      {
+        "id": 2337,
+        "name": "Mosquete",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2337.png",
+        "icon_local": "assets/spells/2337_mosquete.png"
+      },
+      {
+        "id": 1810,
+        "name": "Muro de Pólvora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1810.png",
+        "icon_local": "assets/spells/1810_muro_de_polvora.png"
+      },
+      {
+        "id": 1804,
+        "name": "Pulsar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1804.png",
+        "icon_local": "assets/spells/1804_pulsar.png"
+      },
+      {
+        "id": 5192,
+        "name": "Rastilho de Pólvora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5192.png",
+        "icon_local": "assets/spells/5192_rastilho_de_polvora.png"
+      },
+      {
+        "id": 1817,
+        "name": "Repelente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1817.png",
+        "icon_local": "assets/spells/1817_repelente.png"
+      },
+      {
+        "id": 7092,
+        "name": "Sorte Grande",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7092.png",
+        "icon_local": "assets/spells/7092_sorte_grande.png"
+      },
+      {
+        "id": 6466,
+        "name": "Tiro Cruzado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6466.png",
+        "icon_local": "assets/spells/6466_tiro_cruzado.png"
+      },
+      {
+        "id": 6467,
+        "name": "Tiro Penetrante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6467.png",
+        "icon_local": "assets/spells/6467_tiro_penetrante.png"
+      },
+      {
+        "id": 2332,
+        "name": "Tiro Surpresa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2332.png",
+        "icon_local": "assets/spells/2332_tiro_surpresa.png"
+      },
+      {
+        "id": 2335,
+        "name": "Tático",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2335.png",
+        "icon_local": "assets/spells/2335_tatico.png"
+      },
+      {
+        "id": 1816,
+        "name": "Túnica Reforçada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/1816.png",
+        "icon_local": "assets/spells/1816_tunica_reforcada.png"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "slug": "zobal",
+    "name": "Zobal",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/14-zobal",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 3364,
+        "name": "Abaixo as máscaras",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3364.png",
+        "icon_local": "assets/spells/3364_abaixo_as_mascaras.png"
+      },
+      {
+        "id": 7087,
+        "name": "Acrobacia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7087.png",
+        "icon_local": "assets/spells/7087_acrobacia.png"
+      },
+      {
+        "id": 7099,
+        "name": "Armadura Única",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7099.png",
+        "icon_local": "assets/spells/7099_armadura_unica.png"
+      },
+      {
+        "id": 3309,
+        "name": "Armadurecer",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3309.png",
+        "icon_local": "assets/spells/3309_armadurecer.png"
+      },
+      {
+        "id": 7111,
+        "name": "Arte da Fuga",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7111.png",
+        "icon_local": "assets/spells/7111_arte_da_fuga.png"
+      },
+      {
+        "id": 7096,
+        "name": "Arte da Vingança",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7096.png",
+        "icon_local": "assets/spells/7096_arte_da_vinganca.png"
+      },
+      {
+        "id": 7088,
+        "name": "Aura de Brutalidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7088.png",
+        "icon_local": "assets/spells/7088_aura_de_brutalidade.png"
+      },
+      {
+        "id": 3356,
+        "name": "Bruto",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3356.png",
+        "icon_local": "assets/spells/3356_bruto.png"
+      },
+      {
+        "id": 3307,
+        "name": "Cabriola",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3307.png",
+        "icon_local": "assets/spells/3307_cabriola.png"
+      },
+      {
+        "id": 7105,
+        "name": "Cambalhota",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7105.png",
+        "icon_local": "assets/spells/7105_cambalhota.png"
+      },
+      {
+        "id": 3357,
+        "name": "Carnaval",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3357.png",
+        "icon_local": "assets/spells/3357_carnaval.png"
+      },
+      {
+        "id": 3316,
+        "name": "Cavalgada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3316.png",
+        "icon_local": "assets/spells/3316_cavalgada.png"
+      },
+      {
+        "id": 7066,
+        "name": "Chuticote",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7066.png",
+        "icon_local": "assets/spells/7066_chuticote.png"
+      },
+      {
+        "id": 7103,
+        "name": "Colisões de Suporte",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7103.png",
+        "icon_local": "assets/spells/7103_colisoes_de_suporte.png"
+      },
+      {
+        "id": 7106,
+        "name": "Colisões Regenerativas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7106.png",
+        "icon_local": "assets/spells/7106_colisoes_regenerativas.png"
+      },
+      {
+        "id": 7086,
+        "name": "Dança Macabra",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7086.png",
+        "icon_local": "assets/spells/7086_danca_macabra.png"
+      },
+      {
+        "id": 7085,
+        "name": "Dança Motivadora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7085.png",
+        "icon_local": "assets/spells/7085_danca_motivadora.png"
+      },
+      {
+        "id": 3304,
+        "name": "Despistagem",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3304.png",
+        "icon_local": "assets/spells/3304_despistagem.png"
+      },
+      {
+        "id": 5347,
+        "name": "Em Contato",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5347.png",
+        "icon_local": "assets/spells/5347_em_contato.png"
+      },
+      {
+        "id": 7113,
+        "name": "Empurrões de Entrave",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7113.png",
+        "icon_local": "assets/spells/7113_empurroes_de_entrave.png"
+      },
+      {
+        "id": 7095,
+        "name": "Empurrões Violentos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7095.png",
+        "icon_local": "assets/spells/7095_empurroes_violentos.png"
+      },
+      {
+        "id": 7104,
+        "name": "Erosão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7104.png",
+        "icon_local": "assets/spells/7104_erosao.png"
+      },
+      {
+        "id": 7107,
+        "name": "Espelhos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7107.png",
+        "icon_local": "assets/spells/7107_espelhos.png"
+      },
+      {
+        "id": 7084,
+        "name": "Espírito Mascarado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7084.png",
+        "icon_local": "assets/spells/7084_espirito_mascarado.png"
+      },
+      {
+        "id": 3303,
+        "name": "Fratura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3303.png",
+        "icon_local": "assets/spells/3303_fratura.png"
+      },
+      {
+        "id": 7076,
+        "name": "Fuga",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7076.png",
+        "icon_local": "assets/spells/7076_fuga.png"
+      },
+      {
+        "id": 7093,
+        "name": "Jogo de Cintura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7093.png",
+        "icon_local": "assets/spells/7093_jogo_de_cintura.png"
+      },
+      {
+        "id": 3317,
+        "name": "Luxação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3317.png",
+        "icon_local": "assets/spells/3317_luxacao.png"
+      },
+      {
+        "id": 7097,
+        "name": "Máscara de Vida",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7097.png",
+        "icon_local": "assets/spells/7097_mascara_de_vida.png"
+      },
+      {
+        "id": 3305,
+        "name": "Neurose",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3305.png",
+        "icon_local": "assets/spells/3305_neurose.png"
+      },
+      {
+        "id": 3312,
+        "name": "Obstinação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3312.png",
+        "icon_local": "assets/spells/3312_obstinacao.png"
+      },
+      {
+        "id": 5359,
+        "name": "Olhar Mascarado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5359.png",
+        "icon_local": "assets/spells/5359_olhar_mascarado.png"
+      },
+      {
+        "id": 3313,
+        "name": "Perseguição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3313.png",
+        "icon_local": "assets/spells/3313_perseguicao.png"
+      },
+      {
+        "id": 5348,
+        "name": "Protetor Recuado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5348.png",
+        "icon_local": "assets/spells/5348_protetor_recuado.png"
+      },
+      {
+        "id": 7075,
+        "name": "Sarabanda",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7075.png",
+        "icon_local": "assets/spells/7075_sarabanda.png"
+      },
+      {
+        "id": 7071,
+        "name": "Sinal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7071.png",
+        "icon_local": "assets/spells/7071_sinal.png"
+      },
+      {
+        "id": 3310,
+        "name": "Socorro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3310.png",
+        "icon_local": "assets/spells/3310_socorro.png"
+      },
+      {
+        "id": 7089,
+        "name": "Solidez",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7089.png",
+        "icon_local": "assets/spells/7089_solidez.png"
+      },
+      {
+        "id": 3315,
+        "name": "Virada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3315.png",
+        "icon_local": "assets/spells/3315_virada.png"
+      },
+      {
+        "id": 3363,
+        "name": "Âncora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3363.png",
+        "icon_local": "assets/spells/3363_ancora.png"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "slug": "kilorf",
+    "name": "Ouginak",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/15-kilorf",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 6288,
+        "name": "Apaziguamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6288.png",
+        "icon_local": "assets/spells/6288_apaziguamento.png"
+      },
+      {
+        "id": 6275,
+        "name": "Arte Canina",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6275.png",
+        "icon_local": "assets/spells/6275_arte_canina.png"
+      },
+      {
+        "id": 6270,
+        "name": "Briga Feia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6270.png",
+        "icon_local": "assets/spells/6270_briga_feia.png"
+      },
+      {
+        "id": 5103,
+        "name": "Busca",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5103.png",
+        "icon_local": "assets/spells/5103_busca.png"
+      },
+      {
+        "id": 6287,
+        "name": "Canino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6287.png",
+        "icon_local": "assets/spells/6287_canino.png"
+      },
+      {
+        "id": 7596,
+        "name": "Caninosso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7596.png",
+        "icon_local": "assets/spells/7596_caninosso.png"
+      },
+      {
+        "id": 7554,
+        "name": "Caçada Aberta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7554.png",
+        "icon_local": "assets/spells/7554_cacada_aberta.png"
+      },
+      {
+        "id": 6284,
+        "name": "Caçador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6284.png",
+        "icon_local": "assets/spells/6284_cacador.png"
+      },
+      {
+        "id": 6274,
+        "name": "Companheiro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6274.png",
+        "icon_local": "assets/spells/6274_companheiro.png"
+      },
+      {
+        "id": 6267,
+        "name": "Contusão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6267.png",
+        "icon_local": "assets/spells/6267_contusao.png"
+      },
+      {
+        "id": 6259,
+        "name": "Cutilada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6259.png",
+        "icon_local": "assets/spells/6259_cutilada.png"
+      },
+      {
+        "id": 6272,
+        "name": "Digestão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6272.png",
+        "icon_local": "assets/spells/6272_digestao.png"
+      },
+      {
+        "id": 7343,
+        "name": "Energia Canina",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7343.png",
+        "icon_local": "assets/spells/7343_energia_canina.png"
+      },
+      {
+        "id": 6276,
+        "name": "Exaustão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6276.png",
+        "icon_local": "assets/spells/6276_exaustao.png"
+      },
+      {
+        "id": 6279,
+        "name": "Faro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6279.png",
+        "icon_local": "assets/spells/6279_faro.png"
+      },
+      {
+        "id": 6257,
+        "name": "Flagelo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6257.png",
+        "icon_local": "assets/spells/6257_flagelo.png"
+      },
+      {
+        "id": 7185,
+        "name": "Força Sábia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7185.png",
+        "icon_local": "assets/spells/7185_forca_sabia.png"
+      },
+      {
+        "id": 7557,
+        "name": "Furor",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7557.png",
+        "icon_local": "assets/spells/7557_furor.png"
+      },
+      {
+        "id": 6262,
+        "name": "Hachura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6262.png",
+        "icon_local": "assets/spells/6262_hachura.png"
+      },
+      {
+        "id": 7552,
+        "name": "Impulsão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7552.png",
+        "icon_local": "assets/spells/7552_impulsao.png"
+      },
+      {
+        "id": 6268,
+        "name": "Maioral",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6268.png",
+        "icon_local": "assets/spells/6268_maioral.png"
+      },
+      {
+        "id": 7088,
+        "name": "Matilha",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7088.png",
+        "icon_local": "assets/spells/7088_matilha.png"
+      },
+      {
+        "id": 6273,
+        "name": "Mestre Cão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6273.png",
+        "icon_local": "assets/spells/6273_mestre_cao.png"
+      },
+      {
+        "id": 6265,
+        "name": "Molosso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6265.png",
+        "icon_local": "assets/spells/6265_molosso.png"
+      },
+      {
+        "id": 6260,
+        "name": "Motim",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6260.png",
+        "icon_local": "assets/spells/6260_motim.png"
+      },
+      {
+        "id": 6280,
+        "name": "Negociação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6280.png",
+        "icon_local": "assets/spells/6280_negociacao.png"
+      },
+      {
+        "id": 7193,
+        "name": "Obstinado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7193.png",
+        "icon_local": "assets/spells/7193_obstinado.png"
+      },
+      {
+        "id": 6285,
+        "name": "Perseguição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6285.png",
+        "icon_local": "assets/spells/6285_perseguicao.png"
+      },
+      {
+        "id": 6278,
+        "name": "Presa Esperta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6278.png",
+        "icon_local": "assets/spells/6278_presa_esperta.png"
+      },
+      {
+        "id": 6261,
+        "name": "Presa Rasteira",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6261.png",
+        "icon_local": "assets/spells/6261_presa_rasteira.png"
+      },
+      {
+        "id": 6269,
+        "name": "Quebra-Osso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6269.png",
+        "icon_local": "assets/spells/6269_quebra_osso.png"
+      },
+      {
+        "id": 6263,
+        "name": "Quebra-Quebra",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6263.png",
+        "icon_local": "assets/spells/6263_quebra_quebra.png"
+      },
+      {
+        "id": 7558,
+        "name": "Rastreador Canino",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7558.png",
+        "icon_local": "assets/spells/7558_rastreador_canino.png"
+      },
+      {
+        "id": 6256,
+        "name": "Rebaixamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6256.png",
+        "icon_local": "assets/spells/6256_rebaixamento.png"
+      },
+      {
+        "id": 6258,
+        "name": "Ruptura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6258.png",
+        "icon_local": "assets/spells/6258_ruptura.png"
+      },
+      {
+        "id": 6277,
+        "name": "Saque",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6277.png",
+        "icon_local": "assets/spells/6277_saque.png"
+      },
+      {
+        "id": 6271,
+        "name": "Toca",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6271.png",
+        "icon_local": "assets/spells/6271_toca.png"
+      },
+      {
+        "id": 6264,
+        "name": "Tranco",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6264.png",
+        "icon_local": "assets/spells/6264_tranco.png"
+      },
+      {
+        "id": 6266,
+        "name": "Varredura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6266.png",
+        "icon_local": "assets/spells/6266_varredura.png"
+      },
+      {
+        "id": 7328,
+        "name": "Ímpeto",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7328.png",
+        "icon_local": "assets/spells/7328_impeto.png"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "slug": "steamer",
+    "name": "Steamer",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/16-steamer",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 7107,
+        "name": "Acionamento Tático",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7107.png",
+        "icon_local": "assets/spells/7107_acionamento_tatico.png"
+      },
+      {
+        "id": 2816,
+        "name": "Assistência Telúrica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2816.png",
+        "icon_local": "assets/spells/2816_assistencia_telurica.png"
+      },
+      {
+        "id": 5456,
+        "name": "Ativação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5456.png",
+        "icon_local": "assets/spells/5456_ativacao.png"
+      },
+      {
+        "id": 2814,
+        "name": "Blindagem",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2814.png",
+        "icon_local": "assets/spells/2814_blindagem.png"
+      },
+      {
+        "id": 6691,
+        "name": "Blindagem Reforçada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6691.png",
+        "icon_local": "assets/spells/6691_blindagem_reforcada.png"
+      },
+      {
+        "id": 2830,
+        "name": "Bombardeio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2830.png",
+        "icon_local": "assets/spells/2830_bombardeio.png"
+      },
+      {
+        "id": 2835,
+        "name": "Calcinação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2835.png",
+        "icon_local": "assets/spells/2835_calcinacao.png"
+      },
+      {
+        "id": 2829,
+        "name": "Choque",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2829.png",
+        "icon_local": "assets/spells/2829_choque.png"
+      },
+      {
+        "id": 5245,
+        "name": "Conquista Serena",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5245.png",
+        "icon_local": "assets/spells/5245_conquista_serena.png"
+      },
+      {
+        "id": 923,
+        "name": "Corrente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/923.png",
+        "icon_local": "assets/spells/923_corrente.png"
+      },
+      {
+        "id": 2832,
+        "name": "Cospe-Fogo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2832.png",
+        "icon_local": "assets/spells/2832_cospe_fogo.png"
+      },
+      {
+        "id": 5862,
+        "name": "Dissolução",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5862.png",
+        "icon_local": "assets/spells/5862_dissolucao.png"
+      },
+      {
+        "id": 3984,
+        "name": "Emboscada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3984.png",
+        "icon_local": "assets/spells/3984_emboscada.png"
+      },
+      {
+        "id": 2827,
+        "name": "Espezinhamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2827.png",
+        "icon_local": "assets/spells/2827_espezinhamento.png"
+      },
+      {
+        "id": 4102,
+        "name": "Espuma",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4102.png",
+        "icon_local": "assets/spells/4102_espuma.png"
+      },
+      {
+        "id": 2817,
+        "name": "Estradas Sinuosas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2817.png",
+        "icon_local": "assets/spells/2817_estradas_sinuosas.png"
+      },
+      {
+        "id": 5462,
+        "name": "Estratégia Robótica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5462.png",
+        "icon_local": "assets/spells/5462_estrategia_robotica.png"
+      },
+      {
+        "id": 942,
+        "name": "Evaporação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/942.png",
+        "icon_local": "assets/spells/942_evaporacao.png"
+      },
+      {
+        "id": 6925,
+        "name": "Execução Imediata",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6925.png",
+        "icon_local": "assets/spells/6925_execucao_imediata.png"
+      },
+      {
+        "id": 2831,
+        "name": "Flambado",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2831.png",
+        "icon_local": "assets/spells/2831_flambado.png"
+      },
+      {
+        "id": 2822,
+        "name": "Fluxo de Stasis",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2822.png",
+        "icon_local": "assets/spells/2822_fluxo_de_stasis.png"
+      },
+      {
+        "id": 2833,
+        "name": "Fogo Ardente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2833.png",
+        "icon_local": "assets/spells/2833_fogo_ardente.png"
+      },
+      {
+        "id": 4300,
+        "name": "Inversão de Energia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4300.png",
+        "icon_local": "assets/spells/4300_inversao_de_energia.png"
+      },
+      {
+        "id": 2819,
+        "name": "Liga Leve",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2819.png",
+        "icon_local": "assets/spells/2819_liga_leve.png"
+      },
+      {
+        "id": 2815,
+        "name": "Maquinário",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2815.png",
+        "icon_local": "assets/spells/2815_maquinario.png"
+      },
+      {
+        "id": 2828,
+        "name": "Martelo Ímã",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2828.png",
+        "icon_local": "assets/spells/2828_martelo_ima.png"
+      },
+      {
+        "id": 7181,
+        "name": "Mecânica Avançada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7181.png",
+        "icon_local": "assets/spells/7181_mecanica_avancada.png"
+      },
+      {
+        "id": 6931,
+        "name": "Moderador de Energia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6931.png",
+        "icon_local": "assets/spells/6931_moderador_de_energia.png"
+      },
+      {
+        "id": 6939,
+        "name": "Paciência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6939.png",
+        "icon_local": "assets/spells/6939_paciencia.png"
+      },
+      {
+        "id": 4101,
+        "name": "Pirataria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4101.png",
+        "icon_local": "assets/spells/4101_pirataria.png"
+      },
+      {
+        "id": 2820,
+        "name": "Proteção Estasificada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2820.png",
+        "icon_local": "assets/spells/2820_protecao_estasificada.png"
+      },
+      {
+        "id": 7344,
+        "name": "Revestimento a Toda Prova",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7344.png",
+        "icon_local": "assets/spells/7344_revestimento_a_toda_prova.png"
+      },
+      {
+        "id": 6933,
+        "name": "Rodas Quentes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6933.png",
+        "icon_local": "assets/spells/6933_rodas_quentes.png"
+      },
+      {
+        "id": 2834,
+        "name": "Sabotagem",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2834.png",
+        "icon_local": "assets/spells/2834_sabotagem.png"
+      },
+      {
+        "id": 3571,
+        "name": "Sobretensão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/3571.png",
+        "icon_local": "assets/spells/3571_sobretensao.png"
+      },
+      {
+        "id": 2826,
+        "name": "Steamarreta",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/2826.png",
+        "icon_local": "assets/spells/2826_steamarreta.png"
+      },
+      {
+        "id": 5461,
+        "name": "Substituição Mecânica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5461.png",
+        "icon_local": "assets/spells/5461_substituicao_mecanica.png"
+      },
+      {
+        "id": 6930,
+        "name": "Tecnologia de Transportes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6930.png",
+        "icon_local": "assets/spells/6930_tecnologia_de_transportes.png"
+      },
+      {
+        "id": 4297,
+        "name": "Transição",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4297.png",
+        "icon_local": "assets/spells/4297_transicao.png"
+      },
+      {
+        "id": 5351,
+        "name": "Tático",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5351.png",
+        "icon_local": "assets/spells/5351_tatico.png"
+      },
+      {
+        "id": 4689,
+        "name": "Versatilidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4689.png",
+        "icon_local": "assets/spells/4689_versatilidade.png"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "slug": "eliotrope",
+    "name": "Eliotrope",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/18-eliotrope",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 7200,
+        "name": "Barreira",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7200.png",
+        "icon_local": "assets/spells/7200_barreira.png"
+      },
+      {
+        "id": 4683,
+        "name": "Brecha Temporária",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4683.png",
+        "icon_local": "assets/spells/4683_brecha_temporaria.png"
+      },
+      {
+        "id": 880,
+        "name": "Calmaria",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/880.png",
+        "icon_local": "assets/spells/880_calmaria.png"
+      },
+      {
+        "id": 4694,
+        "name": "Cataclismo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4694.png",
+        "icon_local": "assets/spells/4694_cataclismo.png"
+      },
+      {
+        "id": 5454,
+        "name": "Cicatrização",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5454.png",
+        "icon_local": "assets/spells/5454_cicatrizacao.png"
+      },
+      {
+        "id": 4687,
+        "name": "Cilada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4687.png",
+        "icon_local": "assets/spells/4687_cilada.png"
+      },
+      {
+        "id": 4684,
+        "name": "Coalizão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4684.png",
+        "icon_local": "assets/spells/4684_coalizao.png"
+      },
+      {
+        "id": 7343,
+        "name": "Concentração",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7343.png",
+        "icon_local": "assets/spells/7343_concentracao.png"
+      },
+      {
+        "id": 4695,
+        "name": "Conflito",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4695.png",
+        "icon_local": "assets/spells/4695_conflito.png"
+      },
+      {
+        "id": 4693,
+        "name": "Dilúvio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4693.png",
+        "icon_local": "assets/spells/4693_diluvio.png"
+      },
+      {
+        "id": 5104,
+        "name": "Dimensão Branca",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5104.png",
+        "icon_local": "assets/spells/5104_dimensao_branca.png"
+      },
+      {
+        "id": 5348,
+        "name": "Discípulo do Portal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5348.png",
+        "icon_local": "assets/spells/5348_discipulo_do_portal.png"
+      },
+      {
+        "id": 7185,
+        "name": "Efervescência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7185.png",
+        "icon_local": "assets/spells/7185_efervescencia.png"
+      },
+      {
+        "id": 4669,
+        "name": "Escudo Devastador",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4669.png",
+        "icon_local": "assets/spells/4669_escudo_devastador.png"
+      },
+      {
+        "id": 7207,
+        "name": "Escudo do Fim",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7207.png",
+        "icon_local": "assets/spells/7207_escudo_do_fim.png"
+      },
+      {
+        "id": 7208,
+        "name": "Espada do Início",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7208.png",
+        "icon_local": "assets/spells/7208_espada_do_inicio.png"
+      },
+      {
+        "id": 4688,
+        "name": "Espaço-Tempo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4688.png",
+        "icon_local": "assets/spells/4688_espaco_tempo.png"
+      },
+      {
+        "id": 4697,
+        "name": "Fluxo Torrencial",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4697.png",
+        "icon_local": "assets/spells/4697_fluxo_torrencial.png"
+      },
+      {
+        "id": 4685,
+        "name": "Incandescência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4685.png",
+        "icon_local": "assets/spells/4685_incandescencia.png"
+      },
+      {
+        "id": 5101,
+        "name": "Interestelar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5101.png",
+        "icon_local": "assets/spells/5101_interestelar.png"
+      },
+      {
+        "id": 4689,
+        "name": "Intermediário",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4689.png",
+        "icon_local": "assets/spells/4689_intermediario.png"
+      },
+      {
+        "id": 4701,
+        "name": "Lâmina Desenfreada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4701.png",
+        "icon_local": "assets/spells/4701_lamina_desenfreada.png"
+      },
+      {
+        "id": 4843,
+        "name": "Marca de Wakfu",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4843.png",
+        "icon_local": "assets/spells/4843_marca_de_wakfu.png"
+      },
+      {
+        "id": 5131,
+        "name": "Meditação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5131.png",
+        "icon_local": "assets/spells/5131_meditacao.png"
+      },
+      {
+        "id": 5143,
+        "name": "Portal Celeste",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5143.png",
+        "icon_local": "assets/spells/5143_portal_celeste.png"
+      },
+      {
+        "id": 7206,
+        "name": "Portalidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7206.png",
+        "icon_local": "assets/spells/7206_portalidade.png"
+      },
+      {
+        "id": 4692,
+        "name": "Pulsação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4692.png",
+        "icon_local": "assets/spells/4692_pulsacao.png"
+      },
+      {
+        "id": 4686,
+        "name": "Raiva",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4686.png",
+        "icon_local": "assets/spells/4686_raiva.png"
+      },
+      {
+        "id": 5132,
+        "name": "Reminiscência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5132.png",
+        "icon_local": "assets/spells/5132_reminiscencia.png"
+      },
+      {
+        "id": 4690,
+        "name": "Resiliência",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4690.png",
+        "icon_local": "assets/spells/4690_resiliencia.png"
+      },
+      {
+        "id": 4699,
+        "name": "Salva Etérea",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4699.png",
+        "icon_local": "assets/spells/4699_salva_eterea.png"
+      },
+      {
+        "id": 4698,
+        "name": "Sifão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4698.png",
+        "icon_local": "assets/spells/4698_sifao.png"
+      },
+      {
+        "id": 6925,
+        "name": "Sopro da Deusa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6925.png",
+        "icon_local": "assets/spells/6925_sopro_da_deusa.png"
+      },
+      {
+        "id": 4671,
+        "name": "Surra",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4671.png",
+        "icon_local": "assets/spells/4671_surra.png"
+      },
+      {
+        "id": 4700,
+        "name": "Tempestade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4700.png",
+        "icon_local": "assets/spells/4700_tempestade.png"
+      },
+      {
+        "id": 4670,
+        "name": "Terremoto",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4670.png",
+        "icon_local": "assets/spells/4670_terremoto.png"
+      },
+      {
+        "id": 5352,
+        "name": "Transitório",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5352.png",
+        "icon_local": "assets/spells/5352_transitorio.png"
+      },
+      {
+        "id": 4680,
+        "name": "Turbilhão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4680.png",
+        "icon_local": "assets/spells/4680_turbilhao.png"
+      },
+      {
+        "id": 4691,
+        "name": "Wakmeha",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4691.png",
+        "icon_local": "assets/spells/4691_wakmeha.png"
+      },
+      {
+        "id": 4668,
+        "name": "Égide Ardente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4668.png",
+        "icon_local": "assets/spells/4668_egide_ardente.png"
+      },
+      {
+        "id": 7199,
+        "name": "Êxodo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7199.png",
+        "icon_local": "assets/spells/7199_exodo.png"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "slug": "huppermago",
+    "name": "Huppermago",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/19-huppermago",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 7193,
+        "name": "Absorção Quadramental",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7193.png",
+        "icon_local": "assets/spells/7193_absorcao_quadramental.png"
+      },
+      {
+        "id": 5564,
+        "name": "Aguaceiro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5564.png",
+        "icon_local": "assets/spells/5564_aguaceiro.png"
+      },
+      {
+        "id": 5347,
+        "name": "Alongamento Elementar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5347.png",
+        "icon_local": "assets/spells/5347_alongamento_elementar.png"
+      },
+      {
+        "id": 5455,
+        "name": "Altruísmo da Alma",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5455.png",
+        "icon_local": "assets/spells/5455_altruismo_da_alma.png"
+      },
+      {
+        "id": 5581,
+        "name": "Antítese",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5581.png",
+        "icon_local": "assets/spells/5581_antitese.png"
+      },
+      {
+        "id": 5570,
+        "name": "Borboletas Diurnas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5570.png",
+        "icon_local": "assets/spells/5570_borboletas_diurnas.png"
+      },
+      {
+        "id": 5348,
+        "name": "Combinação Elementar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5348.png",
+        "icon_local": "assets/spells/5348_combinacao_elementar.png"
+      },
+      {
+        "id": 5567,
+        "name": "Desmoronamento",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5567.png",
+        "icon_local": "assets/spells/5567_desmoronamento.png"
+      },
+      {
+        "id": 5571,
+        "name": "Disco Luminescente",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5571.png",
+        "icon_local": "assets/spells/5571_disco_luminescente.png"
+      },
+      {
+        "id": 5579,
+        "name": "Dínamo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5579.png",
+        "icon_local": "assets/spells/5579_dinamo.png"
+      },
+      {
+        "id": 5568,
+        "name": "Entalhe",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5568.png",
+        "icon_local": "assets/spells/5568_entalhe.png"
+      },
+      {
+        "id": 5595,
+        "name": "Espada de Luz",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5595.png",
+        "icon_local": "assets/spells/5595_espada_de_luz.png"
+      },
+      {
+        "id": 5454,
+        "name": "Expansão da Alma",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5454.png",
+        "icon_local": "assets/spells/5454_expansao_da_alma.png"
+      },
+      {
+        "id": 5584,
+        "name": "Extensão dos Sentidos",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5584.png",
+        "icon_local": "assets/spells/5584_extensao_dos_sentidos.png"
+      },
+      {
+        "id": 6400,
+        "name": "Falha",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/6400.png",
+        "icon_local": "assets/spells/6400_falha.png"
+      },
+      {
+        "id": 5597,
+        "name": "Feixe de Lua",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5597.png",
+        "icon_local": "assets/spells/5597_feixe_de_lua.png"
+      },
+      {
+        "id": 5594,
+        "name": "Flecha de Luz",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5594.png",
+        "icon_local": "assets/spells/5594_flecha_de_luz.png"
+      },
+      {
+        "id": 5562,
+        "name": "Fluxo de Energia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5562.png",
+        "icon_local": "assets/spells/5562_fluxo_de_energia.png"
+      },
+      {
+        "id": 5575,
+        "name": "Fortaleza Solar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5575.png",
+        "icon_local": "assets/spells/5575_fortaleza_solar.png"
+      },
+      {
+        "id": 5592,
+        "name": "Halo Cintilante",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5592.png",
+        "icon_local": "assets/spells/5592_halo_cintilante.png"
+      },
+      {
+        "id": 5132,
+        "name": "Iniciativa da Alma",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5132.png",
+        "icon_local": "assets/spells/5132_iniciativa_da_alma.png"
+      },
+      {
+        "id": 7107,
+        "name": "Ligação Luminosa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7107.png",
+        "icon_local": "assets/spells/7107_ligacao_luminosa.png"
+      },
+      {
+        "id": 5563,
+        "name": "Luz da Alvorada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5563.png",
+        "icon_local": "assets/spells/5563_luz_da_alvorada.png"
+      },
+      {
+        "id": 5593,
+        "name": "Lágrimas Cintilantes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5593.png",
+        "icon_local": "assets/spells/5593_lagrimas_cintilantes.png"
+      },
+      {
+        "id": 5596,
+        "name": "Miragem",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5596.png",
+        "icon_local": "assets/spells/5596_miragem.png"
+      },
+      {
+        "id": 5576,
+        "name": "Muro de Energia",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5576.png",
+        "icon_local": "assets/spells/5576_muro_de_energia.png"
+      },
+      {
+        "id": 5582,
+        "name": "Novo Sopro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5582.png",
+        "icon_local": "assets/spells/5582_novo_sopro.png"
+      },
+      {
+        "id": 5590,
+        "name": "Orbes Brilhantes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5590.png",
+        "icon_local": "assets/spells/5590_orbes_brilhantes.png"
+      },
+      {
+        "id": 5585,
+        "name": "Plenitude",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5585.png",
+        "icon_local": "assets/spells/5585_plenitude.png"
+      },
+      {
+        "id": 5577,
+        "name": "Principio Valere",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5577.png",
+        "icon_local": "assets/spells/5577_principio_valere.png"
+      },
+      {
+        "id": 5586,
+        "name": "Profusão Rúnica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5586.png",
+        "icon_local": "assets/spells/5586_profusao_runica.png"
+      },
+      {
+        "id": 7191,
+        "name": "Pulsação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7191.png",
+        "icon_local": "assets/spells/7191_pulsacao.png"
+      },
+      {
+        "id": 5591,
+        "name": "Raio Crepuscular",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5591.png",
+        "icon_local": "assets/spells/5591_raio_crepuscular.png"
+      },
+      {
+        "id": 5588,
+        "name": "Refração Elementar",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5588.png",
+        "icon_local": "assets/spells/5588_refracao_elementar.png"
+      },
+      {
+        "id": 5561,
+        "name": "Ressonância",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5561.png",
+        "icon_local": "assets/spells/5561_ressonancia.png"
+      },
+      {
+        "id": 7809,
+        "name": "Runificação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7809.png",
+        "icon_local": "assets/spells/7809_runificacao.png"
+      },
+      {
+        "id": 4300,
+        "name": "Salvaguarda Rúnica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/4300.png",
+        "icon_local": "assets/spells/4300_salvaguarda_runica.png"
+      },
+      {
+        "id": 7755,
+        "name": "Sobrecarga Rúnica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7755.png",
+        "icon_local": "assets/spells/7755_sobrecarga_runica.png"
+      },
+      {
+        "id": 5572,
+        "name": "Sombras Dançantes",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5572.png",
+        "icon_local": "assets/spells/5572_sombras_dancantes.png"
+      },
+      {
+        "id": 5587,
+        "name": "Transcendência Rúnica",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5587.png",
+        "icon_local": "assets/spells/5587_transcendencia_runica.png"
+      },
+      {
+        "id": 5583,
+        "name": "Universalidade",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5583.png",
+        "icon_local": "assets/spells/5583_universalidade.png"
+      },
+      {
+        "id": 5565,
+        "name": "Vertedouro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5565.png",
+        "icon_local": "assets/spells/5565_vertedouro.png"
+      },
+      {
+        "id": 5566,
+        "name": "Vestígio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/5566.png",
+        "icon_local": "assets/spells/5566_vestigio.png"
+      },
+      {
+        "id": 7754,
+        "name": "Visio Imperum",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/7754.png",
+        "icon_local": "assets/spells/7754_visio_imperum.png"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "slug": "belefone",
+    "name": "Belefone",
+    "url": "https://www.wakfu.com/pt/mmorpg/enciclopedia/classes/20-belefone",
+    "icon_url": "",
+    "spells": [
+      {
+        "id": 8654,
+        "name": "Anima",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8654.png",
+        "icon_local": "assets/spells/8654_anima.png"
+      },
+      {
+        "id": 8653,
+        "name": "Aquilão",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8653.png",
+        "icon_local": "assets/spells/8653_aquilao.png"
+      },
+      {
+        "id": 8672,
+        "name": "Arkose",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8672.png",
+        "icon_local": "assets/spells/8672_arkose.png"
+      },
+      {
+        "id": 8656,
+        "name": "Aurora",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8656.png",
+        "icon_local": "assets/spells/8656_aurora.png"
+      },
+      {
+        "id": 8644,
+        "name": "Candela",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8644.png",
+        "icon_local": "assets/spells/8644_candela.png"
+      },
+      {
+        "id": 8651,
+        "name": "Canga",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8651.png",
+        "icon_local": "assets/spells/8651_canga.png"
+      },
+      {
+        "id": 8664,
+        "name": "Canto Esmeralda",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8664.png",
+        "icon_local": "assets/spells/8664_canto_esmeralda.png"
+      },
+      {
+        "id": 8676,
+        "name": "Canto Marfim",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8676.png",
+        "icon_local": "assets/spells/8676_canto_marfim.png"
+      },
+      {
+        "id": 8673,
+        "name": "Canto Ocre",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8673.png",
+        "icon_local": "assets/spells/8673_canto_ocre.png"
+      },
+      {
+        "id": 8670,
+        "name": "Canto Púrpura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8670.png",
+        "icon_local": "assets/spells/8670_canto_purpura.png"
+      },
+      {
+        "id": 8667,
+        "name": "Canto Turquesa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8667.png",
+        "icon_local": "assets/spells/8667_canto_turquesa.png"
+      },
+      {
+        "id": 8679,
+        "name": "Canto Ébano",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8679.png",
+        "icon_local": "assets/spells/8679_canto_ebano.png"
+      },
+      {
+        "id": 8647,
+        "name": "Chuvarada",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8647.png",
+        "icon_local": "assets/spells/8647_chuvarada.png"
+      },
+      {
+        "id": 8661,
+        "name": "Domoko",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8661.png",
+        "icon_local": "assets/spells/8661_domoko.png"
+      },
+      {
+        "id": 8660,
+        "name": "Drosera",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8660.png",
+        "icon_local": "assets/spells/8660_drosera.png"
+      },
+      {
+        "id": 8645,
+        "name": "Furola",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8645.png",
+        "icon_local": "assets/spells/8645_furola.png"
+      },
+      {
+        "id": 8659,
+        "name": "Gãodra",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8659.png",
+        "icon_local": "assets/spells/8659_gaodra.png"
+      },
+      {
+        "id": 8649,
+        "name": "Hidrólise",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8649.png",
+        "icon_local": "assets/spells/8649_hidrolise.png"
+      },
+      {
+        "id": 8669,
+        "name": "Inflamação",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8669.png",
+        "icon_local": "assets/spells/8669_inflamacao.png"
+      },
+      {
+        "id": 8650,
+        "name": "Istmo",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8650.png",
+        "icon_local": "assets/spells/8650_istmo.png"
+      },
+      {
+        "id": 8648,
+        "name": "Laguna",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8648.png",
+        "icon_local": "assets/spells/8648_laguna.png"
+      },
+      {
+        "id": 8674,
+        "name": "Luz da União",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8674.png",
+        "icon_local": "assets/spells/8674_luz_da_uniao.png"
+      },
+      {
+        "id": 8658,
+        "name": "Lúmen",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8658.png",
+        "icon_local": "assets/spells/8658_lumen.png"
+      },
+      {
+        "id": 8677,
+        "name": "Metamorfose Obscura",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8677.png",
+        "icon_local": "assets/spells/8677_metamorfose_obscura.png"
+      },
+      {
+        "id": 8663,
+        "name": "Murmúrio",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8663.png",
+        "icon_local": "assets/spells/8663_murmurio.png"
+      },
+      {
+        "id": 8657,
+        "name": "Nascens",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8657.png",
+        "icon_local": "assets/spells/8657_nascens.png"
+      },
+      {
+        "id": 8675,
+        "name": "Nascensão Luminosa",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8675.png",
+        "icon_local": "assets/spells/8675_nascensao_luminosa.png"
+      },
+      {
+        "id": 8646,
+        "name": "Pirólise",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8646.png",
+        "icon_local": "assets/spells/8646_pirolise.png"
+      },
+      {
+        "id": 8662,
+        "name": "Sopro de Aerafal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8662.png",
+        "icon_local": "assets/spells/8662_sopro_de_aerafal.png"
+      },
+      {
+        "id": 8668,
+        "name": "Sopro de Ignemikhal",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8668.png",
+        "icon_local": "assets/spells/8668_sopro_de_ignemikhal.png"
+      },
+      {
+        "id": 8666,
+        "name": "Talasso",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8666.png",
+        "icon_local": "assets/spells/8666_talasso.png"
+      },
+      {
+        "id": 8665,
+        "name": "Vocalizações",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8665.png",
+        "icon_local": "assets/spells/8665_vocalizacoes.png"
+      },
+      {
+        "id": 8652,
+        "name": "Xilema",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8652.png",
+        "icon_local": "assets/spells/8652_xilema.png"
+      },
+      {
+        "id": 8655,
+        "name": "Zéfiro",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8655.png",
+        "icon_local": "assets/spells/8655_zefiro.png"
+      },
+      {
+        "id": 8678,
+        "name": "Âncora das Trevas",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8678.png",
+        "icon_local": "assets/spells/8678_ancora_das_trevas.png"
+      },
+      {
+        "id": 8671,
+        "name": "Égide da Fonte",
+        "icon_url": "https://static.ankama.com/wakfu/portal/game/spell/8671.png",
+        "icon_local": "assets/spells/8671_egide_da_fonte.png"
+      }
+    ]
+  }
+]
