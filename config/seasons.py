@@ -1,3 +1,6 @@
+# [ARQUIVO ESPELHADO AUTOMATICAMENTE DE wakfu_report — NÃO EDITE AQUI]
+# Altere o arquivo original em wakfu_report e execute: python sync_core.py
+
 """Definição oficial das temporadas competitivas e regras de Elo PvM do TickTatics."""
 
 from dataclasses import dataclass

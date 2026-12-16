@@ -1,3 +1,6 @@
+# [ARQUIVO ESPELHADO AUTOMATICAMENTE DE wakfu_report — NÃO EDITE AQUI]
+# Altere o arquivo original em wakfu_report e execute: python sync_core.py
+
 """Motor canônico de detecção de calabouços, Chefes Supremos e nível de Estase (2..10)."""
 
 from dataclasses import dataclass
