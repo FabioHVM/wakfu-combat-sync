@@ -36,7 +36,6 @@ from services.class_detector import (
     CATEGORIA_PVP,
     CATEGORIA_PVM_RANKED,
     classificar_categoria_combate,
-    classificar_tipo_combate,
 )
 from services.telemetry import gerar_match_id
 
@@ -51,6 +50,7 @@ MIN_NICKNAME_LEN = 3
 _TELEMETRY_MAX_BYTES = 512 * 1024  # 512 KB
 _TELEMETRY_KEEP_LINES = 2000
 _PERFIL_CACHE_TTL_SEC = 15.0
+_LIMITE_ULTIMAS_PARTIDAS = 15
 
 _BADGES_CATALOGO_AGENTE = {
     "fundador_era_zero": {
@@ -155,6 +155,43 @@ def _timestamp_diagnostico(valor: object) -> Optional[str]:
         return valor if time.strftime("%Y-%m-%dT%H:%M:%SZ", parsed) == valor else None
     except ValueError:
         return None
+
+
+def _json_seguro(resp: requests.Response) -> dict:
+    try:
+        data = resp.json()
+        return data if isinstance(data, dict) else {}
+    except (ValueError, TypeError):
+        return {}
+
+
+def _traduzir_erro_rede(exc: Exception) -> str:
+    if isinstance(exc, requests.Timeout):
+        return "Tempo esgotado ao conectar ao servidor. Tente novamente em instantes."
+    if isinstance(exc, requests.ConnectionError):
+        return "Sem conexão com a internet ou servidor inacessível no momento."
+    if isinstance(exc, requests.RequestException):
+        return "Falha de comunicação com o servidor. Tente novamente em instantes."
+    return str(exc)
+
+
+def _traduzir_mensagem_auth(mensagem: str, status_code: int = 0) -> str:
+    low = (mensagem or "").strip().lower()
+    if "invalid login credentials" in low or "invalid credentials" in low:
+        return "E-mail ou senha incorretos."
+    if "email not confirmed" in low:
+        return "Confirme seu e-mail antes de entrar (verifique caixa de entrada e spam)."
+    if "user already registered" in low or "already exists" in low:
+        return "Já existe uma conta cadastrada com este e-mail."
+    if "password should be at least" in low:
+        return "A senha não atende ao tamanho mínimo exigido (6+ caracteres)."
+    if "rate limit" in low or status_code == 429:
+        return "Muitas tentativas em sequência. Aguarde alguns minutos e tente novamente."
+    if "unable to validate email" in low or "invalid email" in low:
+        return "Informe um endereço de e-mail válido."
+    if status_code >= 500:
+        return "Servidor temporariamente indisponível. Tente novamente em alguns instantes."
+    return mensagem or f"Não foi possível concluir a operação (HTTP {status_code})."
 
 
 def _escrever_json_atomico(caminho: str, dados: object, indent: Optional[int] = None) -> None:
@@ -391,12 +428,30 @@ class TelemetryStore:
                 self._cache_eventos = []
                 return []
 
-    def obter_status_operacional(self) -> Dict:
+    def contar_fila(self) -> Dict[str, int]:
+        """Contagem rápida da fila offline sem reler o arquivo de eventos."""
         pendentes = 0
+        falhas = 0
+        corrompidos = 0
         try:
-            pendentes = len([nome for nome in os.listdir(self.pasta_fila) if nome.lower().endswith(".json")])
+            for nome in os.listdir(self.pasta_fila):
+                low = nome.lower()
+                if low.endswith(".json"):
+                    pendentes += 1
+                elif low.endswith(".failed"):
+                    falhas += 1
+                elif low.endswith(".corrupted"):
+                    corrompidos += 1
         except OSError:
             pass
+        return {
+            "pendentes": pendentes,
+            "falhas_fila": falhas,
+            "corrompidos_fila": corrompidos,
+        }
+
+    def obter_status_operacional(self) -> Dict:
+        contagem = self.contar_fila()
 
         eventos = self.ler_eventos()
         hoje = time.strftime("%Y-%m-%d", time.gmtime())
@@ -421,7 +476,9 @@ class TelemetryStore:
         volume_diario = len([e for e in sync_events if e.get("outcome") in ("ok", "duplicado")])
 
         return {
-            "pendentes": pendentes,
+            "pendentes": contagem["pendentes"],
+            "falhas_fila": contagem["falhas_fila"],
+            "corrompidos_fila": contagem["corrompidos_fila"],
             "ultima_sincronizacao": ultima_sincronizacao,
             "taxa_eventos_ignorados_pct": taxa_ignorados,
             "falhas_sincronizacao_hoje": len(failures),
@@ -445,6 +502,8 @@ class TelemetryStore:
             ultima_sync = status["ultima_sincronizacao"]
             status_sanitizado = {
                 "pendentes_fila_offline": status["pendentes"],
+                "falhas_fila_offline": status["falhas_fila"],
+                "corrompidos_fila_offline": status["corrompidos_fila"],
                 "ultima_sincronizacao": {
                     "timestamp": _timestamp_diagnostico(ultima_sync.get("timestamp")),
                     "outcome": ultima_sync.get("outcome")
@@ -726,19 +785,16 @@ class SupabaseAgentClient:
         return "jwt expired" in texto or "invalid jwt" in texto
 
     def _extrair_mensagem_erro(self, resp: requests.Response) -> str:
-        try:
-            data = resp.json()
-            if isinstance(data, dict):
-                msg = data.get("message") or data.get("error_description") or data.get("msg") or data.get("hint")
-                if msg:
-                    hint = f" ({data.get('hint')})" if data.get("hint") and data.get("hint") != msg else ""
-                    return f"{msg}{hint}"
-        except Exception:
-            pass
+        data = _json_seguro(resp)
+        if data:
+            msg = data.get("message") or data.get("error_description") or data.get("msg") or data.get("hint")
+            if msg:
+                hint = f" ({data.get('hint')})" if data.get("hint") and data.get("hint") != msg else ""
+                return f"{msg}{hint}"
         return resp.text[:200].strip() or f"Código HTTP {resp.status_code}"
 
     # ------------------------------------------------------------------
-    # Validação de Nickname, Cadastro e Autenticação
+    # Validação de Nickname, Cadastro, Autenticação e Recuperação
     # ------------------------------------------------------------------
 
     def verificar_nickname_disponivel(self, nickname: str, exclude_user_id: str = "") -> Tuple[bool, str]:
@@ -761,7 +817,7 @@ class SupabaseAgentClient:
                     return False, f"O nickname '{nick_limpo}' já está em uso por outra conta."
                 if disponivel is True:
                     return True, "Nickname disponível."
-        except requests.RequestException:
+        except (requests.RequestException, ValueError):
             pass
 
         for tabela in ("public_profiles", "profiles"):
@@ -776,7 +832,7 @@ class SupabaseAgentClient:
                     for row in resp.json():
                         if str(row.get("id") or "").strip() != exclude_user_id:
                             return False, f"O nickname '{nick_limpo}' já está em uso por outra conta."
-            except requests.RequestException:
+            except (requests.RequestException, ValueError):
                 continue
 
         return True, "Nickname disponível."
@@ -853,7 +909,7 @@ class SupabaseAgentClient:
             json=payload,
             timeout=12,
         )
-        if self._eh_token_expirado(resp) and self.renovar_token(token_expirado=token_expirado if False else access_token):
+        if self._eh_token_expirado(resp) and self.renovar_token(token_expirado=access_token):
             resp = self._http.post(
                 f"{SUPABASE_URL}/rest/v1/rpc/upsert_own_profile",
                 headers=self._headers_base(prefer="return=minimal"),
@@ -874,7 +930,7 @@ class SupabaseAgentClient:
                 json={"email": email.strip(), "password": password},
                 timeout=12,
             )
-            data = resp.json()
+            data = _json_seguro(resp)
             if resp.status_code == 200 and data.get("access_token"):
                 user = data.get("user") or {}
                 meta = user.get("user_metadata") or {}
@@ -903,9 +959,32 @@ class SupabaseAgentClient:
                 self._salvar_sessao_local(sessao)
                 self._invalidar_cache_perfil()
                 return True, f"Conectado como {sessao['nickname_wakfu']}!"
-            return False, data.get("error_description") or data.get("msg") or "Credenciais inválidas."
+            bruto = data.get("error_description") or data.get("msg") or self._extrair_mensagem_erro(resp)
+            return False, _traduzir_mensagem_auth(bruto, resp.status_code)
         except Exception as exc:
-            return False, f"Erro de conexão: {exc}"
+            return False, _traduzir_erro_rede(exc)
+
+    def resetar_senha(self, email: str) -> Tuple[bool, str]:
+        """Solicita envio de link de redefinição de senha via Supabase Auth."""
+        email_limpo = str(email or "").strip()
+        if not email_limpo or "@" not in email_limpo or "." not in email_limpo.split("@")[-1]:
+            return False, "Informe um e-mail válido para recuperar a senha."
+        try:
+            resp = self._http.post(
+                f"{SUPABASE_URL}/auth/v1/recover",
+                headers={"apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json"},
+                json={"email": email_limpo},
+                timeout=12,
+            )
+            if resp.status_code in (200, 204):
+                return (
+                    True,
+                    "Se houver uma conta com esse e-mail, enviamos um link de redefinição. "
+                    "Confira sua caixa de entrada e spam.",
+                )
+            return False, _traduzir_mensagem_auth(self._extrair_mensagem_erro(resp), resp.status_code)
+        except Exception as exc:
+            return False, _traduzir_erro_rede(exc)
 
     def registrar_conta(
         self,
@@ -948,12 +1027,15 @@ class SupabaseAgentClient:
                 },
                 timeout=12,
             )
-            data = response.json()
+            data = _json_seguro(response)
             if response.status_code not in (200, 201):
-                return False, (
-                    data.get("msg") or data.get("message") or data.get("error_description")
-                    or "Não foi possível criar a conta. Verifique os dados e tente novamente."
+                bruto = (
+                    data.get("msg")
+                    or data.get("message")
+                    or data.get("error_description")
+                    or self._extrair_mensagem_erro(response)
                 )
+                return False, _traduzir_mensagem_auth(bruto, response.status_code)
 
             user = data.get("user") or data
             user_id = user.get("id")
@@ -1002,7 +1084,7 @@ class SupabaseAgentClient:
             self._invalidar_cache_perfil()
             return True, f"Conta '{nick_limpo}' criada e conectada com sucesso!"
         except (requests.RequestException, ValueError, TypeError) as exc:
-            return False, f"Falha ao criar conta: {exc}"
+            return False, f"Falha ao criar conta: {_traduzir_erro_rede(exc)}"
 
     # ------------------------------------------------------------------
     # Personagens Ankama, Perfil Competitivo (Elos, Badges & Métricas)
@@ -1057,7 +1139,7 @@ class SupabaseAgentClient:
             if not ok_perfil:
                 return False, f"Personagens atualizados, mas falhou a atualização do perfil: {erro_perfil}", 0
         except requests.RequestException as exc:
-            return False, f"Falha de conexão ao salvar personagens: {exc}", 0
+            return False, _traduzir_erro_rede(exc), 0
 
         with self._state_lock:
             if not self.session_data:
@@ -1142,7 +1224,7 @@ class SupabaseAgentClient:
         limite_partidas: Optional[int] = 20,
         apenas_rankeadas: bool = True,
     ) -> dict:
-        """Carrega badges, Elo PvM da temporada e métricas de desempenho recente idênticas ao perfil web."""
+        """Carrega badges, Elo PvM da temporada, métricas e `ultimas_partidas` (zero requests extras)."""
         temp = obter_temporada(DEFAULT_SEASON_ID)
         season_short = temp.short_code or temp.id
         season_ids_validos = set(ids_temporada(temp.id))
@@ -1169,6 +1251,7 @@ class SupabaseAgentClient:
             "dano_medio": 0,
             "cura_media": 0,
             "score_tt_medio": 0.0,
+            "ultimas_partidas": [],
         })
 
         sessao = self.obter_sessao()
@@ -1184,7 +1267,9 @@ class SupabaseAgentClient:
             with self._state_lock:
                 cache = self._perfil_cache
                 if cache and cache.chave == chave_cache and cache.expira_em > time.monotonic():
-                    return dict(cache.dados)
+                    copia = dict(cache.dados)
+                    copia["ultimas_partidas"] = [dict(p) for p in cache.dados.get("ultimas_partidas", [])]
+                    return copia
 
         ankama_tag = str(sessao.get("ankama_tag") or "").strip()
         personagens_sessao = _filtrar_personagens(sessao.get("personagens"))
@@ -1257,8 +1342,14 @@ class SupabaseAgentClient:
             cat_comb = str(comb.get("combat_category") or "").strip().casefold()
             if cat_comb:
                 eh_rankeada_pvm = cat_comb == CATEGORIA_PVM_RANKED
+                categoria_norm = cat_comb
             else:
                 eh_rankeada_pvm = modo == "pvm" and bool(comb.get("is_ranked_pvm", False))
+                categoria_norm = (
+                    CATEGORIA_PVM_RANKED
+                    if eh_rankeada_pvm
+                    else (CATEGORIA_PVP if modo == "pvp" else CATEGORIA_COMMON)
+                )
             if apenas_rankeadas and not eh_rankeada_pvm:
                 continue
 
@@ -1269,7 +1360,16 @@ class SupabaseAgentClient:
             nome_row = str(row.get("personagem") or row.get("character_name") or "").strip()
             reg_m = {
                 "ts": ts_utc or datetime.min.replace(tzinfo=timezone.utc),
+                "timestamp": ts_utc.isoformat() if ts_utc else "",
                 "idx": idx,
+                "match_id": str(comb.get("match_id") or "").strip(),
+                "categoria": categoria_norm,
+                "estase": _safe_int(
+                    comb.get("stasis_level") or comb.get("estase") or comb.get("nivel_estase"), 0
+                ),
+                "calabouco": str(
+                    comb.get("dungeon_name") or comb.get("calabouco") or comb.get("nome_calabouco") or ""
+                ).strip(),
                 "venceu": venceu,
                 "dano": _primeiro_numero_valido(row, _CHAVES_DANO, 0.0),
                 "cura": _primeiro_numero_valido(row, _CHAVES_CURA, 0.0),
@@ -1327,6 +1427,23 @@ class SupabaseAgentClient:
         cura_media = round(sum(m["cura"] for m in alvo_metricas) / total_lutas) if total_lutas > 0 else 0
         score_tt_medio = round(sum(m["score_tt"] for m in alvo_metricas) / total_lutas, 1) if total_lutas > 0 else 0.0
 
+        ultimas_partidas = [
+            {
+                "match_id": m["match_id"],
+                "timestamp": m["timestamp"],
+                "categoria": m["categoria"],
+                "estase": m["estase"],
+                "calabouco": m["calabouco"],
+                "venceu": m["venceu"],
+                "dano": round(m["dano"]),
+                "cura": round(m["cura"]),
+                "score_tt": round(m["score_tt"], 1),
+                "mvp": m["mvp"],
+                "svp": m["svp"],
+            }
+            for m in alvo_metricas[:_LIMITE_ULTIMAS_PARTIDAS]
+        ]
+
         avaliacao.update({
             "season_id": temp.id,
             "season_short_id": season_short,
@@ -1345,6 +1462,7 @@ class SupabaseAgentClient:
             "dano_medio": dano_medio,
             "cura_media": cura_media,
             "score_tt_medio": score_tt_medio,
+            "ultimas_partidas": ultimas_partidas,
         })
 
         with self._state_lock:
@@ -1353,7 +1471,9 @@ class SupabaseAgentClient:
                 expira_em=time.monotonic() + _PERFIL_CACHE_TTL_SEC,
                 dados=dict(avaliacao),
             )
-        return avaliacao
+        copia = dict(avaliacao)
+        copia["ultimas_partidas"] = [dict(p) for p in ultimas_partidas]
+        return copia
 
     def obter_elo_personagem_ativo(self, personagem_nome: Optional[str] = None) -> dict:
         return self.obter_resumo_perfil_agente(personagem_nome)
@@ -1375,7 +1495,7 @@ class SupabaseAgentClient:
                     json={"refresh_token": refresh_token},
                     timeout=12,
                 )
-                data = resp.json()
+                data = _json_seguro(resp)
                 if resp.status_code == 200 and data.get("access_token"):
                     with self._state_lock:
                         if not self.session_data:
@@ -1403,7 +1523,7 @@ class SupabaseAgentClient:
             return False
 
     # ------------------------------------------------------------------
-    # Envio de Combates, Fila Offline e Telemetria Local
+    # Cache Local de Hashes (synced_match_ids.json)
     # ------------------------------------------------------------------
 
     def _arquivo_marcas_sincronizadas(self) -> str:
@@ -1432,6 +1552,40 @@ class SupabaseAgentClient:
                 _escrever_json_atomico(self._arquivo_marcas_sincronizadas(), marcas)
             except OSError:
                 pass
+
+    def contar_hashes_sincronizados(self, apenas_conta_ativa: bool = True) -> int:
+        """Retorna a quantidade de match_ids cacheados localmente."""
+        with self._state_lock:
+            marcas = self._marcas_sincronizadas()
+            if apenas_conta_ativa:
+                uid = str((self.session_data or {}).get("user_id") or (self.session_data or {}).get("id") or "").strip()
+                ids = marcas.get(uid, []) if uid else []
+                return len(ids) if isinstance(ids, list) else 0
+            return sum(len(ids) for ids in marcas.values() if isinstance(ids, list))
+
+    def limpar_cache_hashes(self, apenas_conta_ativa: bool = True) -> int:
+        """Limpa hashes locais de deduplicação (o servidor continua validando duplicidade)."""
+        with self._state_lock:
+            marcas = dict(self._marcas_sincronizadas())
+            if apenas_conta_ativa:
+                uid = str((self.session_data or {}).get("user_id") or (self.session_data or {}).get("id") or "").strip()
+                if not uid:
+                    return 0
+                antigos = marcas.pop(uid, [])
+                removidos = len(antigos) if isinstance(antigos, list) else 0
+            else:
+                removidos = sum(len(ids) for ids in marcas.values() if isinstance(ids, list))
+                marcas = {}
+            self._synced_ids_cache = marcas
+            try:
+                _escrever_json_atomico(self._arquivo_marcas_sincronizadas(), marcas)
+            except OSError:
+                pass
+            return removidos
+
+    # ------------------------------------------------------------------
+    # Envio de Combates, Metadados para Toast, Fila Offline e Telemetria
+    # ------------------------------------------------------------------
 
     def _match_ja_existe_no_servidor(self, match_id: str) -> bool:
         """Verifica se o match_id já foi registrado em combates/matches ou na fila logs_pendentes."""
@@ -1478,6 +1632,64 @@ class SupabaseAgentClient:
             return CATEGORIA_PVM_RANKED, "Partida PvM Rankeada enviada com sucesso para a nuvem!"
         return CATEGORIA_COMMON, "Luta Comum enviada com sucesso para a nuvem!"
 
+    def _inferir_venceu_combate(self, combate) -> Optional[bool]:
+        vencedor = str(
+            getattr(combate, "winner_team", None) or getattr(combate, "time_vencedor", None) or ""
+        ).strip()
+        if not vencedor:
+            return None
+
+        sessao = self.obter_sessao() or {}
+        candidatos = []
+        ativo = str(sessao.get("personagem_ativo_nome") or "").strip().casefold()
+        if ativo:
+            candidatos.append(ativo)
+        for p in _filtrar_personagens(sessao.get("personagens")):
+            nome_cf = p["nome"].strip().casefold()
+            if nome_cf and nome_cf not in candidatos:
+                candidatos.append(nome_cf)
+        if not candidatos:
+            return None
+
+        participantes = getattr(combate, "participantes", None) or []
+        for item in participantes:
+            if isinstance(item, dict):
+                nome_item = str(item.get("personagem") or item.get("nome") or item.get("character_name") or "").strip().casefold()
+                time_item = str(item.get("time") or item.get("team") or "").strip()
+                if nome_item in candidatos and time_item:
+                    return time_item == vencedor
+
+        times = getattr(combate, "teams", None) or getattr(combate, "times", None)
+        if isinstance(times, dict):
+            for chave_time, membros in times.items():
+                if not isinstance(membros, (list, tuple, set)):
+                    continue
+                membros_cf = {str(m).strip().casefold() for m in membros}
+                if any(c in membros_cf for c in candidatos):
+                    return str(chave_time).strip() == vencedor
+        return None
+
+    def _extrair_metadados_combate(self, combate, categoria: str, match_id: str = "") -> dict:
+        stasis_raw = getattr(combate, "stasis_level", None)
+        stasis_level = _safe_int(stasis_raw, default=-1) if stasis_raw is not None else -1
+        nivel_mod_raw = getattr(combate, "modulated_level", None)
+        if nivel_mod_raw is None:
+            nivel_mod_raw = getattr(combate, "nivel_modulado", None)
+        nivel_modulado = _safe_int(nivel_mod_raw, default=-1) if nivel_mod_raw is not None else -1
+        participantes = getattr(combate, "participantes", None) or []
+        return {
+            "match_id": match_id or str(getattr(combate, "match_id", "") or ""),
+            "categoria": categoria,
+            "stasis_level": stasis_level if stasis_level > 0 else None,
+            "dungeon_name": str(getattr(combate, "dungeon_name", "") or "").strip(),
+            "content_type": str(getattr(combate, "content_type", "") or "").strip(),
+            "is_ranked_pvm": categoria == CATEGORIA_PVM_RANKED,
+            "nivel_modulado": nivel_modulado if nivel_modulado > 0 else None,
+            "venceu": self._inferir_venceu_combate(combate),
+            "participantes_count": len(participantes),
+            "total_lote": 1,
+        }
+
     def _agendar_dreno_fila_offline(self, max_itens: int = 3) -> None:
         threading.Thread(
             target=self.processar_fila_offline,
@@ -1485,24 +1697,26 @@ class SupabaseAgentClient:
             daemon=True,
         ).start()
 
-    def _enviar_combate_unico_detalhado(
+    def _enviar_combate_unico_com_metadados(
         self,
         uid: str,
         combate,
         linhas_brutas: List[str],
-    ) -> Tuple[str, str, str]:
+    ) -> Tuple[str, str, str, dict]:
         categoria, rotulo_envio = self._classificar_categoria_combate(combate)
         motivo_descarte = self._avaliar_elegibilidade_envio(combate)
         if motivo_descarte:
+            meta = self._extrair_metadados_combate(combate, categoria)
             self.registrar_evento_local(
                 event_type="parse_ignored",
                 outcome="ignorado",
                 match_id=combate.match_id,
                 detail=motivo_descarte,
             )
-            return "ignorado", motivo_descarte, categoria
+            return "ignorado", motivo_descarte, categoria, meta
 
         match_id = combate.match_id or gerar_match_id(combate.df, combate.participantes)
+        meta = self._extrair_metadados_combate(combate, categoria, match_id=match_id)
         parser_version = combate.parser_version or PARSER_VERSION
 
         with self._state_lock:
@@ -1514,7 +1728,7 @@ class SupabaseAgentClient:
                 match_id=match_id,
                 detail="Marcador local silencioso: partida já sincronizada por esta conta.",
             )
-            return "duplicado", "Esta partida já foi sincronizada anteriormente nesta conta.", categoria
+            return "duplicado", "Esta partida já foi sincronizada anteriormente nesta conta.", categoria, meta
 
         if self._match_ja_existe_no_servidor(match_id):
             self._marcar_match_sincronizado(uid, match_id)
@@ -1524,7 +1738,7 @@ class SupabaseAgentClient:
                 match_id=match_id,
                 detail="Deduplicação remota: partida já registrada no servidor.",
             )
-            return "duplicado", "Esta partida já foi sincronizada anteriormente nesta conta.", categoria
+            return "duplicado", "Esta partida já foi sincronizada anteriormente nesta conta.", categoria, meta
 
         payload = {
             "user_id": uid,
@@ -1549,29 +1763,54 @@ class SupabaseAgentClient:
         )
         if status == "duplicado":
             self._marcar_match_sincronizado(uid, match_id)
-            return "duplicado", "Esta partida já foi sincronizada anteriormente.", categoria
+            return "duplicado", "Esta partida já foi sincronizada anteriormente.", categoria, meta
 
         if status == "ok":
             self._marcar_match_sincronizado(uid, match_id)
             self._invalidar_cache_perfil()
             self._agendar_dreno_fila_offline(max_itens=3)
-            return "ok", rotulo_envio, categoria
+            return "ok", rotulo_envio, categoria, meta
 
         self._offline_queue.enfileirar(payload, motivo_erro=msg)
-        return "erro", f"Falha ao enviar ({msg}) — salvo na fila offline.", categoria
+        return "erro", f"Falha ao enviar ({msg}) — salvo na fila offline.", categoria, meta
+
+    def _enviar_combate_unico_detalhado(
+        self,
+        uid: str,
+        combate,
+        linhas_brutas: List[str],
+    ) -> Tuple[str, str, str]:
+        status, msg, categoria, _ = self._enviar_combate_unico_com_metadados(uid, combate, linhas_brutas)
+        return status, msg, categoria
 
     def _enviar_combate_unico(self, uid: str, combate, linhas_brutas: List[str]) -> Tuple[str, str]:
-        status, msg, _ = self._enviar_combate_unico_detalhado(uid, combate, linhas_brutas)
+        status, msg, _, _ = self._enviar_combate_unico_com_metadados(uid, combate, linhas_brutas)
         return status, msg
 
-    def enviar_combate_bruto_detalhado(self, linhas_combate: List[str]) -> Tuple[str, str, str]:
+    def enviar_combate_bruto_com_metadados(
+        self,
+        linhas_combate: List[str],
+    ) -> Tuple[str, str, str, dict]:
+        """Envia combates extraídos e devolve metadados estruturados (ideal para toast pós-luta)."""
+        meta_vazia = {
+            "match_id": "",
+            "categoria": CATEGORIA_COMMON,
+            "stasis_level": None,
+            "dungeon_name": "",
+            "content_type": "",
+            "is_ranked_pvm": False,
+            "nivel_modulado": None,
+            "venceu": None,
+            "participantes_count": 0,
+            "total_lote": 0,
+        }
         sessao = self.obter_sessao()
         if not sessao:
-            return "erro", "Usuário não autenticado.", CATEGORIA_COMMON
+            return "erro", "Usuário não autenticado.", CATEGORIA_COMMON, meta_vazia
 
         uid = str(sessao.get("user_id") or sessao.get("id") or "").strip()
         if not uid:
-            return "erro", "Sessão inválida: user_id não encontrado.", CATEGORIA_COMMON
+            return "erro", "Sessão inválida: user_id não encontrado.", CATEGORIA_COMMON, meta_vazia
 
         try:
             combates_extraidos = extrair_combates_do_log(linhas_combate, somente_ranked_pvm=False)
@@ -1584,29 +1823,42 @@ class SupabaseAgentClient:
                 outcome="ignorado",
                 detail="Bloco de log sem combate valido (ignorado).",
             )
-            return "ignorado", "Combate sem eventos validos (ignorado).", CATEGORIA_COMMON
+            return "ignorado", "Combate sem eventos validos (ignorado).", CATEGORIA_COMMON, meta_vazia
 
         if len(combates_extraidos) == 1:
             comb = combates_extraidos[0]
             linhas_item = getattr(comb, "linhas_brutas", None) or linhas_combate
-            return self._enviar_combate_unico_detalhado(uid, comb, linhas_item)
+            return self._enviar_combate_unico_com_metadados(uid, comb, linhas_item)
 
         resultados = [
-            self._enviar_combate_unico_detalhado(uid, comb, getattr(comb, "linhas_brutas", None) or linhas_combate)
+            self._enviar_combate_unico_com_metadados(
+                uid, comb, getattr(comb, "linhas_brutas", None) or linhas_combate
+            )
             for comb in combates_extraidos
         ]
-        enviados_ok = [(status, msg, cat) for status, msg, cat in resultados if status == "ok"]
+        enviados_ok = [item for item in resultados if item[0] == "ok"]
         if len(enviados_ok) > 1:
-            return "ok", f"{len(enviados_ok)} partidas enviadas com sucesso para a nuvem!", enviados_ok[-1][2]
+            ultimo_cat, ultima_meta = enviados_ok[-1][2], dict(enviados_ok[-1][3])
+            ultima_meta["total_lote"] = len(enviados_ok)
+            return (
+                "ok",
+                f"{len(enviados_ok)} partidas enviadas com sucesso para a nuvem!",
+                ultimo_cat,
+                ultima_meta,
+            )
 
         for prioridade in ("ok", "erro", "duplicado", "ignorado"):
-            for status, msg, cat in resultados:
+            for status, msg, cat, meta in resultados:
                 if status == prioridade:
-                    return status, msg, cat
+                    return status, msg, cat, meta
         return resultados[0]
 
+    def enviar_combate_bruto_detalhado(self, linhas_combate: List[str]) -> Tuple[str, str, str]:
+        status, msg, cat, _ = self.enviar_combate_bruto_com_metadados(linhas_combate)
+        return status, msg, cat
+
     def enviar_combate_bruto(self, linhas_combate: List[str]) -> Tuple[str, str]:
-        status, msg, _ = self.enviar_combate_bruto_detalhado(linhas_combate)
+        status, msg, _, _ = self.enviar_combate_bruto_com_metadados(linhas_combate)
         return status, msg
 
     def _post_payload(self, payload: dict) -> Tuple[str, str]:
@@ -1627,9 +1879,13 @@ class SupabaseAgentClient:
                 return "ok", "OK"
             if self._eh_conflito_duplicidade(resp):
                 return "duplicado", "Partida já sincronizada."
+            if resp.status_code >= 500:
+                return "erro", f"Servidor indisponível no momento (HTTP {resp.status_code})."
+            if resp.status_code == 429:
+                return "erro", "Limite temporário de requisições atingido. Reenviaremos em seguida."
             return "erro", f"HTTP {resp.status_code}: {self._extrair_mensagem_erro(resp)}"
         except Exception as exc:
-            return "erro", f"Falha de conexão: {exc}"
+            return "erro", _traduzir_erro_rede(exc)
 
     def registrar_evento_local(
         self,
@@ -1646,6 +1902,9 @@ class SupabaseAgentClient:
             detail=detail,
             duration_ms=duration_ms,
         )
+
+    def contar_fila_offline(self) -> Dict[str, int]:
+        return self._telemetry.contar_fila()
 
     def obter_status_operacional(self) -> Dict:
         return self._telemetry.obter_status_operacional()

@@ -1,7 +1,7 @@
 # [ARQUIVO ESPELHADO AUTOMATICAMENTE DE wakfu_report — NÃO EDITE AQUI]
 # Altere o arquivo original em wakfu_report e execute: python sync_core.py
 
-"""Motor canônico de detecção de calabouços, Chefes Supremos e nível de Estase (2..10)."""
+"""Motor canônico de detecção de calabouços, Chefes Supremos e nível de Estase (1..10, aceitando 2..10)."""
 
 from dataclasses import dataclass
 from functools import lru_cache
@@ -433,30 +433,40 @@ def _resolver_nivel_estase(
         chefe_derrotado=chefe_derrotado,
     )
 
-    baus_drop = int(chest_count or 0)
-    baus_previos = max(0, int(baus_acumulados_mes or 0))
-    if baus_drop > 0:
-        stasis_min_bau = min(10, max(2, baus_previos + baus_drop))
-        if stasis_tabela is not None and stasis_tabela >= stasis_min_bau:
-            return stasis_tabela, "chest_plus_catalog_hp", 0.94
-        return stasis_min_bau, "dungeon_chest", 0.98
-
-    if amostras_db:
-        stasis_amostra = _inferir_estase_por_amostras_db(
+    stasis_amostra = (
+        _inferir_estase_por_amostras_db(
             pv_piso=pv_piso,
             pv_teto=pv_teto,
             boss_max_hp=boss_max_hp,
             chefe_derrotado=chefe_derrotado,
             amostras_db=amostras_db,
         )
-        if stasis_amostra is not None:
-            return stasis_amostra, "calibrated_db_sample", 0.90
+        if amostras_db
+        else None
+    )
+
+    baus_drop = int(chest_count or 0)
+    baus_previos = max(0, int(baus_acumulados_mes or 0))
+    if baus_drop > 0:
+        # E1 = 1 baú, E2 = 2 baús, ..., E10 = 10 baús.
+        # Em nova run do mesmo mês, o jogo entrega max(0, E - baus_previos).
+        stasis_min_bau = min(10, max(1, baus_previos + baus_drop))
+        if stasis_tabela is not None and stasis_tabela >= stasis_min_bau:
+            return stasis_tabela, "chest_plus_catalog_hp", 0.94
+        if stasis_amostra is not None and stasis_amostra >= stasis_min_bau:
+            return stasis_amostra, "chest_plus_db_sample", 0.92
+        return stasis_min_bau, "dungeon_chest", 0.98
+
+    if stasis_amostra is not None:
+        return stasis_amostra, "calibrated_db_sample", 0.90
 
     if stasis_tabela is not None:
         return stasis_tabela, "catalog_hp_table", 0.85
 
+    # Fichas sempre dropam ao derrotar o chefe, inclusive em E1 e desmodulado.
+    # Não é possível inferir Estase >= 2 apenas pela presença de ficha.
     if int(dungeon_token_count or 0) > 0:
-        return 2, "dungeon_tokens_min", 0.65
+        return None, "dungeon_tokens_only", 0.55
 
     return None, "uncalibrated", 0.55
 

@@ -4,7 +4,7 @@ import os
 import re
 import threading
 import time
-from typing import Callable, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 PREFIXOS_COMBATE = (
     "[Registro de Lutas]",
@@ -70,11 +70,33 @@ GATILHOS_FIM_COMBATE = (
     "ha perdido el combate",
 )
 
+STATUS_STANDBY = "standby"
+STATUS_LOG_AUSENTE = "log_ausente"
+STATUS_MONITORANDO = "monitorando"
+STATUS_FINALIZANDO_COMBATE = "finalizando_combate"
+
 _GATILHOS_FIM_LOWER = tuple(g.lower() for g in GATILHOS_FIM_COMBATE)
 _MIN_LINHAS_COMBATE_PURO = 3
 _MAX_HISTORICO_ESTADO_JOGO = 200
 _BYTES_SEMEADURA_INICIAL = 256 * 1024  # 256 KB do final do log para recuperar modulação ativa
 _JANELA_AGRUPAMENTO_FIM_SEC = 2.0  # Aguarda drops de Baú/Ficha no [Registro de Jogo] após fim da luta
+
+_RE_MODULADO = re.compile(
+    r"(?:n[ií]vel\s+ajustado|adjusted\s+to\s+level|niveau\s+modul[ée])[^0-9]{0,25}(\d{1,3})\b",
+    re.IGNORECASE,
+)
+_RE_NIVEL_REAL = re.compile(
+    r"(?:n[ií]vel\s+real|real\s+level|niveau\s+r[ée]el)",
+    re.IGNORECASE,
+)
+_RE_NIVEL_REAL_VALOR = re.compile(
+    r"(?:n[ií]vel\s+real|real\s+level|niveau\s+r[ée]el)[^0-9]{0,20}(\d{1,3})\b",
+    re.IGNORECASE,
+)
+_RE_ESTASE = re.compile(
+    r"(?:estase|stasis|estasis)[^0-9%]{0,25}(\d{1,2})(?!\s*%|\d)",
+    re.IGNORECASE,
+)
 
 
 def _tem_prefixo_combate(linha: str) -> bool:
@@ -83,6 +105,15 @@ def _tem_prefixo_combate(linha: str) -> bool:
 
 def _tem_prefixo_jogo(linha: str) -> bool:
     return any(pref in linha for pref in PREFIXOS_JOGO)
+
+
+def _extrair_corpo_jogo(linha: str) -> str:
+    """Remove o timestamp/cabeçalho e devolve apenas a mensagem após o prefixo de jogo."""
+    for pref in PREFIXOS_JOGO:
+        idx = linha.find(pref)
+        if idx != -1:
+            return linha[idx + len(pref):].strip()
+    return linha.strip()
 
 
 def _eh_gatilho_fim_combate(linha: str) -> bool:
@@ -106,6 +137,84 @@ def _eh_linha_relevante(linha: str) -> bool:
             m in low for m in MARCADORES_RECOMPENSA_JOGO
         )
     return False
+
+
+def _contexto_vazio() -> dict:
+    return {
+        "nivel_modulado": None,
+        "esta_modulado": False,
+        "nivel_real": None,
+        "estase": None,
+        "atualizado_em": None,
+        "resumo": "",
+    }
+
+
+def _formatar_resumo_contexto(ctx: dict) -> str:
+    partes: List[str] = []
+    estase = ctx.get("estase")
+    if isinstance(estase, int) and 1 <= estase <= 10:
+        partes.append(f"Estase {estase}")
+    if ctx.get("esta_modulado") and isinstance(ctx.get("nivel_modulado"), int):
+        partes.append(f"Mod. Nvl {ctx['nivel_modulado']}")
+    elif isinstance(ctx.get("nivel_real"), int):
+        partes.append(f"Nvl real {ctx['nivel_real']}")
+    return " • ".join(partes)
+
+
+def _assinatura_contexto(ctx: dict) -> Tuple[Optional[int], bool, Optional[int], Optional[int]]:
+    return (
+        ctx.get("nivel_modulado"),
+        bool(ctx.get("esta_modulado")),
+        ctx.get("nivel_real"),
+        ctx.get("estase"),
+    )
+
+
+def _atualizar_contexto_com_linha(ctx: dict, linha: str) -> bool:
+    """Atualiza o dicionário `ctx` a partir de uma linha persistente de jogo. Retorna True se mudou."""
+    if not _eh_linha_persistente_jogo(linha):
+        return False
+
+    corpo = _extrair_corpo_jogo(linha)
+    antes = _assinatura_contexto(ctx)
+
+    m_mod = _RE_MODULADO.search(corpo)
+    m_real = _RE_NIVEL_REAL.search(corpo)
+
+    if m_mod and (not m_real or m_mod.start() > m_real.start()):
+        nivel = int(m_mod.group(1))
+        if 1 <= nivel <= 245:
+            ctx["esta_modulado"] = True
+            ctx["nivel_modulado"] = nivel
+    elif m_real:
+        ctx["esta_modulado"] = False
+        ctx["nivel_modulado"] = None
+        m_val = _RE_NIVEL_REAL_VALOR.search(corpo)
+        if m_val:
+            nivel_real = int(m_val.group(1))
+            if 1 <= nivel_real <= 245:
+                ctx["nivel_real"] = nivel_real
+
+    m_est = _RE_ESTASE.search(corpo)
+    if m_est:
+        estase = int(m_est.group(1))
+        if 1 <= estase <= 10:
+            ctx["estase"] = estase
+
+    if _assinatura_contexto(ctx) != antes:
+        ctx["atualizado_em"] = time.time()
+        ctx["resumo"] = _formatar_resumo_contexto(ctx)
+        return True
+    return False
+
+
+def extrair_contexto_de_linhas(linhas: List[str]) -> dict:
+    """Extrai o último estado conhecido de Estase/modulação a partir de linhas brutas."""
+    ctx = _contexto_vazio()
+    for linha in linhas:
+        _atualizar_contexto_com_linha(ctx, linha)
+    return ctx
 
 
 def _pasta_dados_usuario() -> str:
@@ -269,30 +378,91 @@ class WakfuLogWatcher:
         ao_finalizar_combate: Callable[[List[str]], None],
         ao_mudar_estado_jogo: Optional[Callable[[bool], None]] = None,
         aguardar_wakfu_aberto: bool = True,
+        ao_mudar_status_watcher: Optional[Callable[[str, dict], None]] = None,
+        ao_mudar_contexto_jogo: Optional[Callable[[dict], None]] = None,
     ):
         self.caminho_log = caminho_log
         self.ao_finalizar_combate = ao_finalizar_combate
         self.ao_mudar_estado_jogo = ao_mudar_estado_jogo
         self.aguardar_wakfu_aberto = aguardar_wakfu_aberto
+        self.ao_mudar_status_watcher = ao_mudar_status_watcher
+        self.ao_mudar_contexto_jogo = ao_mudar_contexto_jogo
+
+        self._estado_lock = threading.RLock()
         self.buffer_combate: List[str] = []
         self.historico_estado_jogo: List[str] = []
+        self._contexto_jogo: dict = _contexto_vazio()
         self._rodando = False
         self._stop_event = threading.Event()
         self._jogo_ativo: Optional[bool] = None
+        self._status_watcher: str = STATUS_STANDBY
+        self._status_assinatura: Optional[Tuple[str, bool]] = None
         self._fim_combate_pendente_em: Optional[float] = None
 
+    def obter_estado_contexto(self) -> dict:
+        """Retorna cópia thread-safe do último estado conhecido de Estase/modulação."""
+        with self._estado_lock:
+            return dict(self._contexto_jogo)
+
+    def obter_status_monitoramento(self) -> Dict:
+        """Retorna snapshot thread-safe do estado passivo atual do watcher."""
+        with self._estado_lock:
+            log_existe = bool(self.caminho_log and os.path.isfile(self.caminho_log))
+            return {
+                "status": self._status_watcher,
+                "log_existe": log_existe,
+                "jogo_ativo": bool(self._jogo_ativo),
+                "em_combate": any(_tem_prefixo_combate(l) for l in self.buffer_combate),
+                "caminho_log": self.caminho_log,
+                "contexto": dict(self._contexto_jogo),
+            }
+
     def _notificar_estado_jogo(self, ativo: bool) -> None:
-        if self._jogo_ativo != ativo:
-            self._jogo_ativo = ativo
-            if self.ao_mudar_estado_jogo:
-                try:
-                    self.ao_mudar_estado_jogo(ativo)
-                except Exception:
-                    pass
+        mudou = False
+        with self._estado_lock:
+            if self._jogo_ativo != ativo:
+                self._jogo_ativo = ativo
+                mudou = True
+        if mudou and self.ao_mudar_estado_jogo:
+            try:
+                self.ao_mudar_estado_jogo(ativo)
+            except Exception:
+                pass
+
+    def _notificar_contexto(self, snapshot: dict) -> None:
+        if self.ao_mudar_contexto_jogo:
+            try:
+                self.ao_mudar_contexto_jogo(snapshot)
+            except Exception:
+                pass
+
+    def _notificar_status(self, status: str, *, log_existe: bool) -> None:
+        assinatura = (status, bool(log_existe))
+        payload: Optional[dict] = None
+        with self._estado_lock:
+            if self._status_assinatura != assinatura:
+                self._status_assinatura = assinatura
+                self._status_watcher = status
+                payload = {
+                    "log_existe": bool(log_existe),
+                    "jogo_ativo": bool(self._jogo_ativo),
+                    "em_combate": any(_tem_prefixo_combate(l) for l in self.buffer_combate),
+                    "caminho_log": self.caminho_log,
+                    "contexto": dict(self._contexto_jogo),
+                }
+        if payload is not None and self.ao_mudar_status_watcher:
+            try:
+                self.ao_mudar_status_watcher(status, payload)
+            except Exception:
+                pass
 
     def _semear_estado_jogo_do_arquivo(self) -> int:
-        """Recupera o estado recente de modulação/grupo já presente no log e retorna o offset EOF exato."""
-        self.historico_estado_jogo.clear()
+        """Recupera o estado recente de modulação/estase/grupo já presente no log e retorna o offset EOF."""
+        with self._estado_lock:
+            antes = _assinatura_contexto(self._contexto_jogo)
+            self.historico_estado_jogo.clear()
+            self._contexto_jogo = _contexto_vazio()
+
         if not self.caminho_log or not os.path.isfile(self.caminho_log):
             return 0
 
@@ -309,27 +479,50 @@ class WakfuLogWatcher:
             if inicio_leitura > 0 and linhas:
                 linhas = linhas[1:]
 
-            for linha in linhas:
-                if _eh_linha_persistente_jogo(linha):
-                    self.historico_estado_jogo.append(linha.strip())
-            if len(self.historico_estado_jogo) > _MAX_HISTORICO_ESTADO_JOGO:
-                self.historico_estado_jogo = self.historico_estado_jogo[-_MAX_HISTORICO_ESTADO_JOGO:]
+            snapshot_notificar: Optional[dict] = None
+            with self._estado_lock:
+                for linha in linhas:
+                    if _eh_linha_persistente_jogo(linha):
+                        limpa = linha.strip()
+                        self.historico_estado_jogo.append(limpa)
+                        _atualizar_contexto_com_linha(self._contexto_jogo, limpa)
+                if len(self.historico_estado_jogo) > _MAX_HISTORICO_ESTADO_JOGO:
+                    self.historico_estado_jogo = self.historico_estado_jogo[-_MAX_HISTORICO_ESTADO_JOGO:]
+                if _assinatura_contexto(self._contexto_jogo) != antes:
+                    snapshot_notificar = dict(self._contexto_jogo)
+
+            if snapshot_notificar is not None:
+                self._notificar_contexto(snapshot_notificar)
 
             return tamanho
         except OSError:
             return 0
 
     def _flush_buffer_combate(self) -> None:
-        self._fim_combate_pendente_em = None
-        if not self.buffer_combate:
-            return
+        bloco_finalizado: Optional[List[str]] = None
+        with self._estado_lock:
+            self._fim_combate_pendente_em = None
+            if not self.buffer_combate:
+                return
+            linhas_combate_puro = [l for l in self.buffer_combate if _tem_prefixo_combate(l)]
+            if len(linhas_combate_puro) >= _MIN_LINHAS_COMBATE_PURO:
+                bloco_finalizado = list(self.historico_estado_jogo) + list(self.buffer_combate)
+            self.buffer_combate.clear()
 
-        linhas_combate_puro = [l for l in self.buffer_combate if _tem_prefixo_combate(l)]
-        bloco_finalizado = list(self.historico_estado_jogo) + list(self.buffer_combate)
-        self.buffer_combate.clear()
-
-        if len(linhas_combate_puro) >= _MIN_LINHAS_COMBATE_PURO:
+        if bloco_finalizado:
             self.ao_finalizar_combate(bloco_finalizado)
+
+    def _resetar_apos_truncamento(self) -> None:
+        snapshot_notificar: Optional[dict] = None
+        with self._estado_lock:
+            antes = _assinatura_contexto(self._contexto_jogo)
+            self.buffer_combate.clear()
+            self.historico_estado_jogo.clear()
+            self._contexto_jogo = _contexto_vazio()
+            if _assinatura_contexto(self._contexto_jogo) != antes:
+                snapshot_notificar = dict(self._contexto_jogo)
+        if snapshot_notificar is not None:
+            self._notificar_contexto(snapshot_notificar)
 
     def iniciar(self) -> None:
         try:
@@ -342,19 +535,25 @@ class WakfuLogWatcher:
         posicao_atual = self._semear_estado_jogo_do_arquivo()
 
         while self._rodando and not self._stop_event.is_set():
+            log_existe = bool(self.caminho_log and os.path.isfile(self.caminho_log))
+
             if self.aguardar_wakfu_aberto:
                 ativo = wakfu_esta_aberto()
                 if not ativo:
                     if self._fim_combate_pendente_em is not None:
                         self._flush_buffer_combate()
                     self._notificar_estado_jogo(False)
+                    self._notificar_status(STATUS_STANDBY, log_existe=log_existe)
                     self._stop_event.wait(3.0)
                     continue
                 self._notificar_estado_jogo(True)
             else:
                 self._notificar_estado_jogo(True)
 
-            if not os.path.isfile(self.caminho_log):
+            if not log_existe:
+                if self._fim_combate_pendente_em is not None:
+                    self._flush_buffer_combate()
+                self._notificar_status(STATUS_LOG_AUSENTE, log_existe=False)
                 self._stop_event.wait(2.0)
                 continue
 
@@ -366,8 +565,7 @@ class WakfuLogWatcher:
                     if tamanho_real < posicao_atual:
                         if self._fim_combate_pendente_em is not None:
                             self._flush_buffer_combate()
-                        self.buffer_combate.clear()
-                        self.historico_estado_jogo.clear()
+                        self._resetar_apos_truncamento()
                         posicao_atual = 0
 
                     if tamanho_real > posicao_atual:
@@ -389,7 +587,11 @@ class WakfuLogWatcher:
             ):
                 self._flush_buffer_combate()
 
-            intervalo = 0.25 if self._fim_combate_pendente_em is not None else 0.8
+            pendente = self._fim_combate_pendente_em is not None
+            novo_status = STATUS_FINALIZANDO_COMBATE if pendente else STATUS_MONITORANDO
+            self._notificar_status(novo_status, log_existe=True)
+
+            intervalo = 0.25 if pendente else 0.8
             self._stop_event.wait(intervalo)
 
         if self._fim_combate_pendente_em is not None:
@@ -400,6 +602,9 @@ class WakfuLogWatcher:
         self._stop_event.set()
 
     def _processar_linhas(self, linhas: List[str], aguardar_continuacao: bool = False) -> None:
+        contexto_mudou = False
+        snapshot_ctx: Optional[dict] = None
+
         for linha in linhas:
             if not _eh_linha_relevante(linha):
                 continue
@@ -407,22 +612,31 @@ class WakfuLogWatcher:
             linha_limpa = linha.strip()
 
             if _tem_prefixo_jogo(linha_limpa):
-                if _eh_linha_persistente_jogo(linha_limpa):
-                    self.historico_estado_jogo.append(linha_limpa)
-                    if len(self.historico_estado_jogo) > _MAX_HISTORICO_ESTADO_JOGO:
-                        self.historico_estado_jogo = self.historico_estado_jogo[-_MAX_HISTORICO_ESTADO_JOGO:]
-                self.buffer_combate.append(linha_limpa)
+                with self._estado_lock:
+                    if _eh_linha_persistente_jogo(linha_limpa):
+                        self.historico_estado_jogo.append(linha_limpa)
+                        if len(self.historico_estado_jogo) > _MAX_HISTORICO_ESTADO_JOGO:
+                            self.historico_estado_jogo = self.historico_estado_jogo[-_MAX_HISTORICO_ESTADO_JOGO:]
+                        if _atualizar_contexto_com_linha(self._contexto_jogo, linha_limpa):
+                            contexto_mudou = True
+                            snapshot_ctx = dict(self._contexto_jogo)
+                    self.buffer_combate.append(linha_limpa)
                 continue
 
             if _eh_gatilho_fim_combate(linha_limpa):
-                self.buffer_combate.append(linha_limpa)
-                self._fim_combate_pendente_em = time.monotonic()
+                with self._estado_lock:
+                    self.buffer_combate.append(linha_limpa)
+                    self._fim_combate_pendente_em = time.monotonic()
                 continue
 
             if self._fim_combate_pendente_em is not None:
                 self._flush_buffer_combate()
 
-            self.buffer_combate.append(linha_limpa)
+            with self._estado_lock:
+                self.buffer_combate.append(linha_limpa)
+
+        if contexto_mudou and snapshot_ctx is not None:
+            self._notificar_contexto(snapshot_ctx)
 
         if not aguardar_continuacao and self._fim_combate_pendente_em is not None:
             self._flush_buffer_combate()
