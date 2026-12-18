@@ -454,7 +454,7 @@ def inferir_classes_por_eventos(classes_participantes: Dict[str, str], eventos: 
         atacante_raw = str(evento.get("Atacante") or "").strip()
         if not atacante_raw:
             continue
-        nome_alvo = atacante_raw if atacante_raw in classes else pendentes_por_norm.get(_normalizar_texto(atacante_raw))
+        nome_alvo = pendentes_por_norm.get(_normalizar_texto(atacante_raw))
         if not nome_alvo or classes.get(nome_alvo) != "Desconhecida":
             continue
 
@@ -732,16 +732,14 @@ def deduzir_vencedor_por_eliminacao(
 def classificar_tipo_combate(classes_participantes: Dict[str, str], modo: Optional[str] = None) -> str:
     participantes = {
         p: cls for p, cls in classes_participantes.items()
-        if p and p != "Sistema" and cls != "Sistema"
+        if p
+        and str(p).strip().casefold() != "sistema"
+        and str(cls or "").strip().casefold() != "sistema"
     }
     if len(participantes) < 2:
         return "Ignorado"
 
-    modo_normalizado = (modo or "").strip().lower()
-    if modo_normalizado == "pvp":
-        return "PvP"
-
-    # 1. Chefes, monstros comuns, invocações ou companheiros caracterizam combate PvM
+    # 1. Chefes, monstros comuns, invocações ou companheiros têm prioridade sobre o modo salvo
     if any(eh_chefe_pvm(p) or eh_companheiro(p) for p in participantes):
         return "PvM"
 
@@ -749,7 +747,13 @@ def classificar_tipo_combate(classes_participantes: Dict[str, str], modo: Option
         p for p, cls in participantes.items()
         if not _possui_classe_jogavel(cls) and _eh_entidade_pvm_inimiga(p)
     }
-    if entidades_pvm or modo_normalizado == "pvm":
+    if entidades_pvm:
+        return "PvM"
+
+    modo_normalizado = (modo or "").strip().lower()
+    if modo_normalizado == "pvp":
+        return "PvP"
+    if modo_normalizado == "pvm":
         return "PvM"
 
     # 2. Sem entidades PvM detectadas: diferencia PvP de PvM contra monstros não catalogados
@@ -796,7 +800,8 @@ def classificar_categoria_combate(
 
     if stasis_level is not None:
         try:
-            if int(stasis_level) < 2:
+            stasis_int = int(stasis_level)
+            if stasis_int < 2 or stasis_int > 10:
                 return CATEGORIA_COMMON
         except (TypeError, ValueError):
             return CATEGORIA_COMMON

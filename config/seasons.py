@@ -1,12 +1,14 @@
 # [ARQUIVO ESPELHADO AUTOMATICAMENTE DE wakfu_report — NÃO EDITE AQUI]
 # Altere o arquivo original em wakfu_report e execute: python sync_core.py
 
-"""Definição oficial das temporadas competitivas e regras de Elo PvM do TickTatics."""
+"""Definição oficial das temporadas competitivas e regras de Elo PvM do TikTatics."""
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import math
-from typing import Dict, Iterable, List, Optional, Tuple
+import re
+from typing import Callable, Dict, Iterable, List, Optional, Tuple
+import unicodedata
 
 
 @dataclass(frozen=True)
@@ -23,7 +25,7 @@ class Season:
 SEASONS: Dict[str, Season] = {
     "season_0": Season(
         id="season_0",
-        name="Temporada 0 (Beta)",
+        name="Pré Temporada 0 (Beta)",
         start_at="2026-11-01T00:00:00+00:00",
         end_at=None,
         is_active=True,
@@ -41,6 +43,20 @@ SEASONS: Dict[str, Season] = {
 }
 
 DEFAULT_SEASON_ID = "season_0"
+
+# Fonte única de aliases legados de chefes/calabouços (compartilhada com as views e o anti-farm).
+ALIASES_BOSS_LEGADO: Dict[str, str] = {
+    "arvraknela": "Arvraknela",
+    "arvraknes": "Arvraknela",
+    "calabouco arakne": "Arvraknela",
+    "calabouço arakne": "Arvraknela",
+    "calabouco arvrakne": "Arvraknela",
+    "calabouço arvrakne": "Arvraknela",
+}
+
+_EPOCH_MIN_UTC = datetime.min.replace(tzinfo=timezone.utc)
+_PREFIXOS_CONTEUDO_RE = re.compile(r"^(?:calabouco|dg|dungeon)(?:\s*[-:]\s*|\s+)")
+_ESPACOS_RE = re.compile(r"\s+")
 
 TIERS_ELO_PVM: List[dict] = [
     {
@@ -154,6 +170,10 @@ TIERS_ELO_PVM: List[dict] = [
     },
 ]
 
+_MAPA_TIERS_POR_NOME: Dict[str, Tuple[int, dict]] = {
+    t["nome"]: (i, t) for i, t in enumerate(TIERS_ELO_PVM)
+}
+
 TIER_SEM_ELO: dict = {
     "nome": "Sem Elo",
     "icone": "⚔️",
@@ -168,6 +188,21 @@ TIER_SEM_ELO: dict = {
 ORDEM_ELOS: Dict[str, int] = {
     tier["nome"]: idx for idx, tier in enumerate(reversed(TIERS_ELO_PVM), start=1)
 }
+
+_CATEGORIAS_NAO_RANKEADAS = frozenset(
+    {"pvp", "common", "luta comum", "comum", "pvm_common", "unranked"}
+)
+_CATEGORIAS_PVM_RANKEADO = frozenset(
+    {"pvm_ranked", "pvm rankeado", "ranked", "ranked_pvm"}
+)
+
+
+def normalizar_nome_boss(nome: object) -> str:
+    """Resolve aliases legados de chefes/calabouços preservando o nome original quando desconhecido."""
+    texto = _ESPACOS_RE.sub(" ", str(nome or "").strip())
+    if not texto:
+        return ""
+    return ALIASES_BOSS_LEGADO.get(texto.casefold(), texto)
 
 
 def listar_temporadas() -> List[Season]:
@@ -223,7 +258,7 @@ def _parse_iso_datetime(valor: Optional[str]) -> Optional[datetime]:
     texto = str(valor).strip()
     if not texto:
         return None
-    if texto.endswith("Z"):
+    if texto.endswith(("Z", "z")):
         texto = texto[:-1] + "+00:00"
     try:
         dt = datetime.fromisoformat(texto)
@@ -237,18 +272,34 @@ def _parse_iso_datetime(valor: Optional[str]) -> Optional[datetime]:
     return dt.astimezone(timezone.utc)
 
 
-def partida_pertence_a_temporada(
-    partida: dict,
+def _compilar_escopo_temporada(
     season_id: Optional[str] = None,
-    campo_timestamp: str = "match_timestamp",
-) -> bool:
+) -> Tuple[Season, bool, frozenset[str], Optional[datetime], Optional[datetime]]:
     temporada = obter_temporada(season_id)
-    season_partida = str(partida.get("season_id") or "").strip()
-    if season_partida:
-        return season_partida in ids_temporada(temporada.id)
-
+    if temporada.id == "all_time":
+        return temporada, True, frozenset(), None, None
+    ids_cf = frozenset(ident.casefold() for ident in ids_temporada(temporada.id))
     inicio = _parse_iso_datetime(temporada.start_at)
     fim = _parse_iso_datetime(temporada.end_at)
+    return temporada, False, ids_cf, inicio, fim
+
+
+def _partida_no_escopo_temporada(
+    partida: dict,
+    *,
+    is_all_time: bool,
+    ids_cf: frozenset[str],
+    inicio: Optional[datetime],
+    fim: Optional[datetime],
+    campo_timestamp: str = "match_timestamp",
+) -> bool:
+    if is_all_time:
+        return True
+
+    season_partida = str(partida.get("season_id") or "").strip()
+    if season_partida:
+        return season_partida.casefold() in ids_cf
+
     if inicio is None and fim is None:
         return True
 
@@ -269,14 +320,39 @@ def partida_pertence_a_temporada(
     return True
 
 
+def partida_pertence_a_temporada(
+    partida: dict,
+    season_id: Optional[str] = None,
+    campo_timestamp: str = "match_timestamp",
+) -> bool:
+    _, is_all_time, ids_cf, inicio, fim = _compilar_escopo_temporada(season_id)
+    return _partida_no_escopo_temporada(
+        partida,
+        is_all_time=is_all_time,
+        ids_cf=ids_cf,
+        inicio=inicio,
+        fim=fim,
+        campo_timestamp=campo_timestamp,
+    )
+
+
 def filtrar_por_temporada(
     partidas: Iterable[dict],
     season_id: Optional[str] = None,
     campo_timestamp: str = "match_timestamp",
 ) -> List[dict]:
+    _, is_all_time, ids_cf, inicio, fim = _compilar_escopo_temporada(season_id)
     return [
-        p for p in partidas
-        if partida_pertence_a_temporada(p, season_id=season_id, campo_timestamp=campo_timestamp)
+        p
+        for p in partidas
+        if _partida_no_escopo_temporada(
+            p,
+            is_all_time=is_all_time,
+            ids_cf=ids_cf,
+            inicio=inicio,
+            fim=fim,
+            campo_timestamp=campo_timestamp,
+        )
     ]
 
 
@@ -286,8 +362,83 @@ def _to_int(valor: object, default: int = 0) -> int:
     try:
         num = float(valor)
         return int(num) if math.isfinite(num) else default
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
+
+
+def _to_bool(valor: object) -> bool:
+    if isinstance(valor, bool):
+        return valor
+    if isinstance(valor, (int, float)):
+        return valor != 0 and math.isfinite(float(valor))
+    if isinstance(valor, str):
+        return valor.strip().casefold() in {"true", "1", "yes", "sim", "t", "y"}
+    return False
+
+
+def _primeiro_texto_nao_vazio(*valores: object) -> str:
+    for valor in valores:
+        if valor is None:
+            continue
+        texto = str(valor).strip()
+        if texto:
+            return texto
+    return ""
+
+
+def _eh_combate_pvm_rankeado(item: dict, comb: dict) -> bool:
+    raw_cat = _primeiro_texto_nao_vazio(
+        comb.get("combat_category"),
+        comb.get("_combat_category"),
+        item.get("combat_category"),
+        item.get("_combat_category"),
+    ).casefold()
+    modo = _primeiro_texto_nao_vazio(
+        comb.get("modo"),
+        comb.get("match_type"),
+        comb.get("_modo_detectado"),
+    ).casefold()
+
+    if raw_cat in _CATEGORIAS_NAO_RANKEADAS or modo == "pvp":
+        return False
+    if raw_cat in _CATEGORIAS_PVM_RANKEADO:
+        return True
+
+    ranked_raw = (
+        comb.get("is_ranked_pvm")
+        if comb.get("is_ranked_pvm") is not None
+        else comb.get("_is_ranked_pvm")
+    )
+    return modo == "pvm" and _to_bool(ranked_raw)
+
+
+def _normalizar_chave_conteudo(
+    comb: dict,
+    adjusted_level: int,
+    normalizar_nome_fn: Optional[Callable[[str], str]] = None,
+) -> str:
+    nome_bruto = _primeiro_texto_nao_vazio(
+        comb.get("canonical_boss_name"),
+        comb.get("boss_name"),
+        comb.get("dungeon_name"),
+        comb.get("titulo"),
+    )
+    if not nome_bruto:
+        return f"lvl:{adjusted_level}"
+
+    resolver = normalizar_nome_fn or normalizar_nome_boss
+    nome_resolvido = str(resolver(nome_bruto) or "").strip()
+    if nome_resolvido:
+        nome_bruto = nome_resolvido
+
+    sem_acentos = "".join(
+        ch for ch in unicodedata.normalize("NFKD", nome_bruto) if not unicodedata.combining(ch)
+    )
+    normalizado = _ESPACOS_RE.sub(" ", sem_acentos.strip().casefold())
+    sem_prefixo = _PREFIXOS_CONTEUDO_RE.sub("", normalizado).strip()
+    chave_final = sem_prefixo if len(sem_prefixo) >= 3 else normalizado
+    # Segunda passada resolve aliases caso o prefixo (ex.: "DG Calabouço Arakne") mascarasse a chave.
+    return ALIASES_BOSS_LEGADO.get(chave_final, chave_final).casefold()
 
 
 def calcular_pontos_vitoria_pvm(content_type: str, adjusted_level: int = 0, stasis_level: int = 0) -> int:
@@ -378,12 +529,10 @@ def avaliar_tier_pvm(
             proximo_tier = TIERS_ELO_PVM[idx - 1] if idx > 0 else None
             break
 
-    if tier_atual["nome"] == "Sem Elo" and elo_salvo_nome:
-        mapa_tiers = {t["nome"]: (i, t) for i, t in enumerate(TIERS_ELO_PVM)}
-        if elo_salvo_nome in mapa_tiers:
-            i_salvo, t_salvo = mapa_tiers[elo_salvo_nome]
-            tier_atual = t_salvo
-            proximo_tier = TIERS_ELO_PVM[i_salvo - 1] if i_salvo > 0 else None
+    if tier_atual["nome"] == "Sem Elo" and elo_salvo_nome in _MAPA_TIERS_POR_NOME:
+        i_salvo, t_salvo = _MAPA_TIERS_POR_NOME[elo_salvo_nome]
+        tier_atual = t_salvo
+        proximo_tier = TIERS_ELO_PVM[i_salvo - 1] if i_salvo > 0 else None
 
     if proximo_tier:
         piso = int(tier_atual.get("pontos_min", 0))
@@ -433,6 +582,8 @@ def avaliar_tier_pvm(
 def acumular_vitorias_pvm_temporada(
     historico: Iterable[dict],
     season_id: Optional[str] = None,
+    *,
+    normalizar_nome_fn: Optional[Callable[[str], str]] = None,
 ) -> dict:
     """
     Fonte única de verdade para cálculo de Elo PvM sazonal (usada pelo site e pelo agente desktop):
@@ -440,7 +591,7 @@ def acumular_vitorias_pvm_temporada(
     - Deduplica partidas onde múltiplos personagens da mesma conta participaram;
     - Ordena cronologicamente e aplica a regra anti-farm semanal ISO (reset segunda 00:00 UTC).
     """
-    temp = obter_temporada(season_id)
+    temp, is_all_time, ids_cf, inicio, fim = _compilar_escopo_temporada(season_id)
     vitorias_validas: List[Tuple[Optional[datetime], int, dict]] = []
     partidas_vistas: set[str] = set()
 
@@ -451,30 +602,35 @@ def acumular_vitorias_pvm_temporada(
         if not isinstance(comb, dict) or not comb:
             continue
 
-        modo = str(comb.get("modo") or comb.get("match_type") or "").strip().casefold()
-        if modo != "pvm" or not bool(comb.get("is_ranked_pvm", False)):
+        if not _eh_combate_pvm_rankeado(item, comb):
             continue
 
         content_type = str(comb.get("content_type") or "").strip().casefold()
         if content_type == "ignored":
             continue
 
-        vencedor = str(comb.get("time_vencedor") or comb.get("winner_team") or "").strip()
-        time_jogador = str(item.get("time") or item.get("team") or "").strip()
+        vencedor = _primeiro_texto_nao_vazio(comb.get("time_vencedor"), comb.get("winner_team"))
+        time_jogador = _primeiro_texto_nao_vazio(item.get("time"), item.get("team"))
         if not vencedor or time_jogador != vencedor:
             continue
 
-        if not partida_pertence_a_temporada(comb, season_id=temp.id, campo_timestamp="criado_em"):
+        if not _partida_no_escopo_temporada(
+            comb,
+            is_all_time=is_all_time,
+            ids_cf=ids_cf,
+            inicio=inicio,
+            fim=fim,
+            campo_timestamp="criado_em",
+        ):
             continue
 
-        match_uid = str(
-            comb.get("match_id")
-            or comb.get("hash_luta")
-            or comb.get("id")
-            or item.get("match_id")
-            or item.get("combate_id")
-            or f"row:{idx}"
-        ).strip()
+        match_uid = _primeiro_texto_nao_vazio(
+            comb.get("match_id"),
+            comb.get("hash_luta"),
+            comb.get("id"),
+            item.get("match_id"),
+            item.get("combate_id"),
+        ) or f"row:{idx}"
         if match_uid in partidas_vistas:
             continue
         partidas_vistas.add(match_uid)
@@ -486,7 +642,7 @@ def acumular_vitorias_pvm_temporada(
 
     vitorias_validas.sort(
         key=lambda entry: (
-            entry[0] or datetime.min.replace(tzinfo=timezone.utc),
+            entry[0] or _EPOCH_MIN_UTC,
             entry[1],
         )
     )
@@ -501,10 +657,9 @@ def acumular_vitorias_pvm_temporada(
         adjusted_level = _to_int(comb.get("adjusted_level"), 0)
         stasis_level = _to_int(comb.get("stasis_level"), 0)
         pontos_base = calcular_pontos_vitoria_pvm(content_type, adjusted_level, stasis_level)
-
-        nome_conteudo = str(
-            comb.get("dungeon_name") or comb.get("titulo") or f"lvl:{adjusted_level}"
-        ).strip().casefold()
+        nome_conteudo = _normalizar_chave_conteudo(
+            comb, adjusted_level, normalizar_nome_fn=normalizar_nome_fn
+        )
 
         if ts_utc is not None:
             iso = ts_utc.astimezone(timezone.utc).isocalendar()
@@ -518,6 +673,7 @@ def acumular_vitorias_pvm_temporada(
             pontos_ganhos = pontos_base
             melhor_semana[chave_semanal] = (stasis_level, pontos_base)
         elif stasis_level > prev_stasis:
+            # Mantém +1 pt mínimo por degrau de Estase até confirmação da regra de pontuação.
             pontos_ganhos = max(1, pontos_base - prev_pontos)
             melhor_semana[chave_semanal] = (stasis_level, max(prev_pontos, pontos_base))
         else:
