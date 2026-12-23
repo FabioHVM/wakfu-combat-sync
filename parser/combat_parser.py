@@ -1,13 +1,14 @@
 # [ARQUIVO ESPELHADO AUTOMATICAMENTE DE wakfu_report — NÃO EDITE AQUI]
 # Altere o arquivo original em wakfu_report e execute: python sync_core.py
 
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
 import json
 from pathlib import Path
 import re
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, FrozenSet, List, Optional, Set, Tuple
 import unicodedata
 import pandas as pd
 
@@ -16,7 +17,7 @@ from models.combat_event import CombatEvent
 from models.combat_state import CombatParserState
 from parser.regex_patterns import (
     RE_APLICA_ESTADO, RE_ARMADURA_DANO, RE_ARMADURA_GANHO, RE_BASE,
-    RE_BAU_CALABOUCO, RE_CURA, RE_DANO, RE_FICHA_CALABOUCO, RE_INVOCA,
+    RE_BAU_CALABOUCO_V2, RE_CURA, RE_DANO, RE_FICHA_CALABOUCO_V2, RE_INVOCA,
     RE_JOGO_BASE, RE_KO, RE_LANCA, RE_NIVEL_AJUSTADO, RE_NIVEL_REAL,
     RE_RECURSO, RE_RESIST, RE_SAIU_GRUPO,
 )
@@ -30,6 +31,7 @@ from services.telemetry import gerar_match_id
 __all__ = [
     "PARSER_VERSION",
     "extrair_combates_do_log",
+    "extrair_fichas_das_linhas",
 ]
 
 PARSER_VERSION = "1.5"
@@ -52,6 +54,11 @@ _ESTADOS_PILHA_IGNORADOS_PADRAO = {
 _FICHAS_IGNORADAS = {
     "modulox", "almaficha", "almach", "doze", "relíquia", "reliquia",
     "papai nowel", "nowel", "nataw",
+    "guilda", "guildas", "guild", "guilds", "gremio", "gremios", "guilde", "guildes",
+}
+_TERMOS_FICHA_GUILD_EVENTO = {
+    "guilda", "guildas", "guild", "guilds", "gremio", "gremios", "guilde", "guildes",
+    "evento", "event", "evento sazonal", "almanax", "nataw", "nowel", "halouine",
 }
 _GATILHOS_FIM = (
     "o combate terminou", "fim do combate",
@@ -86,24 +93,26 @@ _GATILHOS_ENTRADA_COMBATE = (
     "a rejoint automatiquement un combat",
     "se ha unido automáticamente a un combate",
 )
-_BAU_CALABOUCO_KEYWORDS = (
-    "baú do calabouço",
-    "bau do calabouco",
-    "dungeon chest",
-    "cofre de mazmorra",
-    "coffre de donjon",
+_RE_PREFIXO_BAU_GENERICO = re.compile(
+    r"^(?:ba[úu]s?\s+d[eo]\s+calabou[cç]o|dungeon\s+chests?|cofres?\s+de(?:\s+la)?\s+mazmorra|coffres?\s+(?:de|du)\s+donjon)(?:\s*[:\-]\s*|\s*)?",
+    re.IGNORECASE,
+)
+_RE_SUFIXO_BAU_EN = re.compile(r"\s+dungeon\s+chests?$", re.IGNORECASE)
+_RE_NIVEL_TAG_TRAILING = re.compile(
+    r"\s*\((?:n[ií]?v\.?|lv\.?|niv\.?)\s*\d{1,3}\)\s*$",
+    re.IGNORECASE,
+)
+_RE_NIVEL_TAG_SUFIXO = re.compile(
+    r"^\s*\(?(?:n[ií]?v\.?|lv\.?|niv\.?)\s*\d{1,3}\)?\s*$",
+    re.IGNORECASE,
 )
 _RE_NIVEL_ESTADO_COMBATE = re.compile(
     r"^(.+?):\s+(.+?)\s*\((?:N[ií]v\.|Lv\.|Niv\.)\s*(\d{1,3})\)",
     re.IGNORECASE,
 )
-_RE_FALLBACK_BAU_QTD = re.compile(r"(\d+)\s*x\b", re.IGNORECASE)
-_RE_FALLBACK_BAU_NOME = re.compile(
-    r"(?:ba[úu]s?\s+do\s+calabou[cç]o|dungeon\s+chests?|cofres?\s+de\s+mazmorra|coffres?\s+de\s+donjon)\s*:?\s*(.+?)\s*\.?$",
-    re.IGNORECASE,
-)
 _TIMEOUT_INATIVIDADE_COMBATE_SEG = 600
 _JANELA_RECOMPENSA_POS_FIM_SEG = 10
+_JANELA_MAX_RECOMPENSA_POS_FIM_SEG = 60
 
 
 def _normalizar_chave_estado(texto: object) -> str:
@@ -117,7 +126,118 @@ def _normalizar_chave_estado(texto: object) -> str:
     return " ".join(sem_acentos.split())
 
 
-@lru_cache(maxsize=1)
+def _ficha_eh_ignorada(nome_ficha: str) -> bool:
+    if not nome_ficha:
+        return True
+    for ig in _FICHAS_IGNORADAS | _TERMOS_FICHA_GUILD_EVENTO:
+        norm_ig = _normalizar_chave_estado(ig)
+        if norm_ig and re.search(rf"\b{re.escape(norm_ig)}\b", nome_ficha):
+            return True
+    return False
+
+
+def _parse_int_qtd(valor_str: str) -> int:
+    limpo = re.sub(r"[.,\s]", "", str(valor_str or "").strip())
+    return int(limpo) if limpo else 0
+
+
+def _extrair_qtd_v2(match: re.Match) -> Tuple[int, bool]:
+    gd = match.groupdict()
+    q_pre = gd.get("qty_pre")
+    q_post = gd.get("qty_post") or gd.get("qty_post_paren")
+    if q_pre and q_post:
+        n_pre = _parse_int_qtd(q_pre)
+        n_post = _parse_int_qtd(q_post)
+        if n_pre == n_post or n_pre == 1:
+            return max(0, n_post), False
+        if n_post == 1:
+            return max(0, n_pre), False
+        return max(0, n_pre), True
+    bruto = q_pre or q_post
+    if bruto:
+        return max(0, _parse_int_qtd(bruto)), False
+    return 1, False
+
+
+def _extrair_nome_item_v2(match: re.Match) -> str:
+    gd = match.groupdict()
+    return str(gd.get("item_bracket") or gd.get("item_plain") or "").strip()
+
+
+def _extrair_sufixo_bau(item_bau: str) -> str:
+    limpo = _RE_PREFIXO_BAU_GENERICO.sub("", item_bau).strip()
+    limpo = _RE_SUFIXO_BAU_EN.sub("", limpo).strip()
+    limpo = _RE_NIVEL_TAG_TRAILING.sub("", limpo).strip()
+    limpo = limpo.strip(" :-().")
+    if not limpo or _RE_NIVEL_TAG_SUFIXO.match(limpo):
+        return ""
+    return limpo
+
+
+def _resolver_dica_por_fichas(
+    fichas_coletadas: List[Tuple[str, int]],
+) -> Tuple[Optional[str], Optional[int]]:
+    """Consulta opcionalmente o catálogo de fichas sem risco de import circular."""
+    if not fichas_coletadas:
+        return None, None
+    try:
+        from services.stasis_detector import identificar_dg_por_ficha
+    except Exception:
+        return None, None
+    for nome_ficha, _ in fichas_coletadas:
+        res = identificar_dg_por_ficha(nome_ficha)
+        if res.status == "matched":
+            return res.dungeon_name, res.dungeon_level
+    return None, None
+
+
+def extrair_fichas_das_linhas(linhas_brutas: List[str]) -> List[Tuple[str, int]]:
+    """Extrai (nome_completo_ficha, quantidade) de linhas brutas [Registro de Jogo] sem descartar identidade."""
+    encontradas: List[Tuple[str, int]] = []
+    for linha in linhas_brutas or []:
+        m_jogo = RE_JOGO_BASE.match(str(linha).strip())
+        if not m_jogo:
+            continue
+        m_ficha = RE_FICHA_CALABOUCO_V2.match(m_jogo.group(2))
+        if not m_ficha:
+            continue
+        nome_item = _extrair_nome_item_v2(m_ficha)
+        if _ficha_eh_ignorada(_normalizar_chave_estado(nome_item)):
+            continue
+        qtd, ambiguo = _extrair_qtd_v2(m_ficha)
+        if not ambiguo and qtd > 0:
+            encontradas.append((nome_item, qtd))
+    return encontradas
+
+
+@lru_cache(maxsize=8)
+def _carregar_catalogo_estados_nivel_cached(
+    caminho_str: str,
+    mtime_ns: int,
+) -> Tuple[FrozenSet[str], FrozenSet[str]]:
+    confirmados: Set[str] = set()
+    ignorados: Set[str] = set(_ESTADOS_PILHA_IGNORADOS_PADRAO)
+    caminho = Path(caminho_str)
+    if not caminho.is_file():
+        return frozenset(confirmados), frozenset(ignorados)
+    try:
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+        if isinstance(dados, dict):
+            for item in (dados.get("confirmed_states") or []):
+                if isinstance(item, str):
+                    norm = _normalizar_chave_estado(item)
+                    if norm:
+                        confirmados.add(norm)
+            for item in (dados.get("ignored_stack_states") or []):
+                if isinstance(item, str):
+                    norm = _normalizar_chave_estado(item)
+                    if norm:
+                        ignorados.add(norm)
+    except Exception:
+        pass
+    return frozenset(confirmados), frozenset(ignorados)
+
+
 def _carregar_catalogo_estados_nivel() -> Tuple[Set[str], Set[str]]:
     """
     Carrega opcionalmente config/level_states_catalog.json:
@@ -125,25 +245,20 @@ def _carregar_catalogo_estados_nivel() -> Tuple[Set[str], Set[str]]:
         "confirmed_states": ["..."],
         "ignored_stack_states": ["..."]
     }
+    Recarrega automaticamente quando o arquivo é modificado (mtime_ns).
     """
-    confirmados: Set[str] = set()
-    ignorados: Set[str] = set(_ESTADOS_PILHA_IGNORADOS_PADRAO)
-    if not _LEVEL_STATES_CATALOG_PATH.is_file():
-        return confirmados, ignorados
     try:
-        dados = json.loads(_LEVEL_STATES_CATALOG_PATH.read_text(encoding="utf-8"))
-        if isinstance(dados, dict):
-            for item in (dados.get("confirmed_states") or []):
-                norm = _normalizar_chave_estado(item)
-                if norm:
-                    confirmados.add(norm)
-            for item in (dados.get("ignored_stack_states") or []):
-                norm = _normalizar_chave_estado(item)
-                if norm:
-                    ignorados.add(norm)
-    except Exception:
-        pass
-    return confirmados, ignorados
+        mtime_ns = _LEVEL_STATES_CATALOG_PATH.stat().st_mtime_ns
+    except OSError:
+        return set(), set(_ESTADOS_PILHA_IGNORADOS_PADRAO)
+    confirmados, ignorados = _carregar_catalogo_estados_nivel_cached(
+        str(_LEVEL_STATES_CATALOG_PATH),
+        mtime_ns,
+    )
+    return set(confirmados), set(ignorados)
+
+
+_carregar_catalogo_estados_nivel.cache_clear = _carregar_catalogo_estados_nivel_cached.cache_clear
 
 
 @dataclass
@@ -151,9 +266,12 @@ class _ContextoCalaboucoLuta:
     """Sinais transitórios da luta atual extraídos do chat de jogo e combate."""
     bau_calabouco: Optional[str] = None
     qtd_baus: int = 0
+    bau_ambiguo: bool = False
     qtd_fichas: int = 0
+    fichas_coletadas: List[Tuple[str, int]] = field(default_factory=list)
     vitoria_exp: bool = False
     derrota_explicitada: bool = False
+    autor_acao_atual: Optional[str] = None
     niveis_estados_jogadores: Dict[str, Set[int]] = field(default_factory=dict)
     estados_proprios_niveis: Dict[str, Dict[str, Set[int]]] = field(default_factory=dict)
     estados_todos_niveis: Dict[str, Dict[str, Set[int]]] = field(default_factory=dict)
@@ -161,9 +279,12 @@ class _ContextoCalaboucoLuta:
     def reset(self) -> None:
         self.bau_calabouco = None
         self.qtd_baus = 0
+        self.bau_ambiguo = False
         self.qtd_fichas = 0
+        self.fichas_coletadas.clear()
         self.vitoria_exp = False
         self.derrota_explicitada = False
+        self.autor_acao_atual = None
         self.niveis_estados_jogadores.clear()
         self.estados_proprios_niveis.clear()
         self.estados_todos_niveis.clear()
@@ -173,18 +294,26 @@ class _ContextoCalaboucoLuta:
         return bool(self.bau_calabouco or self.qtd_baus > 0)
 
     @property
+    def tem_bau_valido(self) -> bool:
+        return self.qtd_baus > 0 and not self.bau_ambiguo
+
+    @property
     def tem_recompensa_vitoria(self) -> bool:
-        return self.qtd_baus > 0 or self.qtd_fichas > 0
+        return self.tem_bau_valido
 
     @property
     def vitoria_confirmada(self) -> bool:
-        if self.derrota_explicitada and not self.tem_recompensa_vitoria:
+        # Drop válido de Baú do Calabouço ou Ficha de Calabouço confirma vitória.
+        # Apenas o Baú promove a luta a PvM Ranked; Ficha serve como auditoria.
+        if self.tem_bau_valido or self.qtd_fichas > 0:
+            return True
+        if self.derrota_explicitada:
             return False
-        return self.vitoria_exp or self.tem_recompensa_vitoria
+        return self.vitoria_exp
 
 
 def _parse_int_pt(valor_str: str) -> int:
-    return int(valor_str.replace(".", ""))
+    return int(str(valor_str).strip().replace(".", ""))
 
 
 def _parse_hora_rapido(hora: str) -> datetime:
@@ -237,10 +366,12 @@ def _eh_linha_mudanca_estado_grupo(conteudo_jogo: str) -> bool:
 
 
 def _eh_linha_recompensa_jogo(conteudo_jogo: str) -> bool:
-    if RE_BAU_CALABOUCO.match(conteudo_jogo) or RE_FICHA_CALABOUCO.match(conteudo_jogo):
+    if RE_BAU_CALABOUCO_V2.match(conteudo_jogo):
         return True
-    low = conteudo_jogo.lower()
-    return any(kw in low for kw in _BAU_CALABOUCO_KEYWORDS)
+    if (m_ficha := RE_FICHA_CALABOUCO_V2.match(conteudo_jogo)):
+        nome_item = _extrair_nome_item_v2(m_ficha)
+        return not _ficha_eh_ignorada(_normalizar_chave_estado(nome_item))
+    return False
 
 
 def _processar_linha_jogo(
@@ -249,6 +380,7 @@ def _processar_linha_jogo(
     ctx_luta: _ContextoCalaboucoLuta,
     linha_bruta: Optional[str] = None,
     linhas_estado_ativo: Optional[Dict[str, str]] = None,
+    capturar_recompensas: bool = True,
 ) -> None:
     if (m_adj := RE_NIVEL_AJUSTADO.match(conteudo_jogo)):
         chave = m_adj.group(1).strip().casefold()
@@ -260,27 +392,31 @@ def _processar_linha_jogo(
             linhas_estado_ativo[chave] = linha_bruta
     elif (m_real := RE_NIVEL_REAL.match(conteudo_jogo)):
         chave = m_real.group(1).strip().casefold()
+        raw_lvl = m_real.group(2)
         estado_modulacao[chave] = {
             "modulated": False,
-            "level": int(m_real.group(2)),
+            "level": int(raw_lvl) if raw_lvl is not None else None,
         }
         if linhas_estado_ativo is not None:
             linhas_estado_ativo.pop(chave, None)
-    elif (m_bau := RE_BAU_CALABOUCO.match(conteudo_jogo)):
-        ctx_luta.qtd_baus += int(m_bau.group(1) or 1)
-        ctx_luta.bau_calabouco = m_bau.group(2).strip()
-    elif any(kw in conteudo_jogo.lower() for kw in _BAU_CALABOUCO_KEYWORDS):
-        m_qtd = _RE_FALLBACK_BAU_QTD.search(conteudo_jogo)
-        ctx_luta.qtd_baus += int(m_qtd.group(1)) if m_qtd else 1
-        if not ctx_luta.bau_calabouco:
-            m_nome = _RE_FALLBACK_BAU_NOME.search(conteudo_jogo)
-            ctx_luta.bau_calabouco = (
-                m_nome.group(1).strip() if m_nome else conteudo_jogo.strip().rstrip(".")
-            )
-    elif (m_ficha := RE_FICHA_CALABOUCO.match(conteudo_jogo)):
-        nome_ficha = _normalizar_chave_estado(m_ficha.group(2) or m_ficha.group(3) or "")
-        if nome_ficha and not any(_normalizar_chave_estado(ig) in nome_ficha for ig in _FICHAS_IGNORADAS):
-            ctx_luta.qtd_fichas += int(m_ficha.group(1) or 1)
+    elif (m_bau := RE_BAU_CALABOUCO_V2.match(conteudo_jogo)):
+        if capturar_recompensas:
+            qtd_bau, ambiguo = _extrair_qtd_v2(m_bau)
+            if ambiguo:
+                ctx_luta.bau_ambiguo = True
+            elif qtd_bau > 0:
+                ctx_luta.qtd_baus += qtd_bau
+            nome_bau = _extrair_sufixo_bau(_extrair_nome_item_v2(m_bau))
+            if nome_bau:
+                ctx_luta.bau_calabouco = nome_bau
+    elif (m_ficha := RE_FICHA_CALABOUCO_V2.match(conteudo_jogo)):
+        if capturar_recompensas:
+            nome_item_ficha = _extrair_nome_item_v2(m_ficha)
+            if not _ficha_eh_ignorada(_normalizar_chave_estado(nome_item_ficha)):
+                qtd_ficha, ambiguo = _extrair_qtd_v2(m_ficha)
+                if not ambiguo and qtd_ficha > 0:
+                    ctx_luta.qtd_fichas += qtd_ficha
+                    ctx_luta.fichas_coletadas.append((nome_item_ficha, qtd_ficha))
     elif (m_saiu := RE_SAIU_GRUPO.match(conteudo_jogo)):
         chave = m_saiu.group(1).strip().casefold()
         estado_modulacao.pop(chave, None)
@@ -360,12 +496,85 @@ def _avaliar_estados_nivel_jogador(
     return None
 
 
+def _consenso_nivel(valores: List[int]) -> Optional[int]:
+    if not valores:
+        return None
+    contagem = Counter(valores)
+    max_freq = max(contagem.values())
+    return min(lvl for lvl, freq in contagem.items() if freq == max_freq)
+
+
+def _resolver_nivel_consenso_luta(
+    jogadores: List[str],
+    expected_level: Optional[int],
+    niveis_mod_confirmados: List[int],
+    ctx_luta: _ContextoCalaboucoLuta,
+    token_level_hint: Optional[int] = None,
+) -> Optional[int]:
+    confirmados, ignorados = _carregar_catalogo_estados_nivel()
+    niveis_cat_jogadores: List[int] = []
+    niveis_estados_estaveis: List[int] = []
+    for j in jogadores:
+        chave_j = j.strip().casefold()
+        proprios_j = ctx_luta.estados_proprios_niveis.get(chave_j) or {}
+        todos_j = ctx_luta.estados_todos_niveis.get(chave_j) or {}
+
+        if confirmados:
+            cat_prop = [
+                next(iter(nvs_p))
+                for est_n, nvs_p in proprios_j.items()
+                if est_n in confirmados
+                and est_n not in ignorados
+                and len(todos_j.get(est_n) or nvs_p) == 1
+                and next(iter(nvs_p)) >= 20
+            ]
+            cat_todos = [
+                next(iter(nvs))
+                for est_n, nvs in todos_j.items()
+                if est_n in confirmados
+                and est_n not in ignorados
+                and len(nvs) == 1
+                and next(iter(nvs)) >= 20
+            ]
+            escolhidos_cat = cat_prop or cat_todos
+            if escolhidos_cat:
+                nivel_cat_j = _consenso_nivel(escolhidos_cat)
+                if nivel_cat_j is not None:
+                    niveis_cat_jogadores.append(nivel_cat_j)
+
+        candidatos_j = [
+            next(iter(nvs))
+            for est_n, nvs in todos_j.items()
+            if est_n not in ignorados and len(nvs) == 1 and next(iter(nvs)) >= 20
+        ]
+        if candidatos_j:
+            nivel_est_j = _consenso_nivel(candidatos_j)
+            if nivel_est_j is not None:
+                niveis_estados_estaveis.append(nivel_est_j)
+
+    return (
+        expected_level
+        or _consenso_nivel(niveis_mod_confirmados)
+        or _consenso_nivel(niveis_cat_jogadores)
+        or token_level_hint
+        or _consenso_nivel(niveis_estados_estaveis)
+    )
+
+
 def _avaliar_ranked_pvm(
     participantes: List[str],
     estado_modulacao: Dict[str, dict],
     donos_invocacoes: Dict[str, str],
     ctx_luta: _ContextoCalaboucoLuta,
+    vitoria_confirmada: Optional[bool] = None,
+    nocautes: Optional[Set[str]] = None,
+    inimigos_derrotados: Optional[bool] = None,
+    audit_flags: Optional[List[str]] = None,
 ) -> Tuple[bool, Optional[int], Optional[str]]:
+    def _marcar(flag: str) -> None:
+        if audit_flags is not None and flag not in audit_flags:
+            audit_flags.append(flag)
+
     chefes = [p for p in participantes if eh_chefe_pvm(p)]
     if not chefes and not ctx_luta.tem_bau_calabouco:
         return False, None, None
@@ -375,9 +584,16 @@ def _avaliar_ranked_pvm(
         None,
     )
     expected_level: Optional[int] = info_dg.get("expected_modulated_level") if info_dg else None
+    dungeon_fallback = info_dg.get("dungeon_name") if info_dg else None
+    token_level_hint: Optional[int] = None
+    if not chefes and ctx_luta.fichas_coletadas:
+        dg_ficha, token_level_hint = _resolver_dica_por_fichas(ctx_luta.fichas_coletadas)
+        if not dungeon_fallback and dg_ficha:
+            dungeon_fallback = dg_ficha
+
     dungeon_name: Optional[str] = _formatar_nome_dungeon(
         ctx_luta.bau_calabouco,
-        info_dg.get("dungeon_name") if info_dg else None,
+        dungeon_fallback,
     )
 
     jogadores = [
@@ -391,7 +607,7 @@ def _avaliar_ranked_pvm(
         return False, expected_level, dungeon_name
 
     niveis_mod_confirmados: List[int] = []
-    alguem_desmodulado = False
+    divergencia_modulacao = False
 
     for jogador in jogadores:
         chave_j = jogador.strip().casefold()
@@ -408,68 +624,73 @@ def _avaliar_ranked_pvm(
             if status_est == "modulated":
                 if st is None or not st.get("modulated") or st.get("level") != nivel_est:
                     st_efetivo = {"modulated": True, "level": nivel_est}
-                    # Só persiste globalmente quando confirmado pelo catálogo;
-                    # heurística genérica vale apenas para a luta atual.
-                    if eh_catalogo:
-                        estado_modulacao[chave_j] = st_efetivo
             elif status_est == "unmodulated" and eh_catalogo:
                 st_efetivo = {"modulated": False, "level": nivel_est}
-                estado_modulacao[chave_j] = st_efetivo
+
+        if st is not None and not st.get("modulated"):
+            st_efetivo = st
 
         if st_efetivo is not None:
             if not st_efetivo.get("modulated"):
-                alguem_desmodulado = True
+                divergencia_modulacao = True
                 continue
             lvl = st_efetivo.get("level")
             if expected_level is not None and lvl != expected_level:
-                if not ctx_luta.tem_bau_calabouco:
-                    return False, expected_level, dungeon_name
+                divergencia_modulacao = True
+                continue
             if isinstance(lvl, int):
                 niveis_mod_confirmados.append(lvl)
 
-    # Regra oficial: Baú do Calabouço só dropa em modo competitivo (modulado).
-    # O corte de Estase >= 2 (para separar E1 de E2+) é feito em stasis_detector.py.
-    if ctx_luta.tem_bau_calabouco:
-        niveis_estados_estaveis: List[int] = []
-        _, ignorados = _carregar_catalogo_estados_nivel()
-        for j in jogadores:
-            chave_j = j.strip().casefold()
-            todos_j = ctx_luta.estados_todos_niveis.get(chave_j) or {}
-            candidatos_j = [
-                next(iter(nvs))
-                for est_n, nvs in todos_j.items()
-                if est_n not in ignorados and len(nvs) == 1 and next(iter(nvs)) >= 20
-            ]
-            if candidatos_j:
-                niveis_estados_estaveis.append(min(candidatos_j))
+    vitoria_eff = ctx_luta.vitoria_confirmada if vitoria_confirmada is None else bool(vitoria_confirmada)
+    if ctx_luta.bau_ambiguo:
+        _marcar("ambiguous_chest_qty")
 
-        nivel_confirmado = (
-            expected_level
-            or (niveis_mod_confirmados[0] if niveis_mod_confirmados else None)
-            or (niveis_estados_estaveis[0] if niveis_estados_estaveis else None)
-        )
-        for jogador in jogadores:
-            chave_j = jogador.strip().casefold()
-            if nivel_confirmado is not None:
-                estado_modulacao[chave_j] = {
-                    "modulated": True,
-                    "level": nivel_confirmado,
-                }
+    nivel_confirmado = _resolver_nivel_consenso_luta(
+        jogadores=jogadores,
+        expected_level=expected_level,
+        niveis_mod_confirmados=niveis_mod_confirmados,
+        ctx_luta=ctx_luta,
+        token_level_hint=token_level_hint,
+    )
+
+    # Regra provisória: qualquer derrota contra chefe catalogado entra como PvM Ranked
+    # (sem contabilizar baú/Estase) até haver mais dados de estados/magias.
+    if not vitoria_eff:
+        if chefes:
+            _marcar("provisional_boss_defeat_ranked")
+            return True, nivel_confirmado, dungeon_name
+        return False, nivel_confirmado, dungeon_name
+
+    # Em vitória, somente drop válido de Baú do Calabouço promove a luta para PvM Ranked.
+    # Estado antigo de modulação não bloqueia drop válido de baú (registra em auditoria).
+    if not ctx_luta.tem_bau_valido:
+        return False, nivel_confirmado, dungeon_name
+
+    if ctx_luta.qtd_fichas == 0:
+        _marcar("chest_without_tokens")
+    if divergencia_modulacao:
+        _marcar("stale_modulation_overridden_by_chest")
+
+    if chefes:
+        chefe_derrotado = True if nocautes is None else any(c in nocautes for c in chefes)
+        if not chefe_derrotado:
+            return False, nivel_confirmado, dungeon_name
         return True, nivel_confirmado, dungeon_name
 
-    if alguem_desmodulado:
-        return False, expected_level, dungeon_name
+    # Chefe ausente em eh_chefe_pvm, mas houve vitória com Baú do Calabouço válido:
+    # aceita se houve derrota de inimigo (ou se chamador não passou nocautes/inimigos_derrotados).
+    if inimigos_derrotados is not None:
+        teve_inimigo_derrotado = bool(inimigos_derrotados)
+    elif nocautes is not None:
+        teve_inimigo_derrotado = bool(nocautes)
+    else:
+        teve_inimigo_derrotado = True
 
-    if not niveis_mod_confirmados or len(set(niveis_mod_confirmados)) != 1:
-        return False, expected_level, dungeon_name
+    if not teve_inimigo_derrotado:
+        return False, nivel_confirmado, dungeon_name
 
-    nivel_final = expected_level or niveis_mod_confirmados[0]
-    for jogador in jogadores:
-        estado_modulacao.setdefault(
-            jogador.strip().casefold(),
-            {"modulated": True, "level": nivel_final},
-        )
-    return True, nivel_final, dungeon_name
+    _marcar("unmapped_boss_with_chest")
+    return True, nivel_confirmado, dungeon_name
 
 
 def _registrar_nivel_estado_combate(
@@ -509,14 +730,15 @@ def _registrar_nivel_estado_combate(
     if nivel >= 20:
         ctx_luta.niveis_estados_jogadores.setdefault(chave_alvo, set()).add(nivel)
 
-    if (
-        state.personagem_ativo != "Sistema"
-        and _resolver_dono(state, state.personagem_ativo).strip().casefold() == chave_alvo
-    ):
+    if ctx_luta.autor_acao_atual and ctx_luta.autor_acao_atual == chave_alvo:
         ctx_luta.estados_proprios_niveis.setdefault(chave_alvo, {}).setdefault(chave_estado, set()).add(nivel)
 
 
-def _processar_evento_combate(conteudo: str, state: CombatParserState) -> None:
+def _processar_evento_combate(
+    conteudo: str,
+    state: CombatParserState,
+    ctx_luta: Optional[_ContextoCalaboucoLuta] = None,
+) -> None:
     if (m_inv := RE_INVOCA.match(conteudo)):
         invocador = _resolver_dono(state, m_inv.group(1).strip())
         invocacao = m_inv.group(2).strip()
@@ -534,6 +756,8 @@ def _processar_evento_combate(conteudo: str, state: CombatParserState) -> None:
     if any(g in conteudo.lower() for g in _GATILHOS_TURNO):
         state.turno_atual += 1
         state.magia_ativa = "Fim de Turno / Estado"
+        if ctx_luta is not None:
+            ctx_luta.autor_acao_atual = None
         return
 
     if (m_est := RE_APLICA_ESTADO.match(conteudo)) and state.personagem_ativo != "Sistema":
@@ -555,6 +779,8 @@ def _processar_evento_combate(conteudo: str, state: CombatParserState) -> None:
                 state.classes_detectadas[quem] = normalizar_classe(classe)
             else:
                 state.classes_detectadas.setdefault(quem, "Desconhecida")
+        if ctx_luta is not None:
+            ctx_luta.autor_acao_atual = _resolver_dono(state, state.personagem_ativo).strip().casefold()
         return
 
     if (m_dano := RE_DANO.match(conteudo)):
@@ -685,33 +911,41 @@ def _construir_combate(
     nocautes_filtrados = {
         p: t for p, t in state.nocautes_turnos.items() if p in participantes
     }
-    is_ranked_pvm, adjusted_level, dungeon_name = _avaliar_ranked_pvm(
-        participantes, estado_modulacao, state.donos_invocacoes, ctx_luta
-    )
-
-    if somente_ranked_pvm and not is_ranked_pvm:
-        return None
-
     tem_entidade_pvm = any(
         eh_chefe_pvm(p) or eh_monstro_comum(p) or eh_companheiro(p)
         for p in participantes
     )
-    modo_final = "pvm" if (is_ranked_pvm or tem_entidade_pvm) else state.mode
+    modo_final = "pvm" if (ctx_luta.tem_bau_calabouco or tem_entidade_pvm) else state.mode
 
-    # No Wakfu não existe empate: o golpe fatal que encerra o combate não gera linha "foi nocauteado!".
-    # Além disso, o jogo concede EXP pelos mobs derrotados mesmo em derrota.
-    # Por isso, em PvM checamos os nocautes reais antes de confiar em vitoria_exp.
+    audit_flags: List[str] = []
     vitoria_final = ctx_luta.vitoria_confirmada
+    inimigos_derrotados: Optional[bool] = None
+
     if modo_final == "pvm":
         times_pvm = times_padrao_pvm(participantes, classes_participantes, eventos_dicts)
         azuis = [p for p in participantes if times_pvm.get(p) == "Azul"]
         vermelhos = [p for p in participantes if times_pvm.get(p) == "Vermelho"]
         azuis_todos_ko = bool(azuis) and all(p in nocautes_filtrados for p in azuis)
         vermelhos_todos_ko = bool(vermelhos) and all(p in nocautes_filtrados for p in vermelhos)
+        sinal_derrota_luta = bool(
+            ctx_luta.derrota_explicitada or (azuis_todos_ko and not vermelhos_todos_ko)
+        )
 
-        if ctx_luta.derrota_explicitada and not ctx_luta.tem_recompensa_vitoria:
+        # No Wakfu não existe empate: o golpe fatal não gera "foi nocauteado!" e EXP pode cair em derrota.
+        # Baú válido prevalece como vitória rankeada; Ficha válida confirma vitória apenas para auditoria
+        # (evitando falsa derrota contra Boss), sem substituir o Baú.
+        if ctx_luta.tem_bau_valido:
+            vitoria_final = True
+            if sinal_derrota_luta:
+                audit_flags.append("chest_with_defeat_signal")
+        elif ctx_luta.qtd_fichas > 0:
+            vitoria_final = True
+            audit_flags.append("tokens_without_chest")
+            if sinal_derrota_luta:
+                audit_flags.append("tokens_with_defeat_signal")
+        elif ctx_luta.derrota_explicitada:
             vitoria_final = False
-        elif azuis_todos_ko and not vermelhos_todos_ko and not ctx_luta.tem_recompensa_vitoria:
+        elif azuis_todos_ko and not vermelhos_todos_ko:
             vitoria_final = False
         elif vermelhos_todos_ko and not azuis_todos_ko:
             vitoria_final = True
@@ -720,6 +954,25 @@ def _construir_combate(
         for p in participantes:
             if times_pvm.get(p) == lado_derrotado and p not in nocautes_filtrados:
                 nocautes_filtrados[p] = state.turno_atual
+
+        inimigos_derrotados = (
+            any(p in nocautes_filtrados for p in vermelhos)
+            if vermelhos
+            else bool(nocautes_filtrados)
+        )
+
+    is_ranked_pvm, adjusted_level, dungeon_name = _avaliar_ranked_pvm(
+        participantes,
+        estado_modulacao,
+        state.donos_invocacoes,
+        ctx_luta,
+        vitoria_confirmada=vitoria_final,
+        nocautes=set(nocautes_filtrados.keys()),
+        inimigos_derrotados=inimigos_derrotados,
+        audit_flags=audit_flags,
+    )
+    if somente_ranked_pvm and not is_ranked_pvm:
+        return None
 
     combate = Combat(
         titulo=f"Combate #{indice} ({state.hora_inicio}) — {' vs '.join(participantes[:4])}",
@@ -731,15 +984,17 @@ def _construir_combate(
         ended_at=hora_fim,
         parser_version=PARSER_VERSION,
         mode=modo_final,
+        is_ranked_pvm=is_ranked_pvm,
+        adjusted_level=adjusted_level,
+        dungeon_name=dungeon_name,
+        chest_count=ctx_luta.qtd_baus,
+        dungeon_token_count=ctx_luta.qtd_fichas,
+        vitoria_confirmada=vitoria_final,
+        linhas_brutas=list(linhas_brutas_luta) if linhas_brutas_luta is not None else [],
     )
-    setattr(combate, "is_ranked_pvm", is_ranked_pvm)
-    setattr(combate, "adjusted_level", adjusted_level)
-    setattr(combate, "dungeon_name", dungeon_name)
-    setattr(combate, "chest_count", ctx_luta.qtd_baus)
-    setattr(combate, "dungeon_token_count", ctx_luta.qtd_fichas)
-    setattr(combate, "vitoria_confirmada", vitoria_final)
-    if linhas_brutas_luta is not None:
-        setattr(combate, "linhas_brutas", list(linhas_brutas_luta))
+    # Metadados de auditoria aplicados via setattr para não acoplar ao __init__ de Combat.
+    setattr(combate, "fichas_coletadas", list(ctx_luta.fichas_coletadas))
+    setattr(combate, "audit_flags", list(audit_flags))
     combate.match_id = gerar_match_id(df_c, participantes)
     return combate
 
@@ -752,6 +1007,7 @@ def extrair_combates_do_log(
     state = CombatParserState()
     estado_modulacao: Dict[str, dict] = {}
     linhas_estado_ativo: Dict[str, str] = {}
+    mudancas_estado_pendentes: List[Tuple[str, str]] = []
     ctx_luta = _ContextoCalaboucoLuta()
     linhas_bloco_atual: List[str] = []
     ultima_hora_lida = "00:00:00"
@@ -759,8 +1015,7 @@ def extrair_combates_do_log(
 
     def encerrar_bloco(hora_fim: str) -> None:
         nonlocal hora_fim_pendente
-        teve_eventos = bool(state.eventos_atuais)
-        if teve_eventos:
+        if state.eventos_atuais:
             cabecalho_estado = list(linhas_estado_ativo.values())
             cabecalho_set = set(cabecalho_estado)
             bloco_isolado = cabecalho_estado + [
@@ -780,8 +1035,19 @@ def extrair_combates_do_log(
         state.reset()
         linhas_bloco_atual.clear()
         hora_fim_pendente = None
-        if teve_eventos:
-            ctx_luta.reset()
+        ctx_luta.reset()
+        if mudancas_estado_pendentes:
+            pendentes = list(mudancas_estado_pendentes)
+            mudancas_estado_pendentes.clear()
+            for cj_pend, lb_pend in pendentes:
+                _processar_linha_jogo(
+                    cj_pend,
+                    estado_modulacao,
+                    ctx_luta,
+                    linha_bruta=lb_pend,
+                    linhas_estado_ativo=linhas_estado_ativo,
+                    capturar_recompensas=False,
+                )
 
     for linha in linhas:
         linha_limpa = linha.strip()
@@ -796,26 +1062,36 @@ def extrair_combates_do_log(
             if state.ultimo_timestamp and _delta_segundos_hora(state.ultimo_timestamp, ts_jogo) > _TIMEOUT_INATIVIDADE_COMBATE_SEG:
                 encerrar_bloco(hora_fim_pendente or ultima_hora_lida)
 
-            # Após o fim do combate, fecha imediatamente se houver troca de nível/grupo;
-            # demais mensagens de jogo (kamas, missão, itens) aguardam uma janela curta para
-            # não desanexar o drop de Baú do Calabouço que chega na sequência.
+            # Após o fim do combate, retém trocas de nível/grupo até o fim da janela de drop
+            # e as aplica somente após encerrar a luta atual.
             if hora_fim_pendente is not None:
-                if _eh_linha_mudanca_estado_grupo(conteudo_jogo):
+                delta_pos_fim = _delta_segundos_hora(_parse_hora_rapido(hora_fim_pendente), ts_jogo)
+                if delta_pos_fim > _JANELA_MAX_RECOMPENSA_POS_FIM_SEG:
                     encerrar_bloco(hora_fim_pendente)
                 elif (
                     not _eh_linha_recompensa_jogo(conteudo_jogo)
-                    and _delta_segundos_hora(_parse_hora_rapido(hora_fim_pendente), ts_jogo) > _JANELA_RECOMPENSA_POS_FIM_SEG
+                    and not _eh_linha_mudanca_estado_grupo(conteudo_jogo)
+                    and delta_pos_fim > _JANELA_RECOMPENSA_POS_FIM_SEG
                 ):
                     encerrar_bloco(hora_fim_pendente)
+                elif _eh_linha_mudanca_estado_grupo(conteudo_jogo):
+                    mudancas_estado_pendentes.append((conteudo_jogo, linha_limpa))
+                    continue
 
+            capturar_recompensas = bool(
+                state.hora_inicio is not None
+                or state.eventos_atuais
+                or hora_fim_pendente is not None
+            )
             _processar_linha_jogo(
                 conteudo_jogo,
                 estado_modulacao,
                 ctx_luta,
                 linha_bruta=linha_limpa,
                 linhas_estado_ativo=linhas_estado_ativo,
+                capturar_recompensas=capturar_recompensas,
             )
-            if state.hora_inicio is not None or state.eventos_atuais or hora_fim_pendente is not None:
+            if capturar_recompensas:
                 linhas_bloco_atual.append(linha_limpa)
             continue
 
@@ -824,6 +1100,7 @@ def extrair_combates_do_log(
             continue
 
         hora, conteudo = m_base.groups()
+        hora_anterior = ultima_hora_lida
         ultima_hora_lida = hora
         ts_atual = _parse_hora_rapido(hora)
         conteudo_lower = conteudo.lower()
@@ -836,7 +1113,7 @@ def extrair_combates_do_log(
             encerrar_bloco(hora_fim_pendente)
 
         if state.ultimo_timestamp and _delta_segundos_hora(state.ultimo_timestamp, ts_atual) > _TIMEOUT_INATIVIDADE_COMBATE_SEG:
-            encerrar_bloco(hora)
+            encerrar_bloco(hora_fim_pendente or hora_anterior)
 
         state.ultimo_timestamp = ts_atual
         if state.hora_inicio is None:
@@ -858,7 +1135,7 @@ def extrair_combates_do_log(
             continue
 
         _registrar_nivel_estado_combate(conteudo, state, ctx_luta)
-        _processar_evento_combate(conteudo, state)
+        _processar_evento_combate(conteudo, state, ctx_luta)
 
     if state.eventos_atuais:
         encerrar_bloco(hora_fim_pendente or ultima_hora_lida)

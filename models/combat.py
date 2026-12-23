@@ -1,7 +1,7 @@
 # [ARQUIVO ESPELHADO AUTOMATICAMENTE DE wakfu_report — NÃO EDITE AQUI]
 # Altere o arquivo original em wakfu_report e execute: python sync_core.py
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set
 import pandas as pd
 
@@ -28,6 +28,8 @@ class Combat:
     content_type: Optional[str] = None
     chest_count: int = 0
     dungeon_token_count: int = 0
+    vitoria_confirmada: Optional[bool] = None
+    linhas_brutas: List[str] = field(default_factory=list)
 
     @property
     def participantes(self) -> List[str]:
