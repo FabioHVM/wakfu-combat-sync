@@ -318,6 +318,8 @@ def aplicar_resumo_na_ui(
     if hasattr(app, "lbl_elo_prog_titulo") and app.lbl_elo_prog_titulo.winfo_exists():
         if aguardando_porta:
             titulo_prog = "AGUARDANDO PORTA DE PROMOÇÃO"
+        elif bool(resumo.get("ranking_por_pontos", False)):
+            titulo_prog = "RANKING POR PONTOS (ÁPICE)"
         elif proximo_alvo.get("tipo") == "divisao":
             titulo_prog = f"PROGRESSO P/ {str(proximo_alvo.get('nome') or 'PRÓXIMA DIVISÃO').upper()}"
         else:
