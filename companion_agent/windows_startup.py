@@ -39,6 +39,22 @@ def esta_iniciando_com_windows() -> bool:
         return False
 
 
+def sincronizar_caminho_inicializacao() -> None:
+    """Atualiza o caminho no Registro do Windows se a inicialização já estiver ativa em outro .exe."""
+    if os.name != "nt" or not getattr(sys, "frozen", False):
+        return
+    try:
+        import winreg
+        with _abrir_chave_run(winreg.KEY_READ) as chave:
+            atual, _ = winreg.QueryValueEx(chave, APP_RUN_NAME)
+        esperado = _comando_inicializacao()
+        if atual and str(atual).strip() != esperado:
+            with _abrir_chave_run(winreg.KEY_SET_VALUE) as chave:
+                winreg.SetValueEx(chave, APP_RUN_NAME, 0, winreg.REG_SZ, esperado)
+    except OSError:
+        pass
+
+
 def definir_iniciar_com_windows(ativar: bool) -> Tuple[bool, str]:
     if os.name != "nt":
         return False, "Disponível apenas no Windows."

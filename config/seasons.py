@@ -4,11 +4,16 @@
 """Definição oficial das temporadas competitivas e regras de Elo PvM do TikTatics."""
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import math
 import re
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 import unicodedata
+try:
+    from zoneinfo import ZoneInfo
+    _TZ_BRASILIA = ZoneInfo("America/Sao_Paulo")
+except Exception:
+    _TZ_BRASILIA = timezone(timedelta(hours=-3), name="America/Sao_Paulo")
 
 
 @dataclass(frozen=True)
@@ -441,8 +446,73 @@ def _normalizar_chave_conteudo(
     return ALIASES_BOSS_LEGADO.get(chave_final, chave_final).casefold()
 
 
-def calcular_pontos_vitoria_pvm(content_type: str, adjusted_level: int = 0, stasis_level: int = 0) -> int:
-    """Calcula os pontos base de uma vitória PvM ponderando tipo, nível modulado e estase."""
+_STASIS_MULTIPLIERS: Dict[int, float] = {
+    2: 1.00,
+    3: 1.10,
+    4: 1.20,
+    5: 1.35,
+    6: 1.50,
+    7: 1.65,
+    8: 1.80,
+    9: 1.95,
+    10: 2.15,
+}
+
+
+def _chave_semana_domingo_20h(ts_utc: Optional[datetime], fallback_idx: int) -> Tuple[int, int]:
+    """Retorna (ano, semana) com virada todo domingo às 20:00 (America/Sao_Paulo)."""
+    if ts_utc is None:
+        return 0, fallback_idx
+    dt_brt = ts_utc.astimezone(_TZ_BRASILIA)
+    # Desloca +4h no domingo 20:00 para alinhar com a virada de segunda 00:00 do calendário ISO.
+    dt_ajustado = dt_brt + timedelta(hours=4)
+    iso = dt_ajustado.isocalendar()
+    return int(iso[0]), int(iso[1])
+
+
+def _contar_equipe_e_sobreviventes(item: dict, comb: dict) -> Tuple[int, int]:
+    """Extrai (jogadores_humanos, sobreviventes_humanos) a partir de classes_json/participants e knockouts."""
+    classes = comb.get("classes_json") or {}
+    humanos: List[str] = []
+    if isinstance(classes, dict) and classes:
+        for nome, cls in classes.items():
+            cls_low = str(cls or "").strip().casefold()
+            if nome and cls_low not in {"monstro", "chefe", "boss", "companheiro", "sistema"}:
+                humanos.append(str(nome).strip())
+    if not humanos:
+        parts = comb.get("combate_participantes") or comb.get("participants") or []
+        for p in parts:
+            if not isinstance(p, dict):
+                continue
+            nome = str(p.get("nome_personagem") or p.get("character_name") or "").strip()
+            cls_low = str(p.get("classe") or p.get("class_name") or "").strip().casefold()
+            if nome and cls_low not in {"monstro", "chefe", "boss", "companheiro", "sistema"}:
+                humanos.append(nome)
+    total_humanos = max(1, len(humanos))
+    knockouts_raw = comb.get("knockouts_json") or comb.get("nocautes_json") or {}
+    if isinstance(knockouts_raw, dict) and humanos:
+        ko_low = {str(k).strip().casefold() for k in knockouts_raw.keys()}
+        vivos = sum(1 for h in humanos if h.casefold() not in ko_low)
+    else:
+        vivos = total_humanos
+    return total_humanos, max(0, vivos)
+
+
+def calcular_pontos_vitoria_pvm(
+    content_type: str,
+    adjusted_level: int = 0,
+    stasis_level: int = 0,
+    *,
+    turn_count: int = 0,
+    team_size: int = 1,
+    survivors: Optional[int] = None,
+) -> int:
+    """
+    Calcula os pontos de uma vitória PvM considerando:
+    - Nível modulado da DG e tipo de conteúdo;
+    - Multiplicador de Estase (E2–E10);
+    - Bônus por velocidade (turnos), equipe e sobreviventes.
+    """
     tipo = str(content_type or "").strip().casefold()
     if tipo == "ignored":
         return 0
@@ -450,17 +520,37 @@ def calcular_pontos_vitoria_pvm(content_type: str, adjusted_level: int = 0, stas
     estase = _to_int(stasis_level)
 
     if tipo == "ultimate_boss":
-        pontos = 8 if nivel >= 201 else (5 if nivel >= 141 else 3)
+        base = 15 if nivel >= 201 else (10 if nivel >= 141 else 6)
     elif tipo == "3_player":
-        pontos = 4 if nivel >= 186 else (3 if nivel >= 111 else 2)
+        base = 9 if nivel >= 186 else (6 if nivel >= 111 else 4)
     else:
-        pontos = 3 if nivel >= 186 else (2 if nivel >= 111 else 1)
+        base = 7 if nivel >= 186 else (5 if nivel >= 111 else 3)
 
-    if estase >= 8:
-        pontos += 2
-    elif estase >= 5:
-        pontos += 1
-    return pontos
+    mult_estase = _STASIS_MULTIPLIERS.get(min(10, max(2, estase)), 1.00) if estase >= 2 else 1.00
+
+    turnos = _to_int(turn_count)
+    bonus_turnos = 0.0
+    if turnos > 0:
+        if turnos <= 4:
+            bonus_turnos = 0.20
+        elif turnos <= 7:
+            bonus_turnos = 0.12
+        elif turnos <= 10:
+            bonus_turnos = 0.06
+
+    equipe = max(1, _to_int(team_size, 1))
+    bonus_equipe = 0.20 if equipe >= 4 else (0.10 if equipe >= 2 else 0.0)
+
+    vivos = equipe if survivors is None else max(0, _to_int(survivors, equipe))
+    bonus_sobreviventes = 0.0
+    if equipe >= 2:
+        if vivos >= equipe:
+            bonus_sobreviventes = 0.10
+        elif vivos * 2 >= equipe:
+            bonus_sobreviventes = 0.05
+
+    total = base * mult_estase * (1.0 + bonus_turnos + bonus_equipe + bonus_sobreviventes)
+    return max(1, int(round(total)))
 
 
 def listar_requisitos_faltantes_tier(
@@ -656,16 +746,21 @@ def acumular_vitorias_pvm_temporada(
         content_type = str(comb.get("content_type") or "").strip().casefold()
         adjusted_level = _to_int(comb.get("adjusted_level"), 0)
         stasis_level = _to_int(comb.get("stasis_level"), 0)
-        pontos_base = calcular_pontos_vitoria_pvm(content_type, adjusted_level, stasis_level)
+        turnos_luta = _to_int(comb.get("turn_count") or comb.get("turnos"), 0)
+        tam_equipe, sobreviventes = _contar_equipe_e_sobreviventes(item, comb)
+        pontos_base = calcular_pontos_vitoria_pvm(
+            content_type,
+            adjusted_level,
+            stasis_level,
+            turn_count=turnos_luta,
+            team_size=tam_equipe,
+            survivors=sobreviventes,
+        )
         nome_conteudo = _normalizar_chave_conteudo(
             comb, adjusted_level, normalizar_nome_fn=normalizar_nome_fn
         )
 
-        if ts_utc is not None:
-            iso = ts_utc.astimezone(timezone.utc).isocalendar()
-            ano_sem, num_sem = int(iso[0]), int(iso[1])
-        else:
-            ano_sem, num_sem = 0, idx
+        ano_sem, num_sem = _chave_semana_domingo_20h(ts_utc, idx)
 
         chave_semanal = (ano_sem, num_sem, nome_conteudo, adjusted_level)
         prev_stasis, prev_pontos = melhor_semana.get(chave_semanal, (-1, 0))
@@ -673,8 +768,8 @@ def acumular_vitorias_pvm_temporada(
             pontos_ganhos = pontos_base
             melhor_semana[chave_semanal] = (stasis_level, pontos_base)
         elif stasis_level > prev_stasis:
-            # Mantém +1 pt mínimo por degrau de Estase até confirmação da regra de pontuação.
-            pontos_ganhos = max(1, pontos_base - prev_pontos)
+            # Repetição semanal em Estase maior com baú rende 70% dos pontos da run.
+            pontos_ganhos = max(1, int(round(pontos_base * 0.70)))
             melhor_semana[chave_semanal] = (stasis_level, max(prev_pontos, pontos_base))
         else:
             pontos_ganhos = 0

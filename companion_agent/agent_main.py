@@ -59,7 +59,11 @@ from ui.views_dashboard import (
     construir_tela_conectado,
 )
 from ui.widgets import HextechHeaderBar, PillBadge, RankedButton, RoundedCard, StatusPulseDot, Tooltip
-from windows_startup import definir_iniciar_com_windows, esta_iniciando_com_windows
+from windows_startup import (
+    definir_iniciar_com_windows,
+    esta_iniciando_com_windows,
+    sincronizar_caminho_inicializacao,
+)
 
 __all__ = [
     "PORTA_INSTANCIA_UNICA",
@@ -135,6 +139,7 @@ class WakfuCompanionApp:
         self.root.geometry(f"{w_ini}x{h_ini}")
         self.root.minsize(*self._escalar_dimensao(690, 500))
 
+        sincronizar_caminho_inicializacao()
         self.var_iniciar_windows = tk.BooleanVar(value=esta_iniciando_com_windows())
         self.var_toasts = tk.BooleanVar(value=self._toasts_habilitados)
         self.toasts = ToastManager(
