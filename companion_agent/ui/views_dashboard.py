@@ -246,9 +246,15 @@ def aplicar_resumo_na_ui(
     app._resumo_perfil = resumo
 
     cor = str(resumo.get("cor") or COLORS["gold"])
-    elo_nome = str(resumo.get("elo") or "Sem Elo")
+    elo_base = str(resumo.get("elo_base") or resumo.get("elo") or "Sem Elo")
+    elo_nome = str(resumo.get("elo_completo") or elo_base)
     icone = str(resumo.get("icone") or "⚔️")
     pontos = int(resumo.get("pontos", 0))
+    tem_divisao = bool(resumo.get("divisao"))
+    pontos_divisao = int(resumo.get("pontos_na_divisao", pontos))
+    meta_divisao = int(resumo.get("meta_divisao") or 100)
+    aguardando_porta = bool(resumo.get("aguardando_porta", False))
+    proximo_alvo = resumo.get("proximo_alvo") or {}
     v_dg = int(resumo.get("vitorias_calabouco", 0))
     v_ub = int(resumo.get("vitorias_supremo", 0))
     pct_elo = int(resumo.get("progresso_pct", 0))
@@ -274,8 +280,8 @@ def aplicar_resumo_na_ui(
                 Tooltip(pill, desc)
             novas_pilulas.append(pill)
 
-        if elo_nome and elo_nome != "Sem Elo":
-            variante_elo = variante_pill_por_cor(cor, elo_nome)
+        if elo_base and elo_base != "Sem Elo":
+            variante_elo = variante_pill_por_cor(cor, elo_base)
             novas_pilulas.append(
                 PillBadge(
                     app.flow_badges_cabecalho,
@@ -293,15 +299,35 @@ def aplicar_resumo_na_ui(
     if hasattr(app, "card_elo") and app.card_elo.winfo_exists():
         app.card_elo.configurar_estilo(accent_bar_color=cor)
     if hasattr(app, "lbl_elo_pontos") and app.lbl_elo_pontos.winfo_exists():
-        app.lbl_elo_pontos.config(text=f"{pontos} pts", fg=cor)
+        txt_pts = f"{pontos_divisao}/{meta_divisao} pts" if tem_divisao else f"{pontos} pts"
+        app.lbl_elo_pontos.config(text=txt_pts, fg=cor)
+    if hasattr(app, "_tip_elo_pontos") and app._tip_elo_pontos is not None:
+        app._tip_elo_pontos.atualizar_texto(
+            f"Total na temporada: {pontos} pts ({pontos_divisao}/{meta_divisao} na subdivisão atual)"
+            if tem_divisao
+            else f"Total na temporada: {pontos} pts"
+        )
     if hasattr(app, "lbl_elo_titulo") and app.lbl_elo_titulo.winfo_exists():
         app.lbl_elo_titulo.config(text=f"{icone} {elo_nome}", fg=cor)
     if hasattr(app, "lbl_elo_stats") and app.lbl_elo_stats.winfo_exists():
-        app.lbl_elo_stats.config(text=f"🏰 {v_dg} calabouços  •  🐉 {v_ub} Chefes Supremos")
+        txt_dg = f"{v_dg} calabouço" if v_dg == 1 else f"{v_dg} calabouços"
+        txt_ub = f"{v_ub} Chefe Supremo" if v_ub == 1 else f"{v_ub} Chefes Supremos"
+        app.lbl_elo_stats.config(text=f"🏰 {txt_dg}  •  🐉 {txt_ub}")
     if hasattr(app, "canvas_split_elo") and app.canvas_split_elo.winfo_exists():
         desenhar_barra_split_elo(app.canvas_split_elo, v_dg, v_ub)
+    if hasattr(app, "lbl_elo_prog_titulo") and app.lbl_elo_prog_titulo.winfo_exists():
+        if aguardando_porta:
+            titulo_prog = "AGUARDANDO PORTA DE PROMOÇÃO"
+        elif proximo_alvo.get("tipo") == "divisao":
+            titulo_prog = f"PROGRESSO P/ {str(proximo_alvo.get('nome') or 'PRÓXIMA DIVISÃO').upper()}"
+        else:
+            titulo_prog = "PROGRESSO P/ PRÓXIMO ELO"
+        app.lbl_elo_prog_titulo.config(text=titulo_prog)
     if hasattr(app, "lbl_elo_pct") and app.lbl_elo_pct.winfo_exists():
-        app.lbl_elo_pct.config(text=f"{max(0, min(100, pct_elo))}%", fg=cor)
+        cor_pct = COLORS["warn_text"] if aguardando_porta else cor
+        pct_lim = max(0, min(100, pct_elo))
+        txt_pct = f"{pct_lim}% · PORTA" if aguardando_porta else f"{pct_lim}%"
+        app.lbl_elo_pct.config(text=txt_pct, fg=cor_pct)
     if hasattr(app, "lbl_elo_condicao") and app.lbl_elo_condicao.winfo_exists():
         app.lbl_elo_condicao.config(text=f"🎯 {condicao}" if condicao else "🎯 Continue jogando rankeadas!")
     if hasattr(app, "canvas_elo_bar") and app.canvas_elo_bar.winfo_exists():
@@ -555,6 +581,7 @@ def construir_tela_conectado(app: "WakfuCompanionApp") -> None:
         topo_elo, text="0 pts", font=tk_font(9, "bold"), fg=COLORS["gold"], bg=app.card_elo.body_bg
     )
     app.lbl_elo_pontos.pack(side="right")
+    app._tip_elo_pontos = Tooltip(app.lbl_elo_pontos, "Total na temporada: 0 pts")
 
     app.lbl_elo_titulo = tk.Label(
         app.card_elo.body,
@@ -591,13 +618,14 @@ def construir_tela_conectado(app: "WakfuCompanionApp") -> None:
 
     linha_prog = tk.Frame(app.card_elo.body, bg=app.card_elo.body_bg)
     linha_prog.pack(fill="x", pady=(0, 3))
-    tk.Label(
+    app.lbl_elo_prog_titulo = tk.Label(
         linha_prog,
         text="PROGRESSO P/ PRÓXIMO ELO",
         font=tk_font(7, "bold"),
         fg=COLORS["text_muted"],
         bg=app.card_elo.body_bg,
-    ).pack(side="left")
+    )
+    app.lbl_elo_prog_titulo.pack(side="left")
     app.lbl_elo_pct = tk.Label(
         linha_prog, text="0%", font=tk_font(8, "bold"), fg=COLORS["gold"], bg=app.card_elo.body_bg
     )

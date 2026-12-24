@@ -55,19 +55,30 @@ ALIASES_BOSS_LEGADO: Dict[str, str] = {
     "arvraknes": "Arvraknela",
     "calabouco arakne": "Arvraknela",
     "calabouço arakne": "Arvraknela",
-    "calabouco arvrakne": "Arvraknela",
-    "calabouço arvrakne": "Arvraknela",
 }
 
 _EPOCH_MIN_UTC = datetime.min.replace(tzinfo=timezone.utc)
 _PREFIXOS_CONTEUDO_RE = re.compile(r"^(?:calabouco|dg|dungeon)(?:\s*[-:]\s*|\s+)")
 _ESPACOS_RE = re.compile(r"\s+")
 
+# Cada elo regular possui 3 subdivisões (III → II → I) de 100 pts cada (300 pts por elo).
+# Portas existem SOMENTE na subida de elo (ex.: Madeira de Freixo I → Ferro de Incarnam III).
+# Divindade do Inglorium é o tier máximo (ápice), sem subdivisões — apenas ranking por pontos.
+DIVISOES_ELO: Tuple[str, ...] = ("III", "II", "I")
+PONTOS_POR_SUBDIVISAO: int = 100
+PONTOS_POR_ELO: int = PONTOS_POR_SUBDIVISAO * len(DIVISOES_ELO)
+
+# Mantido vazio apenas para compatibilidade de imports externos.
+# Promoções internas entre subdivisões (III→II e II→I) usam exclusivamente pontos.
+PORTAS_DIVISAO_PVM: Dict[Tuple[str, str], dict] = {}
+
 TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Divindade do Inglorium",
         "icone": "👑",
-        "pontos_min": 320,
+        "pontos_min": 2700,
+        "pontos_base": 2700,
+        "tem_divisoes": False,
         "supremos_min": 15,
         "supremos_141_min": 10,
         "estase_5_min": 2,
@@ -78,7 +89,9 @@ TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Semideus",
         "icone": "⚡",
-        "pontos_min": 260,
+        "pontos_min": 2400,
+        "pontos_base": 2400,
+        "tem_divisoes": True,
         "supremos_min": 11,
         "supremos_141_min": 7,
         "estase_5_min": 2,
@@ -89,7 +102,9 @@ TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Mestre dos Doze",
         "icone": "📜",
-        "pontos_min": 205,
+        "pontos_min": 2100,
+        "pontos_base": 2100,
+        "tem_divisoes": True,
         "supremos_min": 8,
         "supremos_141_min": 4,
         "estase_5_min": 2,
@@ -100,7 +115,9 @@ TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Diamante Polido",
         "icone": "💎",
-        "pontos_min": 150,
+        "pontos_min": 1800,
+        "pontos_base": 1800,
+        "tem_divisoes": True,
         "supremos_min": 5,
         "supremos_141_min": 2,
         "estase_5_min": 2,
@@ -111,7 +128,9 @@ TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Esmeralda Polida",
         "icone": "💚",
-        "pontos_min": 100,
+        "pontos_min": 1500,
+        "pontos_base": 1500,
+        "tem_divisoes": True,
         "supremos_min": 3,
         "supremos_141_min": 0,
         "estase_5_min": 2,
@@ -122,7 +141,9 @@ TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Ouro de Kama",
         "icone": "🪙",
-        "pontos_min": 60,
+        "pontos_min": 1200,
+        "pontos_base": 1200,
+        "tem_divisoes": True,
         "supremos_min": 1,
         "supremos_141_min": 0,
         "estase_5_min": 2,
@@ -133,7 +154,9 @@ TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Prata Astral",
         "icone": "✨",
-        "pontos_min": 35,
+        "pontos_min": 900,
+        "pontos_base": 900,
+        "tem_divisoes": True,
         "supremos_min": 0,
         "supremos_141_min": 0,
         "estase_5_min": 1,
@@ -144,7 +167,9 @@ TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Bronze Rúnico",
         "icone": "🛡️",
-        "pontos_min": 20,
+        "pontos_min": 600,
+        "pontos_base": 600,
+        "tem_divisoes": True,
         "supremos_min": 0,
         "supremos_141_min": 0,
         "estase_4_min": 1,
@@ -155,7 +180,9 @@ TIERS_ELO_PVM: List[dict] = [
     {
         "nome": "Ferro de Incarnam",
         "icone": "⛏️",
-        "pontos_min": 8,
+        "pontos_min": 300,
+        "pontos_base": 300,
+        "tem_divisoes": True,
         "supremos_min": 0,
         "supremos_141_min": 0,
         "estase_3_min": 1,
@@ -167,6 +194,8 @@ TIERS_ELO_PVM: List[dict] = [
         "nome": "Madeira de Freixo",
         "icone": "🪵",
         "pontos_min": 1,
+        "pontos_base": 0,
+        "tem_divisoes": True,
         "supremos_min": 0,
         "supremos_141_min": 0,
         "cor": "#C89B3C",
@@ -178,6 +207,7 @@ TIERS_ELO_PVM: List[dict] = [
 _MAPA_TIERS_POR_NOME: Dict[str, Tuple[int, dict]] = {
     t["nome"]: (i, t) for i, t in enumerate(TIERS_ELO_PVM)
 }
+_SUFIXO_DIVISAO_RE = re.compile(r"\s+(III|II|I)$")
 
 TIER_SEM_ELO: dict = {
     "nome": "Sem Elo",
@@ -186,13 +216,24 @@ TIER_SEM_ELO: dict = {
     "borda": "#334155",
     "borda_css": "#3C3C41",
     "pontos_min": 0,
+    "pontos_base": 0,
+    "tem_divisoes": False,
     "supremos_min": 0,
     "supremos_141_min": 0,
 }
 
-ORDEM_ELOS: Dict[str, int] = {
-    tier["nome"]: idx for idx, tier in enumerate(reversed(TIERS_ELO_PVM), start=1)
-}
+# Pesos crescentes distintos para cada subdivisão (III < II < I) e entrada única
+# para Divindade do Inglorium no topo (sem subdivisões).
+ORDEM_ELOS: Dict[str, int] = {}
+_ordem_cursor = 1
+for _tier_elo in reversed(TIERS_ELO_PVM):
+    ORDEM_ELOS[_tier_elo["nome"]] = _ordem_cursor
+    if _tier_elo.get("tem_divisoes", True):
+        for _div_suf in DIVISOES_ELO:
+            ORDEM_ELOS[f"{_tier_elo['nome']} {_div_suf}"] = _ordem_cursor
+            _ordem_cursor += 1
+    else:
+        _ordem_cursor += 1
 
 _CATEGORIAS_NAO_RANKEADAS = frozenset(
     {"pvp", "common", "luta comum", "comum", "pvm_common", "unranked"}
@@ -553,6 +594,43 @@ def calcular_pontos_vitoria_pvm(
     return max(1, int(round(total)))
 
 
+def _listar_requisitos_porta(
+    *,
+    vitorias_dg: int = 0,
+    vitorias_ub: int,
+    vitorias_ub_141: int,
+    e3: int,
+    e4: int,
+    e5: int,
+    alvo_reqs: dict,
+) -> List[str]:
+    """Lista apenas os requisitos de porta (sem pontos) pendentes para subida de elo."""
+    requisitos: List[str] = []
+    faltam_dg = max(0, int(alvo_reqs.get("vitorias_dg_min", 0)) - vitorias_dg)
+    if faltam_dg > 0:
+        requisitos.append(f"{faltam_dg} DG{'s' if faltam_dg > 1 else ''}")
+
+    for nivel_estase, chave_min, atual_val in (
+        (3, "estase_3_min", e3),
+        (4, "estase_4_min", e4),
+        (5, "estase_5_min", e5),
+    ):
+        faltam_e = max(0, int(alvo_reqs.get(chave_min, 0)) - atual_val)
+        if faltam_e > 0:
+            requisitos.append(f"{faltam_e} DG{'s' if faltam_e > 1 else ''} Estase {nivel_estase}+")
+
+    faltam_ub = max(0, int(alvo_reqs.get("supremos_min", 0)) - vitorias_ub)
+    faltam_ub_141 = max(0, int(alvo_reqs.get("supremos_141_min", 0)) - vitorias_ub_141)
+    if faltam_ub > 0 and faltam_ub_141 > 0:
+        requisitos.append(f"{faltam_ub} Supremo{'s' if faltam_ub > 1 else ''} ({faltam_ub_141} Nvl 141+)")
+    elif faltam_ub > 0:
+        requisitos.append(f"{faltam_ub} Chefe{'s' if faltam_ub > 1 else ''} Supremo{'s' if faltam_ub > 1 else ''}")
+    elif faltam_ub_141 > 0:
+        requisitos.append(f"{faltam_ub_141} Supremo{'s' if faltam_ub_141 > 1 else ''} Nvl 141+")
+
+    return requisitos
+
+
 def listar_requisitos_faltantes_tier(
     *,
     pontos: int,
@@ -562,32 +640,30 @@ def listar_requisitos_faltantes_tier(
     e4: int,
     e5: int,
     proximo_tier: dict,
+    vitorias_dg: int = 0,
 ) -> List[str]:
-    """Retorna os requisitos pendentes para alcançar `proximo_tier`."""
+    """Retorna os requisitos pendentes (pontos + porta) para alcançar `proximo_tier`."""
     requisitos: List[str] = []
     faltam_pts = max(0, int(proximo_tier["pontos_min"]) - pontos)
     if faltam_pts > 0:
         requisitos.append(f"{faltam_pts} pt{'s' if faltam_pts > 1 else ''}")
 
-    for nivel_estase, chave_min, atual_val in (
-        (3, "estase_3_min", e3),
-        (4, "estase_4_min", e4),
-        (5, "estase_5_min", e5),
-    ):
-        faltam_e = max(0, int(proximo_tier.get(chave_min, 0)) - atual_val)
-        if faltam_e > 0:
-            requisitos.append(f"{faltam_e} DG{'s' if faltam_e > 1 else ''} Estase {nivel_estase}+")
-
-    faltam_ub = max(0, int(proximo_tier.get("supremos_min", 0)) - vitorias_ub)
-    faltam_ub_141 = max(0, int(proximo_tier.get("supremos_141_min", 0)) - vitorias_ub_141)
-    if faltam_ub > 0 and faltam_ub_141 > 0:
-        requisitos.append(f"{faltam_ub} Supremo{'s' if faltam_ub > 1 else ''} ({faltam_ub_141} Nvl 141+)")
-    elif faltam_ub > 0:
-        requisitos.append(f"{faltam_ub} Chefe{'s' if faltam_ub > 1 else ''} Supremo{'s' if faltam_ub > 1 else ''}")
-    elif faltam_ub_141 > 0:
-        requisitos.append(f"{faltam_ub_141} Supremo{'s' if faltam_ub_141 > 1 else ''} Nvl 141+")
-
+    requisitos.extend(
+        _listar_requisitos_porta(
+            vitorias_dg=vitorias_dg,
+            vitorias_ub=vitorias_ub,
+            vitorias_ub_141=vitorias_ub_141,
+            e3=e3,
+            e4=e4,
+            e5=e5,
+            alvo_reqs=proximo_tier,
+        )
+    )
     return requisitos
+
+
+def _formatar_nome_com_divisao(nome_base: str, divisao: str) -> str:
+    return f"{nome_base} {divisao}".strip() if divisao else nome_base
 
 
 def avaliar_tier_pvm(
@@ -601,7 +677,14 @@ def avaliar_tier_pvm(
     e5: int,
     elo_salvo_nome: str = "",
 ) -> dict:
-    """Converte métricas acumuladas de PvM no Elo correspondente e calcula progresso para o próximo tier."""
+    """
+    Converte métricas acumuladas de PvM no Elo + subdivisão (III/II/I) correspondente.
+    - Cada elo regular possui 3 subdivisões de 100 pts (300 pts por elo), sem portas internas.
+    - Portas de promoção são exigidas somente na subida de elo (ex.: Madeira I → Ferro III).
+    - Divindade do Inglorium não possui subdivisões: a disputa ocorre apenas no ranking por pontos.
+    - `progresso_pct` reflete exclusivamente os pontos da subdivisão atual (0–100%),
+      sem ser distorcido por portas de promoção pendentes.
+    """
     tier_atual = TIER_SEM_ELO
     proximo_tier: Optional[dict] = TIERS_ELO_PVM[-1]
 
@@ -619,43 +702,166 @@ def avaliar_tier_pvm(
             proximo_tier = TIERS_ELO_PVM[idx - 1] if idx > 0 else None
             break
 
-    if tier_atual["nome"] == "Sem Elo" and elo_salvo_nome in _MAPA_TIERS_POR_NOME:
-        i_salvo, t_salvo = _MAPA_TIERS_POR_NOME[elo_salvo_nome]
-        tier_atual = t_salvo
-        proximo_tier = TIERS_ELO_PVM[i_salvo - 1] if i_salvo > 0 else None
+    if elo_salvo_nome:
+        elo_salvo_base = _SUFIXO_DIVISAO_RE.sub("", elo_salvo_nome.strip())
+        if elo_salvo_base in _MAPA_TIERS_POR_NOME:
+            i_salvo, t_salvo = _MAPA_TIERS_POR_NOME[elo_salvo_base]
+            ordem_atual = ORDEM_ELOS.get(tier_atual["nome"], 0)
+            ordem_salva = ORDEM_ELOS.get(elo_salvo_base, 0)
+            if tier_atual["nome"] == "Sem Elo" or (
+                ordem_salva > ordem_atual and pontos >= t_salvo["pontos_min"]
+            ):
+                tier_atual = t_salvo
+                proximo_tier = TIERS_ELO_PVM[i_salvo - 1] if i_salvo > 0 else None
 
-    if proximo_tier:
-        piso = int(tier_atual.get("pontos_min", 0))
-        alvo = int(proximo_tier["pontos_min"])
-        progresso_pct = min(100, max(0, round(((pontos - piso) / max(alvo - piso, 1)) * 100)))
-        requisitos = listar_requisitos_faltantes_tier(
-            pontos=pontos,
-            vitorias_ub=vitorias_ub,
-            vitorias_ub_141=vitorias_ub_141,
-            e3=e3,
-            e4=e4,
-            e5=e5,
-            proximo_tier=proximo_tier,
-        )
-        if tier_atual["nome"] == "Sem Elo" and pontos == 0:
-            condicao = f"Vença 1 DG Modulada (Estase 2+) para {proximo_tier['icone']} {proximo_tier['nome']}"
-        elif requisitos:
-            condicao = f"Faltam {' e '.join(requisitos)} para {proximo_tier['icone']} {proximo_tier['nome']}"
+    elo_base = tier_atual["nome"]
+    tem_divisoes = bool(tier_atual.get("tem_divisoes", False))
+    pontos_base_elo = int(tier_atual.get("pontos_base", tier_atual.get("pontos_min", 0)))
+
+    aguardando_porta = False
+    ranking_por_pontos = False
+    requisitos_porta: List[str] = []
+    requisitos_faltantes: List[str] = []
+    proximo_alvo: Optional[dict] = None
+    divisao = ""
+
+    if elo_base == "Sem Elo":
+        pontos_no_elo = 0
+        pontos_na_divisao = 0
+        progresso_pct = 0
+        progresso_elo_pct = 0
+        faltam_pts_divisao = 0
+        faltam_pts_elo = 0
+        if proximo_tier:
+            prox_div_ini = DIVISOES_ELO[0] if proximo_tier.get("tem_divisoes", False) else ""
+            nome_prox = _formatar_nome_com_divisao(proximo_tier["nome"], prox_div_ini)
+            proximo_alvo = {
+                "nome": nome_prox,
+                "elo_base": proximo_tier["nome"],
+                "divisao": prox_div_ini,
+                "icone": proximo_tier["icone"],
+                "pontos_min": int(proximo_tier["pontos_min"]),
+                "requisitos_porta": [],
+                "tipo": "elo",
+            }
+            condicao = f"Vença 1 DG Modulada (Estase 2+) para {proximo_tier['icone']} {nome_prox}"
         else:
-            condicao = f"Pronto para subir para {proximo_tier['icone']} {proximo_tier['nome']}!"
-    else:
+            condicao = ""
+    elif not proximo_tier:
+        ranking_por_pontos = True
+        tem_divisoes = False
+        pontos_no_elo = PONTOS_POR_ELO
+        pontos_na_divisao = PONTOS_POR_SUBDIVISAO
         progresso_pct = 100
-        requisitos = []
-        condicao = "👑 Tier máximo da temporada alcançado!"
+        progresso_elo_pct = 100
+        faltam_pts_divisao = 0
+        faltam_pts_elo = 0
+        condicao = f"👑 Sem subdivisões · Ranking por pontos ({pontos} pts)"
+    else:
+        offset_elo = max(0, pontos - pontos_base_elo)
+        max_div_idx = len(DIVISOES_ELO) - 1 if tem_divisoes else 0
+
+        if tem_divisoes:
+            div_idx = min(max_div_idx, offset_elo // PONTOS_POR_SUBDIVISAO)
+            divisao = DIVISOES_ELO[div_idx]
+        else:
+            div_idx = 0
+
+        piso_div_rel = div_idx * PONTOS_POR_SUBDIVISAO
+        teto_div_rel = (div_idx + 1) * PONTOS_POR_SUBDIVISAO
+
+        pontos_no_elo = min(PONTOS_POR_ELO, offset_elo)
+        pontos_na_divisao = min(PONTOS_POR_SUBDIVISAO, max(0, offset_elo - piso_div_rel))
+        progresso_pct = min(100, max(0, round((pontos_na_divisao / PONTOS_POR_SUBDIVISAO) * 100)))
+        progresso_elo_pct = min(100, max(0, round((pontos_no_elo / PONTOS_POR_ELO) * 100)))
+
+        faltam_pts_divisao = max(0, (pontos_base_elo + teto_div_rel) - pontos)
+        faltam_pts_elo = max(0, int(proximo_tier["pontos_min"]) - pontos)
+
+        if tem_divisoes and div_idx < max_div_idx:
+            # Subida interna (III→II ou II→I): sem portas, somente pontos.
+            prox_div = DIVISOES_ELO[div_idx + 1]
+            nome_prox_div = _formatar_nome_com_divisao(elo_base, prox_div)
+            requisitos_faltantes = (
+                [f"{faltam_pts_divisao} pt{'s' if faltam_pts_divisao > 1 else ''}"]
+                if faltam_pts_divisao > 0
+                else []
+            )
+            proximo_alvo = {
+                "nome": nome_prox_div,
+                "elo_base": elo_base,
+                "divisao": prox_div,
+                "icone": tier_atual["icone"],
+                "pontos_min": pontos_base_elo + teto_div_rel,
+                "requisitos_porta": [],
+                "tipo": "divisao",
+            }
+            if requisitos_faltantes:
+                condicao = f"Faltam {' e '.join(requisitos_faltantes)} para {tier_atual['icone']} {nome_prox_div}"
+            else:
+                condicao = f"Pronto para subir para {tier_atual['icone']} {nome_prox_div}!"
+        else:
+            # Subida de elo (ex.: Madeira I → Ferro III ou Semideus I → Divindade): aplica porta.
+            prox_elo_div = DIVISOES_ELO[0] if proximo_tier.get("tem_divisoes", False) else ""
+            nome_prox_elo = _formatar_nome_com_divisao(proximo_tier["nome"], prox_elo_div)
+            requisitos_porta = _listar_requisitos_porta(
+                vitorias_dg=vitorias_dg,
+                vitorias_ub=vitorias_ub,
+                vitorias_ub_141=vitorias_ub_141,
+                e3=e3,
+                e4=e4,
+                e5=e5,
+                alvo_reqs=proximo_tier,
+            )
+            requisitos_faltantes = listar_requisitos_faltantes_tier(
+                pontos=pontos,
+                vitorias_ub=vitorias_ub,
+                vitorias_ub_141=vitorias_ub_141,
+                e3=e3,
+                e4=e4,
+                e5=e5,
+                proximo_tier=proximo_tier,
+                vitorias_dg=vitorias_dg,
+            )
+            proximo_alvo = {
+                "nome": nome_prox_elo,
+                "elo_base": proximo_tier["nome"],
+                "divisao": prox_elo_div,
+                "icone": proximo_tier["icone"],
+                "pontos_min": int(proximo_tier["pontos_min"]),
+                "requisitos_porta": requisitos_porta,
+                "tipo": "elo",
+            }
+            if faltam_pts_elo == 0 and requisitos_porta:
+                aguardando_porta = True
+                condicao = f"Aguardando porta: {' e '.join(requisitos_porta)} para {proximo_tier['icone']} {nome_prox_elo}"
+            elif requisitos_faltantes:
+                condicao = f"Faltam {' e '.join(requisitos_faltantes)} para {proximo_tier['icone']} {nome_prox_elo}"
+            else:
+                condicao = f"Pronto para subir para {proximo_tier['icone']} {nome_prox_elo}!"
+
+    elo_completo = _formatar_nome_com_divisao(elo_base, divisao)
 
     return {
-        "elo": tier_atual["nome"],
+        "elo": elo_base,
+        "elo_base": elo_base,
+        "divisao": divisao,
+        "elo_completo": elo_completo,
+        "tem_divisoes": tem_divisoes,
+        "ranking_por_pontos": ranking_por_pontos,
         "icone": tier_atual["icone"],
         "cor": tier_atual["cor"],
         "borda": tier_atual["borda"],
         "borda_css": tier_atual.get("borda_css", tier_atual["borda"]),
         "pontos": pontos,
         "pontos_min_atual": int(tier_atual.get("pontos_min", 0)),
+        "pontos_base_elo": pontos_base_elo,
+        "pontos_no_elo": pontos_no_elo,
+        "meta_elo": PONTOS_POR_ELO,
+        "pontos_na_divisao": pontos_na_divisao,
+        "meta_divisao": PONTOS_POR_SUBDIVISAO,
+        "faltam_pts_divisao": faltam_pts_divisao,
+        "faltam_pts_elo": faltam_pts_elo,
         "vitorias_calabouco": vitorias_dg,
         "vitorias_supremo": vitorias_ub,
         "vitorias_supremo_141": vitorias_ub_141,
@@ -663,8 +869,12 @@ def avaliar_tier_pvm(
         "vitorias_estase_4": e4,
         "vitorias_estase_5": e5,
         "proximo_tier": proximo_tier,
+        "proximo_alvo": proximo_alvo,
         "progresso_pct": progresso_pct,
-        "requisitos_faltantes": requisitos,
+        "progresso_elo_pct": progresso_elo_pct,
+        "aguardando_porta": aguardando_porta,
+        "requisitos_porta": requisitos_porta,
+        "requisitos_faltantes": requisitos_faltantes,
         "condicao_subida": condicao,
     }
 
@@ -679,10 +889,10 @@ def acumular_vitorias_pvm_temporada(
     Fonte única de verdade para cálculo de Elo PvM sazonal (usada pelo site e pelo agente desktop):
     - Filtra lutas PvM rankeadas vencidas dentro da temporada;
     - Deduplica partidas onde múltiplos personagens da mesma conta participaram;
-    - Ordena cronologicamente e aplica a regra anti-farm semanal ISO (reset segunda 00:00 UTC).
+    - Ordena cronologicamente e aplica a regra anti-farm semanal (domingo 20:00 America/Sao_Paulo).
     """
     temp, is_all_time, ids_cf, inicio, fim = _compilar_escopo_temporada(season_id)
-    vitorias_validas: List[Tuple[Optional[datetime], int, dict]] = []
+    vitorias_validas: List[Tuple[Optional[datetime], int, dict, dict]] = []
     partidas_vistas: set[str] = set()
 
     for idx, item in enumerate(historico or []):
@@ -728,7 +938,7 @@ def acumular_vitorias_pvm_temporada(
         ts_utc = _parse_iso_datetime(
             comb.get("criado_em") or comb.get("match_timestamp") or comb.get("created_at")
         )
-        vitorias_validas.append((ts_utc, idx, comb))
+        vitorias_validas.append((ts_utc, idx, comb, item))
 
     vitorias_validas.sort(
         key=lambda entry: (
@@ -742,12 +952,12 @@ def acumular_vitorias_pvm_temporada(
     runs_sem_pontos_antifarm = 0
     melhor_semana: Dict[Tuple[int, int, str, int], Tuple[int, int]] = {}
 
-    for ts_utc, idx, comb in vitorias_validas:
+    for ts_utc, idx, comb, item_origem in vitorias_validas:
         content_type = str(comb.get("content_type") or "").strip().casefold()
         adjusted_level = _to_int(comb.get("adjusted_level"), 0)
         stasis_level = _to_int(comb.get("stasis_level"), 0)
         turnos_luta = _to_int(comb.get("turn_count") or comb.get("turnos"), 0)
-        tam_equipe, sobreviventes = _contar_equipe_e_sobreviventes(item, comb)
+        tam_equipe, sobreviventes = _contar_equipe_e_sobreviventes(item_origem, comb)
         pontos_base = calcular_pontos_vitoria_pvm(
             content_type,
             adjusted_level,

@@ -1,7 +1,7 @@
 # [ARQUIVO ESPELHADO AUTOMATICAMENTE DE wakfu_report — NÃO EDITE AQUI]
 # Altere o arquivo original em wakfu_report e execute: python sync_core.py
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 from typing import Optional
 
 

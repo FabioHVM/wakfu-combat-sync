@@ -14,7 +14,6 @@ from models.telemetry_contract import (
     MatchAggregate,
     MatchOutcome,
     ParticipantAggregate,
-    PARSER_VERSION,
     TELEMETRY_SCHEMA_VERSION,
     TelemetryEvent,
     TelemetryMatch,
